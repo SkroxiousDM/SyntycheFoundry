@@ -1,0 +1,46 @@
+name: Tests
+# "Tests" must pass before a pull request can merge. "Book comparison" only
+# warns: it fails when the latest book no longer matches this repository, which
+# a change here may not have caused.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the system
+        run: node --test tools/*.mjs
+      - name: Test the rules data extractor
+        run: python3 -m unittest discover -s tools
+      - name: Build the compendiums
+        working-directory: tools
+        run: |
+          npm ci
+          npm run build
+  book:
+    name: Book comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Download the latest book
+        run: node tools/get-book.mjs
+      - name: Compare the conflict rules
+        run: node --test tools/book-tests/*.mjs
+      - name: Compare the rules data
+        if: always()
+        run: python3 -m unittest discover -s tools/book-tests
