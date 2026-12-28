@@ -6,6 +6,14 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Conflict roll results (2026-12-28)
+
+- Version 0.10.0. After each reveal, roll from the conflict window with **Roll**. It works out versus results, including after an Invoke, and shows both sides' totals.
+- **Commit Power** on the chat card sends Power to Disposition after a successful Attack, Feint or Defend. **Apply volley** changes both sides at once, with an Adjust number and a GM-only note for each. The window says who won when a side reaches 0.
+- Heavy Hitter and Hit and Run are counted. A boss side loses Disposition from its escorts first. If an escort is cleared before it acts, the GM picks who acts instead or marks the action lost.
+- The conflict roll window has boxes for weaknesses, other Power and automatic successes. **Change a die** on the card is for abilities that allow it.
+- Injuries, rerolls, boss phases, reinforcements and compromise are still handled by hand. Finish or end a running conflict before you update.
+
 ### Changed — Install steps no longer wait for a release (2026-12-28)
 
 - The README no longer says the install link works only once the first release is published. Version 0.9.0 is out, so the link works now.
