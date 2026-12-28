@@ -1,20 +1,32 @@
 <div class="syntyche-roll">
+  {{#if turn.versus}}<p class="hint">{{localize "SYNTYCHE.Roll.VersusHint"}}</p>
+  {{else}}
   <label class="row"><span>{{localize "SYNTYCHE.Adversary.Against"}}</span>
     <select name="difficulty" autofocus>
-      <option value="{{versus}}">{{localize "SYNTYCHE.Adversary.Versus"}}</option>
+      {{#unless turn}}<option value="{{versus}}">{{localize "SYNTYCHE.Adversary.Versus"}}</option>{{/unless}}
       {{#each difficulties}}<option value="{{target}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
     </select>
   </label>
+  {{/if}}
   {{#if note}}<p class="hint">{{localize "SYNTYCHE.Adversary.NoteHint"}} {{note}}</p>{{/if}}
 
+  {{#if turn}}
   <fieldset>
+    <legend>{{localize "SYNTYCHE.Roll.Auto"}}</legend>
+    <label class="row"><span>{{localize "SYNTYCHE.Roll.AutoTick"}}</span><input type="checkbox" name="auto"></label>
+    <label class="row"><span>{{localize "SYNTYCHE.Roll.AutoPower"}}</span><input type="number" name="listed" value="0" min="0" step="1" disabled></label>
+    <small>{{localize "SYNTYCHE.Roll.AutoHint"}}</small>
+  </fieldset>
+  {{/if}}
+
+  <fieldset class="dice-only">
     <legend>{{localize "SYNTYCHE.Roll.BonusDice"}}</legend>
     <label class="row"><span>{{localize "SYNTYCHE.Adversary.BoughtDice"}} <small class="woe-left"></small></span><input type="number" name="bought" value="0" min="0" max="2" step="1"></label>
     <label class="row"><span>{{localize "SYNTYCHE.Adversary.FreeDiceLabel"}}</span><input type="number" name="free" value="0" min="0" max="2" step="1"></label>
     <p class="problem" role="alert" hidden></p>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="dice-only">
     <legend>{{localize "SYNTYCHE.Roll.Modifiers"}}</legend>
     <strong>{{localize "SYNTYCHE.Roll.Statuses"}}</strong>
     {{#each statuses}}
@@ -45,5 +57,6 @@
     {{else}}
     <small>{{localize "SYNTYCHE.Adversary.NoTags"}}</small>
     {{/each}}
+    {{#if turn}}<label class="row"><span>{{localize "SYNTYCHE.Roll.OtherPower"}} <small>{{localize "SYNTYCHE.Roll.OutsideCap"}}</small></span><input type="number" name="otherPower" value="0" min="0" step="1"></label>{{/if}}
   </fieldset>
 </div>
