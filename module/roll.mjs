@@ -3,6 +3,7 @@ import { cardData, dryNote, rollDice } from "./card.mjs";
 import { POOLS, SKILLS, TAGS } from "./data-models.mjs";
 import { statusName, statusValue } from "./lists.mjs";
 import { BONUS_SOURCES, DIFFICULTIES, MAX_BONUS_DICE, effortCost, findShortage, sharedCost } from "./roll-rules.mjs";
+import { skillsFor } from "./conflict-rules.mjs";
 import { SCENE_CHANGED, getScene } from "./scene-list.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
 import { levelOf, pickModifiers } from "./track-rules.mjs";
@@ -16,14 +17,24 @@ const { renderTemplate } = foundry.applications.handlebars;
 /** Read a whole number from the roll window, kept between two limits. An empty box counts as 0. */
 export const whole = (value, min, max) => Math.min(max, Math.max(min, Math.trunc(Number(value) || 0)));
 
-/** Ask for the roll's details, pay for its bonus dice, then roll. Nothing happens if the player closes the window. */
-export async function rollSkill(actor, skill) {
-  const answers = await askForRoll(actor, skill);
+/**
+ * Ask for the roll's details, pay for its bonus dice, then roll. Nothing happens if the player closes the window.
+ * For a roll in the conflict window, "turn" says which action it is for, and the player picks the skill in the roll window.
+ * @returns {Promise<object|undefined>} The chat message, if there was a roll.
+ */
+export async function rollSkill(actor, fixedSkill, turn = null) {
+  const answers = await askForRoll(actor, fixedSkill, turn);
   if (!answers) return;
+  const skill = turn ? answers.skill : fixedSkill;
+  if (turn && !(skill in SKILLS)) return;
+  // Foundry leaves locked boxes out of the answers, and an automatic success locks the pool menu.
+  answers.pool ??= SKILLS[skill];
+  // The conflict can move on while the window is open. Check before anything is paid.
+  if (turn && !turn.isOpen()) return void ui.notifications.warn(say("Conflict.TooLate"));
   const bonus = countBonusDice(answers);
   const problem = findProblem(actor, bonus, answers);
   if (problem) return void ui.notifications.warn(problem);
-  if (await payForBonusDice(actor, bonus, answers)) await makeRoll(actor, skill, answers, bonus);
+  if (await payForBonusDice(actor, bonus, answers)) return makeRoll(actor, skill, answers, bonus, turn);
 }
 
 /** Say why the roll can't go ahead, or return null. */
@@ -47,9 +58,50 @@ async function payForBonusDice(actor, bonus, { pool, secondDie }) {
   return true;
 }
 
-async function askForRoll(actor, skill) {
+/** The skills for an action in a conflict. The book's come first, and the highest of them starts selected. */
+function skillChoices(actor, { type, place }) {
+  const { skills } = actor.system;
+  const book = skillsFor(type, place.action, skills);
+  const others = Object.keys(SKILLS).filter(id => !book.includes(id)).sort((one, other) => skills[other] - skills[one]);
+  const first = book[0] ?? others[0];
+  const choices = ids => ids.map(id => ({ id, label: `${say(`Skill.${id}`)} ${signed(skills[id])}`, selected: id === first }));
+  const groups = [{ label: say("Setup.BookSkills"), choices: choices(book) }, { label: say("Setup.OtherSkills"), choices: choices(others) }];
+  return { first, groups: groups.filter(group => group.choices.length) };
+}
+
+/** What the conflict window's rolls add to a roll window. */
+export const turnContext = turn => turn && { versus: turn.place.result === "versus" };
+
+/** The extra answers from the conflict window's rolls. An automatic success replaces the dice with its listed Power. */
+export function readTurn(answers) {
+  return {
+    auto: answers.auto ? whole(answers.listed, 0, 99) : null,
+    weaknesses: whole(answers.weaknesses, 0, 99),
+    otherPower: whole(answers.otherPower, 0, 99)
+  };
+}
+
+/** Lock the parts that an automatic success doesn't use. Returns the function that checks again. */
+export function watchAuto(element) {
+  const auto = element.querySelector("[name=auto]");
+  const update = () => {
+    if (!auto) return;
+    for (const part of element.querySelectorAll(".dice-only")) part.disabled = auto.checked;
+    element.querySelector("[name=listed]").disabled = !auto.checked;
+  };
+  auto?.addEventListener("change", update);
+  return update;
+}
+
+const turnTitle = (actor, { place }) => `${actor.name}: ${say(`Rating.${place.action}`)}`;
+
+async function askForRoll(actor, fixedSkill, turn) {
+  const choices = turn && skillChoices(actor, turn);
+  const skill = choices?.first ?? fixedSkill;
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate(`${TEMPLATES}/roll-window.hbs`, {
+    turn: turnContext(turn),
+    skills: choices?.groups,
     difficulties: Object.entries(DIFFICULTIES).map(([id, target]) => ({
       target, label: `${say(`Difficulty.${id}`)} ${target}`, selected: id === "standard"
     })),
@@ -70,13 +122,19 @@ async function askForRoll(actor, skill) {
   const watching = [TOTALS_CHANGED, SCENE_CHANGED, "updateActor"].map(name => [name, Hooks.on(name, () => refresh())]);
   const answers = await foundry.applications.api.DialogV2.input({
     classes: ["syntyche"],
-    window: { title: say("Roll.Title", { skill: say(`Skill.${skill}`), rating: signed(actor.system.skills[skill]) }) },
+    window: { title: turn ? turnTitle(actor, turn) : say("Roll.Title", { skill: say(`Skill.${skill}`), rating: signed(actor.system.skills[skill]) }) },
     position: { width: 460 },
     content,
     ok: { action: "ok", label: say("Roll.Button"), icon: "fa-solid fa-dice" },
     rejectClose: false,
     render: (event, dialog) => {
-      const checks = [watchBonusDice(dialog.element, actor), watchModifiers(dialog.element, actor), watchTags(dialog.element)];
+      const picker = dialog.element.querySelector("select[name=skill]");
+      picker?.addEventListener("change", () => {
+        const pool = dialog.element.querySelector("[name=pool]");
+        pool.value = SKILLS[picker.value];
+        pool.dispatchEvent(new Event("change"));
+      });
+      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor), watchModifiers(dialog.element, actor), watchTags(dialog.element)];
       refresh = () => checks.forEach(check => check());
       refresh();
     }
@@ -95,17 +153,18 @@ function watchBonusDice(element, actor) {
   const secondDie = element.querySelector("[name=secondDie]");
   const message = element.querySelector(".problem");
   const button = element.querySelector("[data-action=ok]");
+  const auto = element.querySelector("[name=auto]");
   const update = () => {
     const full = boxes.filter(box => box.checked).length >= MAX_BONUS_DICE;
     for (const box of boxes) box.disabled = full && !box.checked;
     const bonus = countBonusDice(Object.fromEntries(boxes.map(box => [box.name, box.checked])));
     secondDie.closest(".row").hidden = !(bonus.weal && bonus.woe);
-    const problem = findProblem(actor, bonus, { pool: pool.value, secondDie: secondDie.value });
+    const problem = auto?.checked ? null : findProblem(actor, bonus, { pool: pool.value, secondDie: secondDie.value });
     message.textContent = problem ?? "";
     message.hidden = !problem;
     if (button) button.disabled = !!problem;
   };
-  for (const input of [...boxes, pool, secondDie]) input.addEventListener("change", update);
+  for (const input of [...boxes, pool, secondDie, auto].filter(Boolean)) input.addEventListener("change", update);
   return update;
 }
 
@@ -150,14 +209,16 @@ export function modifierChoices(actor) {
   };
 }
 
-/** Post a card to chat, following the player's chat setting. "ic" is for speech, so a card made in that mode is public. */
+/** Post a card to chat and return its message, following the player's chat setting. "ic" is for speech, so a card made in that mode is public. */
 export async function postCard(actor, data) {
   const ChatMessage = getDocumentClass("ChatMessage");
   const mode = game.settings.get("core", "messageMode");
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), ...data }, { messageMode: mode === "ic" ? "public" : mode });
+  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), ...data }, { messageMode: mode === "ic" ? "public" : mode });
 }
 
-async function makeRoll(actor, skill, answers, bonus) {
+async function makeRoll(actor, skill, answers, bonus, turn) {
+  const extra = turn && readTurn(answers);
+  const auto = (extra?.auto ?? null) !== null;
   const modifiers = [
     [say(`Skill.${skill}`), actor.system.skills[skill]],
     ...countModifiers(actor, answers).map(({ name, value }) => [name, value]),
@@ -166,14 +227,15 @@ async function makeRoll(actor, skill, answers, bonus) {
   const modifier = modifiers.reduce((total, [, value]) => total + value, 0);
   const bonusDice = Object.values(bonus).reduce((total, dice) => total + dice, 0);
   const risky = whole(answers.risky, 0, 3);
-  const { rolls, dice } = await rollDice({ bonusDice, modifier, risky });
+  const { rolls, dice } = await rollDice({ bonusDice, modifier, risky, auto });
 
-  const difficulty = Number(answers.difficulty);
+  // A versus has no Difficulty. If the other side's action is lost, the roll is against this one.
+  const difficulty = Number(answers.difficulty) || DIFFICULTIES.standard;
   const tagsUsed = TAGS.filter(id => answers[id] && actor.system.tags[id].name && !actor.system.tags[id].burned).slice(0, MAX_TAGS);
   const dry = runsDry(bonus, actor, answers.pool);
   const card = {
     actor: actor.uuid,
-    heading: say("Card.Heading", { skill: say(`Skill.${skill}`), difficulty }),
+    heading: turn ? `${turnTitle(actor, turn)}${auto ? "" : ` (${say(`Skill.${skill}`)})`}` : say("Card.Heading", { skill: say(`Skill.${skill}`), difficulty }),
     difficulty, risky, modifier, bonus, dice,
     tags: Math.min(MAX_TAGS, tagsUsed.length + whole(answers.otherTags, 0, MAX_TAGS)),
     tagsUsed, // These can't also be burned on this roll.
@@ -187,15 +249,16 @@ async function makeRoll(actor, skill, answers, bonus) {
     invokes: 0, // Times an Invoke has added +2.
     complications: [],
     power: { effort: 0, weal: 0, burned: 0 }, // Power bought after the roll, or gained by burning tags.
-    banked: null // Power turned into Weal. Any number here means the card is finished.
+    banked: null, // Power turned into Weal. Any number here means the card is finished.
+    ...(turn && { ...extra, conflict: turn.place, against: null, committed: null, over: false })
   };
 
-  await postCard(actor, { ...await cardData(card), rolls, sound: CONFIG.sounds.dice });
+  return postCard(actor, { ...await cardData(card), rolls, sound: CONFIG.sounds.dice });
 }
 
-/** Count the ticked boxes for each source, never going past two dice. */
+/** Count the ticked boxes for each source, never going past two dice. An automatic success has none. */
 function countBonusDice(answers) {
-  let left = MAX_BONUS_DICE;
+  let left = answers.auto ? 0 : MAX_BONUS_DICE;
   const bonus = {};
   for (const [id, most] of Object.entries(BONUS_SOURCES)) {
     let dice = 0;
