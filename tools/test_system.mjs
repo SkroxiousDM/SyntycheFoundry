@@ -1,7 +1,7 @@
 // Checks that the system's files agree with each other. Foundry isn't running here, so its classes are stand-ins.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -63,8 +63,8 @@ const sheetFor = type => registered.find(([, , , { types }]) => types.includes(t
 const [, , Sheet, options] = sheetFor("character");
 const template = read("templates/character-sheet.hbs");
 
-test("the id matches the folder and every listed file exists", () => {
-  assert.equal(manifest.id, basename(root));
+test("the id is unchanged and every listed file exists", () => {
+  assert.equal(manifest.id, "syntyche-2d12"); // Existing worlds need this id.
   for (const path of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map(l => l.path)]) {
     assert.ok(existsSync(join(root, path)), path);
   }
@@ -73,6 +73,12 @@ test("the id matches the folder and every listed file exists", () => {
     // Foundry can only use a shared template if the window lists it.
     for (const [, path] of read(template.replace(`systems/${manifest.id}/`, "")).matchAll(/{{> "([^"]+)"/g)) assert.ok(templates.includes(path), path);
   }
+});
+
+test("the install links point to this version's release", () => {
+  const releases = "https://github.com/SkroxiousDM/SyntycheFoundry/releases";
+  assert.equal(manifest.manifest, `${releases}/latest/download/system.json`);
+  assert.equal(manifest.download, `${releases}/download/v${manifest.version}/syntyche-2d12.zip`);
 });
 
 test("the manifest gives a minimum and a verified Foundry version", () => {

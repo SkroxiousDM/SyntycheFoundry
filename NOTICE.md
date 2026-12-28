@@ -1,10 +1,10 @@
 # Licence for Syntyche for Foundry VTT
 
-Copyright © 2026 SkroxiousDM. The source code is at <https://github.com/SkroxiousDM/SyntycheSRD>.
+Copyright © 2026 SkroxiousDM. The source code is at <https://github.com/SkroxiousDM/SyntycheFoundry>.
 
 ## The code
 
-This notice covers all the code in this folder, including the layouts, styles, on-screen words, build tools and tests. "This Program" means that code.
+This notice covers all the code in this repository, including the layouts, styles, on-screen words, build tools and tests. "This Program" means that code.
 
 This Program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
