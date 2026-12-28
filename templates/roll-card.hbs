@@ -1,5 +1,7 @@
 <div class="syntyche-card">
   <h3>{{heading}}</h3>
+  {{#if against}}<p>{{against}}</p>{{/if}}
+  {{#unless auto}}
   <div class="dice">
     <span class="complication"><strong>{{complication}}</strong><small>{{localize "SYNTYCHE.Card.ComplicationDie"}}</small></span>
     <span><strong>{{other}}</strong><small>{{localize "SYNTYCHE.Card.OtherDie"}}</small></span>
@@ -7,11 +9,13 @@
     <span class="total"><strong>{{total}}</strong><small>{{localize "SYNTYCHE.Card.Total"}}</small></span>
   </div>
   <p class="modifiers">{{#each modifiers}}<span>{{this}}</span>{{/each}}</p>
+  {{/unless}}
   <p class="outcome {{#if success}}success{{else}}failure{{/if}}">{{outcomeLabel}}</p>
-  <p>{{outcomeHint}}</p>
+  {{#if outcomeHint}}<p>{{outcomeHint}}</p>{{/if}}
   {{#if success}}<p><strong>{{localize "SYNTYCHE.Card.Power"}} {{totalPower}}</strong> ({{#each powerParts}}{{#unless @first}}, {{/unless}}{{this}}{{/each}})</p>{{/if}}
   {{#if tagNames}}<p>{{localize "SYNTYCHE.Card.Tags"}} {{tagNames}}</p>{{/if}}
-  {{#if powerSpent}}<p>{{localize "SYNTYCHE.Card.PowerLeft"}} {{powerLeft}}</p>{{/if}}
+  {{#if powerSpent}}<p>{{powerLabel}} {{powerLeft}}</p>{{/if}}
+  {{#if commit}}<p><strong>{{commit}}</strong></p>{{/if}}
   {{#if risk}}<p>{{risk}}</p>{{/if}}
   {{#each complications}}<p class="consequence {{#if gone}}gone{{/if}}"><strong>{{label}}</strong>{{#if text}}: {{text}}{{/if}}{{#if note}} ({{note}}){{/if}}</p>{{/each}}
   {{#if unstated}}<p>{{localize "SYNTYCHE.Card.Waiting"}}</p>{{/if}}
