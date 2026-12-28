@@ -1,0 +1,55 @@
+name: Prepare release
+# When main has a version in system.json with no release yet, this builds the
+# zip and saves a draft release. Nobody else can see it until you publish it.
+# To build a draft again, delete it, then run this from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: [system.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Look for an existing release
+        id: check
+        run: |
+          set -euo pipefail
+          tag="v$(jq -r .version system.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          found="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$tag\") | .id")"
+          if [ -n "$found" ]; then
+            echo "$tag already has a release or a draft, so there is nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test the system
+        if: steps.check.outputs.new
+        run: |
+          node --test tools/*.mjs
+          python3 -m unittest discover -s tools
+      - name: Build the zip
+        if: steps.check.outputs.new
+        run: |
+          (cd tools && npm ci && npm run build)
+          sh tools/make-zip.sh
+      - name: Save the draft release
+        if: steps.check.outputs.new
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          gh release create "$TAG" build/syntyche-2d12.zip system.json --draft --target "$GITHUB_SHA" --title "Syntyche for Foundry VTT ${TAG#v}" \
+            --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md) for what changed."
+          echo "The draft for $TAG is ready to check and publish on the Releases page." >> "$GITHUB_STEP_SUMMARY"
