@@ -20,6 +20,13 @@
   </div>
   {{/if}}
 
+  {{#if ending}}
+  <div class="defeat">
+    <strong>{{ending.title}}</strong>
+    <p>{{ending.text}}</p>
+  </div>
+  {{/if}}
+
   <div class="sides">
     {{#each sides}}
     <section class="side" {{#if isGM}}data-drop="{{id}}"{{/if}}>
@@ -112,12 +119,7 @@
   {{#if volleys}}
   <h2>{{localize "SYNTYCHE.Conflict.Revealed"}}</h2>
   {{#each volleys}}
-  <div class="volley {{#if latest}}latest{{/if}}">
-    <strong>{{label}}</strong>
-    {{#each actions}}
-    <div class="{{#if trumped}}trumped{{/if}}"><small>{{side}}</small><span><strong>{{action}}</strong> ({{name}})</span><span>{{result}}</span></div>
-    {{/each}}
-  </div>
+  {{> "systems/syntyche-2d12/templates/conflict-volley.hbs" this}}
   {{/each}}
   {{/if}}
 
