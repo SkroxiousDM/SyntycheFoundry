@@ -1,5 +1,6 @@
 // The rules for setting up a conflict (Core Rules §§10.2–10.3), scripting it (§10.5) and each change to the tracker. This file doesn't use Foundry, so the tests can check it on its own.
 import { ACTIONS, conflictValue } from "./adversary-rules.mjs";
+import { applyChanges, newVolley, noteHits, replacementsFor, resultsOf, rolls } from "./volley-rules.mjs";
 
 export const SIDES = ["party", "gm"];
 export const VOLLEYS = 3;
@@ -38,6 +39,25 @@ export const DISPOSITION_SKILLS = {
   "Hack / Netwar": ["tech"],
   "Survive the Wild": ["survival"]
 };
+
+/** The book's skills for each action (Core Rules §10.4). An empty list means the action isn't normally available. */
+export const ACTION_SKILLS = {
+  "Fight": { attack: ["fight", "brawl", "shoot"], defend: ["athletics", "endure"], feint: ["deceive"], maneuver: ["notice", "stealth"] },
+  "Chase": { attack: ["athletics", "drive"], defend: ["athletics", "drive"], feint: ["stealth"], maneuver: ["notice", "survival"] },
+  "Argument": { attack: ["persuade"], defend: ["will"], feint: ["deceive"], maneuver: ["empathy"] },
+  "Negotiation": { attack: ["persuade"], defend: ["empathy"], feint: ["deceive"], maneuver: ["investigate"] },
+  "Infiltration": { attack: ["stealth", "tech"], defend: ["deceive"], feint: ["craft"], maneuver: ["investigate"] },
+  "Battle": { attack: ["fight"], defend: ["endure"], feint: ["deceive"], maneuver: ["lore"] },
+  "Spirit Duel": { attack: ["arcana"], defend: ["will"], feint: ["deceive"], maneuver: ["lore"] },
+  "Hack / Netwar": { attack: ["tech"], defend: ["tech"], feint: ["deceive"], maneuver: ["investigate"] },
+  "Survive the Wild": { attack: ["survival"], defend: ["endure"], feint: [], maneuver: ["notice"] }
+};
+
+/** The book's skills for an action, highest rating first. A conflict type the GM made up has none. */
+export function skillsFor(type, action, ratings) {
+  const name = Object.keys(ACTION_SKILLS).find(known => sameType(known, type));
+  return [...(ACTION_SKILLS[name]?.[action] ?? [])].sort((one, other) => ratings[other] - ratings[one]);
+}
 
 /**
  * What a side has chosen during setup.
@@ -192,6 +212,9 @@ export function scriptFor(conflict, side, viewer) {
 const isScript = (script, side) => Array.isArray(script) && script.length === VOLLEYS
   && script.every(({ action, actor }) => ACTIONS.includes(action) && side.participants.some(person => person.id === actor));
 
+/** A side's action in the revealed volley, until the volley is applied. */
+const openStep = ({ volley }, side) => (volley && !volley.applied ? volley.steps[side] : null);
+
 // Changes the GM can make only during setup.
 const SETUP_CHANGES = {
   setSetup(conflict, { side, field, value }) {
@@ -223,7 +246,7 @@ const SETUP_CHANGES = {
     SIDES.forEach((side, index) => Object.assign(conflict.sides[side], { start: totals[index].total, current: totals[index].total }));
     if (gm.bossSide) {
       const team = [...boss, ...gm.participants.filter(person => !person.boss)];
-      splitShares(gm.start, team.length - 1).forEach((share, index) => { team[index].share = share; });
+      splitShares(gm.start, team.length - 1).forEach((share, index) => { Object.assign(team[index], { share, start: share }); });
     }
     conflict.stage = totals.some(({ total }) => total === 0) ? "defeat" : "scripts";
   }
@@ -257,7 +280,11 @@ const GM_CHANGES = {
     const person = conflict.sides[side].participants.find(entry => entry.id === id);
     if (!person) return;
     if (field === "name") person.name = String(value).trim() || person.name;
-    if (field === "share") person.share = whole(value);
+    if (field === "share") {
+      person.share = whole(value);
+      // Someone who joined later has no starting share, so the first one typed becomes it.
+      person.start ||= person.share;
+    }
     if (field === "value") person.value = typed(value) === null ? null : whole(value);
     if (["out", "acted", "boss", "leader", "backing"].includes(field)) person[field] = Boolean(value);
   },
@@ -276,13 +303,46 @@ const GM_CHANGES = {
   reveal(conflict) {
     if (!SIDES.every(side => conflict.sides[side].script)) return { problem: "NotReady" };
     if (conflict.revealed >= VOLLEYS) return;
-    for (const side of SIDES) takeTurn(conflict.sides[side], conflict.sides[side].script[conflict.revealed].actor);
+    noteHits(conflict);
+    const steps = Object.fromEntries(SIDES.map(side => [side, conflict.sides[side].script[conflict.revealed]]));
+    for (const side of SIDES) takeTurn(conflict.sides[side], steps[side].actor);
+    conflict.volley = newVolley(steps);
     conflict.revealed += 1;
+  },
+  setStep(conflict, { side, field, value }) {
+    const step = openStep(conflict, side);
+    if (!step) return { problem: "TooLate" };
+    if (field === "adjust") step.adjust = signedWhole(value);
+    if (field === "note") step.note = String(value);
+    if (field === "typedTotal") step.typedTotal = typed(value) === null ? null : signedWhole(value);
+    if (field === "lost") Object.assign(step, { lost: Boolean(value), roll: null, typedTotal: null });
+    if (field === "actor") {
+      if (!replacementsFor(conflict.sides[side], step).some(({ id }) => id === value)) return { problem: "TooLate" };
+      Object.assign(step, { actor: value, lost: false, roll: null, typedTotal: null });
+      conflict.sides[side].script[conflict.revealed - 1].actor = value;
+      takeTurn(conflict.sides[side], value);
+    }
+  },
+  setFirst(conflict, { value }) {
+    if (!conflict.volley || conflict.volley.applied) return { problem: "TooLate" };
+    conflict.volley.first = String(value);
+  },
+  clearRoll(conflict, { side }) {
+    const step = openStep(conflict, side);
+    if (!step?.roll) return { problem: "TooLate" };
+    step.roll = null;
+  },
+  applyVolley(conflict, { exchange, volley }) {
+    if (!conflict.volley || conflict.volley.applied || exchange !== conflict.exchange || volley !== conflict.revealed) return { problem: "TooLate" };
+    applyChanges(conflict);
+    noteHits(conflict);
   },
   nextExchange(conflict) {
     if (conflict.revealed < VOLLEYS) return { problem: "NotFinished" };
     for (const side of SIDES) conflict.sides[side].script = null;
     conflict.revealed = 0;
+    conflict.volley = null;
+    conflict.hits = [];
     conflict.exchange += 1;
   }
 };
@@ -317,12 +377,40 @@ function rollDisposition(conflict, { leader, skill, dice }, fromGM, sheets) {
   setup.roll = dice[0] + dice[1] + sheet.skills[skill].rating + sheet.skills[skill].edge;
 }
 
+/** Why this step can't be rolled, or null if it can. */
+export function rollProblem(conflict, side) {
+  const step = openStep(conflict, side);
+  const person = step && conflict.sides[side].participants.find(({ id }) => id === step.actor);
+  if (!person || !rolls(resultsOf(conflict.volley)[side])) return "TooLate";
+  if (!canAct(conflict.sides[side], person)) return "CannotAct";
+  return step.roll ? "StepRolled" : null;
+}
+
+/**
+ * Link a chat card to the action it was rolled for. The card is read from the chat message, not sent by the player.
+ * Players can only do this with a character they own, on the party's side.
+ */
+function saveRoll(conflict, { side, message, card }, fromGM, sheets) {
+  if (!SIDES.includes(side)) return { problem: "TooLate" };
+  const problem = rollProblem(conflict, side);
+  if (problem) return { problem };
+  const step = conflict.volley.steps[side];
+  const { mine, uuid, isCharacter } = sheets[step.actor] ?? {};
+  if (!fromGM && !(side === "party" && mine && isCharacter)) return { problem: "NotYours" };
+  const place = card?.conflict;
+  const fits = place && card.actor === uuid && place.id === conflict.id && place.exchange === conflict.exchange
+    && place.volley === conflict.revealed && place.side === side && place.action === step.action && !card.over;
+  if (!fits) return { problem: "TooLate" };
+  step.roll = { message };
+  step.typedTotal = null;
+}
+
 /**
  * Work out one change to the conflict.
  * @param {object|null} saved   The saved conflict, or null if there isn't one.
  * @param {object} request      What to do: { type, ...details }. A request may name the exchange it was made in.
  * @param {boolean} fromGM      Whether a GM asked. Everyone else acts for the party.
- * @param {object} sheets       What each participant's sheet says, by participant id. Only setup needs it.
+ * @param {object} sheets       What each participant's sheet says, by participant id. Setup and rolls need it.
  * @returns {{next?: object|null, price?: object, problem?: string}}
  */
 export function changeConflict(saved, request, fromGM, sheets = {}) {
@@ -336,6 +424,11 @@ export function changeConflict(saved, request, fromGM, sheets = {}) {
     if (!saved || saved.id !== request.conflict) return { problem: "TooLate" };
     const next = structuredClone(saved);
     return { next, ...rollDisposition(next, request, fromGM, sheets) };
+  }
+  if (type === "saveRoll") {
+    if (!saved) return { problem: "TooLate" };
+    const next = structuredClone(saved);
+    return { next, ...saveRoll(next, request, fromGM, sheets) };
   }
   if (!fromGM) return { problem: "GMOnly" };
   if (type === "begin") return saved ? { problem: "AlreadyBegun" } : { next: newConflict(request.id) };
