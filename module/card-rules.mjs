@@ -1,4 +1,4 @@
-// The rules for spending after a roll (Core Rules §2.4, §2.6, §4.1, §9). This file doesn't use Foundry, so the tests can
+// The rules for spending after a roll (Core Rules §2.4, §2.6, §4.1, §9, §10.5). This file doesn't use Foundry, so the tests can
 // check it on its own. A "card" is what a chat card saves about its roll.
 import { MAX_WEAL, effortCost, resolveRoll } from "./roll-rules.mjs";
 
@@ -13,23 +13,59 @@ export function severityLeft({ severity, reduced = 0 }) {
   return SEVERITIES[severity] - reduced;
 }
 
+/** The conflict actions that spend Power on Disposition (Core Rules §10.7). */
+const COMMITS = ["attack", "defend", "feint"];
+
+const NO_POWER = { base: 0, margin: 0, tags: 0, critical: 0 };
+const isAuto = card => Number.isInteger(card.auto);
+
+/**
+ * The outcome before anything is bought. Most cards compare their total with a Difficulty. In a versus, a card compares it with
+ * "against", which holds the other side's total. An automatic success has no dice (Core Rules §§2.5, 10.5 and 10.18).
+ */
+function findOutcome(card, { other, total }) {
+  const none = outcome => ({ success: false, outcome, power: NO_POWER });
+  const versus = card.conflict?.result === "versus";
+  const { against } = card;
+  if (versus && against?.auto) return none(isAuto(card) ? "stalemate" : "beaten");
+  if (isAuto(card)) return { success: true, outcome: "automaticSuccess", power: { listed: card.auto, tags: Math.min(card.tags, 2) } };
+  if (versus && !against) return none("waiting");
+  if (versus && total === against.total) return none("tie");
+  // A versus winner must beat the other total. Its margin still counts from that total.
+  const difficulty = !versus ? card.difficulty : total > against.total ? against.total : Infinity;
+  const { success, outcome, power } = resolveRoll({ complication: card.dice.complication, other, total, difficulty, tags: card.tags });
+  return { success, outcome, power };
+}
+
 /** Work out the card's outcome, its Power, and which complications the GM still has to state. */
 export function resolveCard(card) {
   const { complication, others, risk } = card.dice;
-  const other = Math.max(...others);
-  const total = complication + other + card.modifier + INVOKE_BONUS * card.invokes;
-  const result = resolveRoll({ complication, other, total, difficulty: card.difficulty, tags: card.tags });
+  // A changed die keeps its place, even if a dropped die is now higher (Core Rules §2.8).
+  const other = isAuto(card) ? null : card.dice.kept ?? Math.max(...others);
+  const total = isAuto(card) ? null : complication + other + card.modifier + INVOKE_BONUS * card.invokes;
+  const result = findOutcome(card, { other, total });
+  // Weaknesses, abilities and traits add Power outside the limit of two tags.
+  const outside = { weaknesses: card.weaknesses ?? 0, other: (card.otherPower ?? 0) + (card.heavy ?? 0) };
+  const power = result.success && card.conflict ? { ...result.power, ...outside } : result.power;
   const bought = card.power.effort + card.power.weal + (card.power.burned ?? 0);
+  const totalPower = Object.values(power).reduce((sum, value) => sum + value, 0) + bought;
+  const unspent = totalPower - card.complications.reduce((sum, { reduced = 0 }) => sum + reduced, 0);
+  const committed = result.success ? Math.min(card.committed ?? 0, Math.max(0, unspent)) : 0;
 
   const due = [];
   if (["successWithComplication", "failureWithComplication", "criticalFailure"].includes(result.outcome)) due.push("roll");
-  if (risk && risk <= card.risky) due.push("risk");
+  if (risk && risk <= card.risky && result.outcome !== "waiting") due.push("risk");
   return {
-    ...result, other, total, bought,
-    totalPower: result.totalPower + bought,
-    powerLeft: result.totalPower + bought - card.complications.reduce((sum, { reduced = 0 }) => sum + reduced, 0),
-    unstated: due.filter(source => !card.complications.some(stated => stated.source === source))
+    ...result, power, other, total, bought, totalPower, committed,
+    powerLeft: unspent - committed,
+    // The GM settles an adversary's complications without the card.
+    unstated: card.adversary ? [] : due.filter(source => !card.complications.some(stated => stated.source === source))
   };
+}
+
+/** Once a card has a complication, bought Power or committed Power, its versus result can't change. */
+export function isSettled(card) {
+  return Boolean(card.complications.length || resolveCard(card).bought || (card.committed ?? null) !== null || card.banked !== null);
 }
 
 /** The severities the GM can choose. A Critical Failure's own complication is always major (Core Rules §2.5). */
@@ -42,21 +78,29 @@ export function severitiesFor(card, source) {
  * complications. Gaining Power or reducing any complication ends the buyoffs for the whole roll.
  */
 export function openSteps(card) {
-  const { success, unstated, bought, powerLeft } = resolveCard(card);
-  const open = card.banked === null;
+  const { success, outcome, unstated, bought, powerLeft } = resolveCard(card);
+  const { conflict, over = false, adversary = false } = card;
+  // "over" is "applied" once the volley is done, or "cleared" once the GM throws the roll out.
+  const open = card.banked === null && over !== "cleared";
   const stated = unstated.length === 0;
   const choose = test => (open && stated ? card.complications.flatMap((complication, index) => (test(complication) ? [index] : [])) : []);
   const buyOffsOver = bought > 0 || card.complications.some(({ reduced }) => reduced);
   const answered = buyOffsOver || card.complications.some(({ boughtOff }) => boughtOff);
+  // In a versus, the other side can lock the result too.
+  const changeable = open && !isAuto(card) && !(conflict && (over || card.against?.settled || isSettled(card)));
+  const spends = Boolean(conflict) && COMMITS.includes(conflict.action);
   return {
     help: card.bonus.help > card.helpers,
-    invoke: open && !card.complications.length && !bought,
+    invoke: changeable && !adversary && !card.complications.length && !bought,
+    changeDie: changeable && Boolean(conflict),
+    commit: spends && !over && open && stated && success,
     state: open && !stated,
-    add: open && !answered && !card.complications.some(complication => complication.source === "gm"),
+    add: open && !adversary && outcome !== "waiting" && !answered && !card.complications.some(complication => complication.source === "gm"),
     buyOff: choose(({ boughtOff }) => !buyOffsOver && !boughtOff),
     reduce: choose(complication => powerLeft > 0 && !complication.boughtOff && severityLeft(complication) > 0),
-    power: open && stated && success,
-    bank: open && stated && success
+    power: open && !adversary && stated && success,
+    // Banking finishes the roll, so Disposition comes first.
+    bank: open && !adversary && stated && success && (!spends || over || (card.committed ?? null) !== null)
   };
 }
 
@@ -86,6 +130,23 @@ export function planPurchase(card, request, purse) {
       // A reroll replaces the whole roll, so an earlier +2 goes with it.
       next.invokes = request.reroll ? 0 : next.invokes + 1;
       return { ...plan, tyche: -1, reroll: !!request.reroll };
+
+    case "changeDie": {
+      const { die, value } = request;
+      if (!steps.changeDie || !["complication", "kept"].includes(die)) return closed;
+      if (!Number.isInteger(value) || value < 1 || value > 12) return { problem: "die" };
+      next.dice[die] = value;
+      return plan;
+    }
+
+    case "commit": {
+      const { amount } = request;
+      const { powerLeft, committed } = resolveCard(card);
+      if (!steps.commit) return closed;
+      if (!Number.isInteger(amount) || amount < 0 || amount > powerLeft + committed) return { problem: "commit", most: powerLeft + committed };
+      next.committed = amount;
+      return plan;
+    }
 
     case "state": {
       if (!steps.state) return closed;

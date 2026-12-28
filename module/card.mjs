@@ -1,6 +1,7 @@
 // The chat card for a roll, and the buttons that spend points on it.
 import { POOLS, TAGS } from "./data-models.mjs";
 import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severityLeft } from "./card-rules.mjs";
+import { inLine } from "./line.mjs";
 import { addRunningDry, findRunningDry, statusName } from "./lists.mjs";
 import { effortCost } from "./roll-rules.mjs";
 import { applyChange, askGM, getTotals, warn } from "./shared-totals.mjs";
@@ -13,16 +14,23 @@ const { renderTemplate } = foundry.applications.handlebars;
 
 /** Let players' purchases reach the GM's computer, and add buttons to each card as it appears. */
 export function registerCards() {
-  CONFIG.queries[REQUEST] = (request, { user } = {}) => spendInTurn(request, user);
+  CONFIG.queries[REQUEST] = (request, { user } = {}) => inLine(() => spend(request, user));
   Hooks.on("renderChatMessageHTML", addButtons);
 }
 
-/** Roll the action dice, and the Risk die if there is one. */
-export async function rollDice({ bonusDice, modifier, risky }, options) {
+/** Set by conflict-rolls.mjs: runs after someone changes a card from a conflict. */
+let afterChange = async () => {};
+export function onConflictCard(run) {
+  afterChange = run;
+}
+
+/** Roll the action dice, and the Risk die if there is one. An automatic success has no action dice. */
+export async function rollDice({ bonusDice, modifier, risky, auto = false }, options) {
   const ending = modifier ? ` ${modifier < 0 ? "-" : "+"} ${Math.abs(modifier)}` : "";
   // The Complication die is always kept. Only the highest of the others is.
-  const action = await new Roll(`1d12[${say("Card.ComplicationDie")}] + ${1 + bonusDice}d12kh1[${say("Card.ActionDice")}]${ending}`).evaluate(options);
+  const action = auto ? null : await new Roll(`1d12[${say("Card.ComplicationDie")}] + ${1 + bonusDice}d12kh1[${say("Card.ActionDice")}]${ending}`).evaluate(options);
   const risk = risky ? await new Roll(`1d12[${say("Card.RiskDie")}]`).evaluate(options) : null;
+  if (auto) return { rolls: risk ? [risk] : [], dice: { complication: null, others: [], risk: risk?.total ?? 0 } };
   const [complication, others] = action.dice;
   return {
     rolls: risk ? [action, risk] : [action],
@@ -38,15 +46,21 @@ export async function cardData(card) {
   const modifiers = card.invokes ? [...card.modifiers, `${say("Card.Invoke")} ${signed(result.total - complication - result.other - card.modifier)}`] : card.modifiers;
   const { burned = 0 } = card.power;
   const power = { ...result.power, bought: result.bought - burned, burned };
+  const { conflict } = card;
   const content = await renderTemplate(`${TEMPLATES}/roll-card.hbs`, {
     ...result, complication, dropped, modifiers,
+    auto: result.total === null,
+    against: conflict ? againstNote(card) : null,
+    commit: conflict ? commitNote(card, result) : null,
     heading: card.heading,
     tagNames: card.tagNames,
     outcomeLabel: say(`Outcome.${result.outcome}`),
-    outcomeHint: say(`OutcomeHint.${result.outcome}`),
+    // The hints are for the players' side of the table.
+    outcomeHint: card.adversary ? "" : say(`OutcomeHint.${result.outcome}`),
     powerParts: Object.entries(power).filter(([, value]) => value).map(([id, value]) => say(`Power.${id}`, { value })),
     risk: risk ? say(risk <= card.risky ? "Card.RiskTriggered" : "Card.RiskSafe", { rating: card.risky, die: risk }) : null,
-    powerSpent: result.powerLeft < result.totalPower,
+    powerSpent: result.success && result.powerLeft < result.totalPower,
+    powerLabel: say(conflict ? "Card.PowerUnspent" : "Card.PowerLeft"),
     complications: card.complications.map((_, index) => describe(card, index)),
     costs: card.costs,
     helpOwed: Math.max(0, card.bonus.help - card.helpers),
@@ -54,6 +68,21 @@ export async function cardData(card) {
     finished: card.banked !== null
   });
   return { content, flags: { [SYSTEM]: { card } } };
+}
+
+/** What a conflict card's total is compared with. */
+function againstNote({ conflict, against, difficulty }) {
+  if (conflict.result === "trumped" || conflict.result === "lost") return say(`Conflict.Result.${conflict.result}`);
+  if (conflict.result !== "versus") return say("Card.AgainstDifficulty", { difficulty });
+  if (!against) return say("Card.AgainstNobody");
+  return against.auto ? say("Card.AgainstAuto") : say("Card.AgainstTotal", { total: against.total });
+}
+
+/** How much Power goes to Disposition, or what to do next. */
+function commitNote(card, { committed }) {
+  if (card.over === "cleared") return say("Card.Cleared");
+  if (openSteps(card).commit && (card.committed ?? null) === null) return say("Card.CommitNow");
+  return committed ? say("Card.Committed", { committed }) : null;
 }
 
 /** Name a complication by its severity now, or its first severity once it is gone. If a card has several, number them. */
@@ -124,7 +153,12 @@ function addButtons(message, html) {
   };
 
   if (steps.help && helpersFor(game.user, actor).length) button(say("Action.help"), () => askHelp(actor));
-  if (owns(game.user, actor)) {
+  // Players never get an adversary's buttons.
+  if (card.adversary ? game.user.isGM : owns(game.user, actor)) {
+    if (steps.commit) button(say("Action.commit"), () => askCommit(card));
+    if (steps.changeDie) button(say("Action.changeDie"), () => askChangeDie(card));
+  }
+  if (!card.adversary && owns(game.user, actor)) {
     const { effortLevel, pools } = actor.system;
     if (steps.invoke) button(say("Action.invoke"), askInvoke);
     for (const index of steps.buyOff) {
@@ -216,6 +250,26 @@ async function askBank(card) {
   return answers && { step: "bank", amount: Number(answers.amount) || 0 };
 }
 
+async function askCommit(card) {
+  const { powerLeft, committed } = resolveCard(card);
+  const most = powerLeft + committed;
+  const value = (card.committed ?? null) === null ? most : committed;
+  const answers = await ask("commit", [{ name: "amount", label: say("Ask.CommitAmount", { most }), number: true, most, value }]);
+  return answers && { step: "commit", amount: Number(answers.amount) || 0 };
+}
+
+async function askChangeDie(card) {
+  const { other } = resolveCard(card);
+  const answers = await ask("changeDie", [
+    { name: "die", label: say("Ask.Die"), options: [
+      { value: "kept", label: say("Ask.DieChoice", { die: say("Card.OtherDie"), value: other }) },
+      { value: "complication", label: say("Ask.DieChoice", { die: say("Card.ComplicationDie"), value: card.dice.complication }) }
+    ] },
+    { name: "value", label: say("Ask.NewNumber"), number: true, least: 1, most: 12, value: 12 }
+  ]);
+  return answers && { step: "changeDie", die: answers.die, value: Number(answers.value) || 0 };
+}
+
 async function askBurn(card, actor) {
   const answers = await ask("burn", [{ name: "tag", label: say("Ask.Tag"), options: burnable(card, actor).map(({ id, name }) => ({ value: id, label: name })) }]);
   return answers && { step: "burn", tag: answers.tag };
@@ -234,22 +288,18 @@ async function askDry(actor, pool, index) {
 
 /* ---- Everything below runs on the GM's computer. ---- */
 
-// Purchases wait in line, so a double click or two players spending at once can't pay for the same thing twice.
-let line = Promise.resolve();
-
-function spendInTurn(request, user) {
-  const result = line.then(() => spend(request, user));
-  line = result.catch(() => {});
-  return result;
-}
-
-/** Take the payment and update the card. Returns null, or the words that explain the problem. */
+/**
+ * Take the payment and update the card. Returns null, or the words that explain the problem. Purchases wait in line, so a double
+ * click or two players spending at once can't pay for the same thing twice.
+ */
 async function spend(request, user) {
   const message = game.messages.get(request.message);
   const card = getCard(message);
   const roller = card && fromUuidSync(card.actor);
   if (!roller || !user) return say("Stop.closed");
 
+  if (["changeDie", "commit"].includes(request.step)) return changeForFree(message, card, request, user, roller);
+  if (card.adversary) return say("Stop.notYours");
   if (request.step === "dry") return recordDry(message, card, request, user);
   const isHelp = request.step === "help";
   const payer = isHelp ? game.actors.get(request.helper) : roller;
@@ -287,6 +337,22 @@ async function spend(request, user) {
     changes.rolls = rolls.map(roll => JSON.stringify(roll));
   }
   await message.update({ ...changes, ...await cardData(next) });
+  if (card.conflict) await afterChange();
+  return null;
+}
+
+/** Commit Power or change a die. Neither takes points, and they are the only steps an adversary's card has. */
+async function changeForFree(message, card, request, user, roller) {
+  if (card.adversary ? !user.isGM : !owns(user, roller)) return say("Stop.notYours");
+  const { problem, card: next, most } = planPurchase(card, request, {});
+  if (problem) return say(`Stop.${problem}`, { most });
+  if (request.step === "changeDie") {
+    const isComplication = request.die === "complication";
+    const from = isComplication ? card.dice.complication : resolveCard(card).other;
+    next.costs.push(say("Paid.changeDie", { die: say(isComplication ? "Card.ComplicationDie" : "Card.OtherDie"), from, to: request.value }));
+  }
+  await message.update(await cardData(next));
+  await afterChange();
   return null;
 }
 

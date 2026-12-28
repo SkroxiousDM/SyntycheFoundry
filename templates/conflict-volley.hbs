@@ -1,0 +1,51 @@
+<div class="volley {{#if latest}}latest{{/if}}">
+  <strong>{{label}}</strong>
+  {{#each actions}}
+  <div class="{{#if trumped}}trumped{{/if}}">
+    <small>{{side}}</small>
+    <span><strong>{{action}}</strong> ({{name}})</span>
+    <em>{{result}}</em>
+    {{#if status}}<b>{{status}}</b>{{/if}}
+    {{#if canRoll}}<button type="button" data-action="rollStep" data-side="{{id}}">{{localize "SYNTYCHE.Volley.Roll"}}</button>{{/if}}
+    {{#if canType}}<label class="tick">{{localize "SYNTYCHE.Volley.TypeTotal"}} <input type="number" name="{{id}}-typed" value="{{typedTotal}}" step="1" data-set="setStep" data-side="{{id}}" data-field="typedTotal"></label>{{/if}}
+    {{#if canClear}}<button type="button" data-action="clearRoll" data-side="{{id}}">{{localize "SYNTYCHE.Volley.Clear"}}</button>{{/if}}
+    {{#if replacements}}
+    <label class="tick">{{localize "SYNTYCHE.Volley.ActsInstead"}}
+      <select name="{{id}}-actor" data-set="setStep" data-side="{{id}}" data-field="actor">
+        <option value="">{{localize "SYNTYCHE.Conflict.ChooseActor"}}</option>
+        {{#each replacements}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+    {{#if canLose}}<label class="tick"><input type="checkbox" name="{{id}}-lost" {{#if lost}}checked{{/if}} data-set="setStep" data-side="{{id}}" data-field="lost"> {{localize "SYNTYCHE.Volley.Lost"}}</label>{{/if}}
+  </div>
+  {{/each}}
+
+  {{#if changes}}
+  <strong>{{localize "SYNTYCHE.Conflict.Disposition"}}</strong>
+  {{#each changes}}
+  <div>
+    <small>{{label}}</small>
+    <b>{{text}}</b>
+    {{#if parts}}<span>{{parts}}</span>{{/if}}
+    {{#if isGM}}
+    {{#if split}}<span>{{split}}</span>{{/if}}
+    {{#if first}}
+    <label class="tick">{{localize "SYNTYCHE.Volley.First"}}
+      <select name="first" data-set="setFirst">
+        <option value="">{{localize "SYNTYCHE.Volley.ListOrder"}}</option>
+        {{#each first}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+    <label class="tick">{{localize "SYNTYCHE.Volley.Adjust"}} <input type="number" name="{{id}}-adjust" value="{{adjust}}" step="1" data-set="setStep" data-side="{{id}}" data-field="adjust"></label>
+    <input type="text" name="{{id}}-note" value="{{note}}" placeholder="{{localize "SYNTYCHE.Volley.Note"}}" aria-label="{{localize "SYNTYCHE.Volley.Note"}}" data-set="setStep" data-side="{{id}}" data-field="note">
+    {{#if injury}}<small>{{localize "SYNTYCHE.Volley.Injury"}}</small>{{/if}}
+    {{#if holdTheLine}}<small>{{localize "SYNTYCHE.Volley.HoldTheLine"}}</small>{{/if}}
+    {{/if}}
+  </div>
+  {{/each}}
+  {{/if}}
+  {{#if askInvoke}}<p class="wide">{{localize "SYNTYCHE.Volley.AskInvoke"}}</p>{{/if}}
+  {{#if canApply}}<button type="button" class="wide" data-action="applyVolley">{{localize "SYNTYCHE.Volley.Apply"}}</button>{{/if}}
+</div>

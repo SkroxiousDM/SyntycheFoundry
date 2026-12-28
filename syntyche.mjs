@@ -8,6 +8,7 @@ import { EntrySheet } from "./module/entry-sheet.mjs";
 import { ITEM_MODELS } from "./module/item-models.mjs";
 import { registerCards } from "./module/card.mjs";
 import { watchConflict } from "./module/conflict.mjs";
+import { connectRolls } from "./module/conflict-rolls.mjs";
 import { registerConflict } from "./module/conflict-store.mjs";
 import { registerSceneList } from "./module/scene-list.mjs";
 import { registerSharedTotals } from "./module/shared-totals.mjs";
@@ -36,6 +37,7 @@ Hooks.once("init", () => {
   registerSceneList();
   registerConflict();
   watchConflict();
+  connectRolls();
   registerCards();
 });
 

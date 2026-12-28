@@ -136,7 +136,7 @@ test("a failed roll can't buy or bank Power", () => {
 test("banked Power becomes Weal up to 6, then the card is finished", () => {
   const plan = buy(clean, { step: "bank", amount: 2 }, { weal: 5 });
   assert.equal(plan.weal, 1);
-  assert.deepEqual(openSteps(plan.card), { help: false, invoke: false, state: false, add: false, buyOff: [], reduce: [], power: false, bank: false });
+  assert.deepEqual(openSteps(plan.card), { help: false, invoke: false, changeDie: false, commit: false, state: false, add: false, buyOff: [], reduce: [], power: false, bank: false });
   for (const amount of [3, -1, 0.5]) assert.equal(buy(clean, { step: "bank", amount }).problem, "bank");
   assert.equal(buy(clean, { step: "bank", amount: 0 }).card.banked, 0);
 });

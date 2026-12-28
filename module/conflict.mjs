@@ -1,8 +1,11 @@
 // The conflict window. Its layout is in templates/conflict.hbs. The setup steps are in conflict-setup.mjs.
 import { ACTIONS, CONFLICT_TYPES } from "./adversary-rules.mjs";
-import { CHANGE_COST, SIDES, VOLLEYS, canAct, canGoBack, checkRotation, dispositionOf, interact, scriptFor, setupWinner, stageOf, suggestedCost } from "./conflict-rules.mjs";
+import { CHANGE_COST, SIDES, VOLLEYS, canAct, canGoBack, checkRotation, dispositionOf, scriptFor, setupWinner, stageOf, suggestedCost } from "./conflict-rules.mjs";
+import { rollStep } from "./conflict-rolls.mjs";
 import { rollForDisposition, setupContext } from "./conflict-setup.mjs";
 import { CONFLICT_CHANGED, getConflict, readSheets, requestChange } from "./conflict-store.mjs";
+import { missingFrom, volleyContext } from "./conflict-volley.mjs";
+import { hasWaiting, winnerOf } from "./volley-rules.mjs";
 import { say } from "./words.mjs";
 
 const { ApplicationV2, DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -30,12 +33,15 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       lock: ConflictWindow.#onLock,
       change: ConflictWindow.#onChange,
       reveal: ConflictWindow.#onReveal,
-      nextExchange: ConflictWindow.#onNextExchange
+      nextExchange: ConflictWindow.#onNextExchange,
+      rollStep: ConflictWindow.#onRollStep,
+      clearRoll: ConflictWindow.#onClearRoll,
+      applyVolley: ConflictWindow.#onApplyVolley
     }
   };
 
   static PARTS = {
-    conflict: { template: "systems/syntyche-2d12/templates/conflict.hbs", templates: ["systems/syntyche-2d12/templates/conflict-setup.hbs"], scrollable: [""] }
+    conflict: { template: "systems/syntyche-2d12/templates/conflict.hbs", templates: ["systems/syntyche-2d12/templates/conflict-setup.hbs", "systems/syntyche-2d12/templates/conflict-volley.hbs"], scrollable: [""] }
   };
 
   /** The script being chosen. Only this screen has it until it is locked in. */
@@ -65,6 +71,7 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     // A player's screen reads only the party's sheets, so the GM side's numbers never reach the template.
     const sheets = await readSheets(conflict, isGM ? SIDES : ["party"], game.user);
     const sides = SIDES.map(side => (settingUp ? this.#setupSide(conflict, side, sheets) : this.#sideContext(conflict, side)));
+    const ending = stage === "scripts" && winnerOf(conflict);
     const winner = stage === "defeat" && setupWinner(conflict);
     const locked = SIDES.every(side => conflict.sides[side].script);
     const finished = conflict.revealed >= VOLLEYS;
@@ -77,9 +84,10 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       settingUp, sides,
       scripting: stage === "scripts",
       defeat: winner && { title: say(`Setup.Winner.${winner}`), text: say(`Setup.WinnerHint.${winner === "mutual" ? "mutual" : "one"}`) },
+      ending: ending && { title: say(`Volley.Winner.${ending}`), text: say(`Volley.WinnerHint.${ending === "mutual" ? "mutual" : "one"}`) },
       canGoBack: canGoBack(conflict),
       canFinish: settingUp && sides.every(({ setup }) => !setup.problem),
-      volleys: Array.from({ length: conflict.revealed }, (_, index) => volleyContext(conflict, index)),
+      volleys: Array.from({ length: conflict.revealed }, (_, index) => volleyContext(conflict, index, sheets, isGM)),
       canReveal: locked && !finished,
       finished,
       revealLabel: say("Conflict.Reveal", { number: Math.min(conflict.revealed + 1, VOLLEYS) }),
@@ -219,42 +227,46 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     return askChange();
   }
 
-  static #onReveal() {
-    return requestChange({ type: "reveal", revealed: getConflict()?.revealed });
+  static async #onReveal() {
+    const conflict = getConflict();
+    if (conflict && await canMoveOn(conflict)) await requestChange({ type: "reveal", revealed: conflict.revealed });
   }
 
-  static #onNextExchange() {
-    return requestChange({ type: "nextExchange" });
+  static async #onNextExchange() {
+    const conflict = getConflict();
+    if (conflict && await canMoveOn(conflict)) await requestChange({ type: "nextExchange" });
+  }
+
+  static #onRollStep(event, target) {
+    return rollStep(target.dataset.side);
+  }
+
+  static async #onClearRoll(event, target) {
+    if (await confirm("Clear")) await requestChange({ type: "clearRoll", side: target.dataset.side });
+  }
+
+  static async #onApplyVolley() {
+    const conflict = getConflict();
+    if (!conflict?.volley) return;
+    const missing = missingFrom(conflict);
+    if (missing.length && !await confirm("Apply", missing)) return;
+    await requestChange({ type: "applyVolley", exchange: conflict.exchange, volley: conflict.revealed });
   }
 }
 
-/** Show both sides of a revealed volley. */
-function volleyContext(conflict, index) {
-  const steps = SIDES.map(side => conflict.sides[side].script[index]);
-  const results = interact(...steps.map(step => step.action));
-  return {
-    label: say("Conflict.Volley", { number: index + 1 }),
-    latest: index === conflict.revealed - 1,
-    actions: SIDES.map((id, place) => ({
-      side: say(`Conflict.Side.${id}`),
-      action: actionName(steps[place].action),
-      name: nameOf(conflict.sides[id], steps[place].actor),
-      result: say(`Conflict.Result.${results[place]}`),
-      trumped: results[place] === "trumped"
-    }))
-  };
-}
+/** Ask first if the last volley's changes would be lost. */
+const canMoveOn = async conflict => !hasWaiting(conflict) || confirm("MoveOn");
 
 function addTyped(input) {
   const name = input.value.trim();
   return name && requestChange({ type: "addPerson", side: input.dataset.newName, person: { id: foundry.utils.randomID(), name } });
 }
 
-function confirm(what) {
+function confirm(what, notes = []) {
   return DialogV2.confirm({
     classes: ["syntyche"],
     window: { title: say(`Conflict.Confirm.${what}`) },
-    content: `<p>${say(`Conflict.ConfirmHint.${what}`)}</p>`,
+    content: `${[...notes, say(`Conflict.ConfirmHint.${what}`)].map(text => `<p>${text}</p>`).join("")}`,
     rejectClose: false
   });
 }

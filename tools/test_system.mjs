@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = path => readFileSync(join(root, path), "utf8");
 const manifest = JSON.parse(read("system.json"));
-const words = JSON.parse(read("lang/en.json"));
+/** Foundry adds the second file's words to the first's. */
+const merge = (first, second) => Object.entries(second).reduce((all, [key, value]) => ({ ...all, [key]: typeof value === "object" ? merge(all[key] ?? {}, value) : value }), first);
+const words = manifest.languages.map(({ path }) => JSON.parse(read(path))).reduce(merge);
 const lookUp = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
 
 class NumberField { constructor(options) { this.options = options; } }
@@ -56,9 +58,9 @@ const { ConflictWindow } = await import("../module/conflict.mjs");
 const { SUPERIORITY } = await import("../module/conflict-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
-const ASKED = ["help", "invoke", "state", "add", "bank", "burn", "dry"];
+const ASKED = ["commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
 const KINDS = ["status", "condition", "truth"];
-const OUTCOMES = ["cleanSuccess", "successWithComplication", "criticalSuccess", "failureWithBenefit", "failureWithComplication", "criticalFailure"];
+const OUTCOMES = ["cleanSuccess", "successWithComplication", "criticalSuccess", "failureWithBenefit", "failureWithComplication", "criticalFailure", "waiting", "tie", "stalemate", "beaten", "automaticSuccess"];
 const sheetFor = type => registered.find(([, , , { types }]) => types.includes(type));
 const [, , Sheet, options] = sheetFor("character");
 const template = read("templates/character-sheet.hbs");
@@ -73,6 +75,12 @@ test("the id is unchanged and every listed file exists", () => {
     // Foundry can only use a shared template if the window lists it.
     for (const [, path] of read(template.replace(`systems/${manifest.id}/`, "")).matchAll(/{{> "([^"]+)"/g)) assert.ok(templates.includes(path), path);
   }
+});
+
+test("the second words file adds to the first and replaces nothing", () => {
+  const paths = (object, start = "") => Object.entries(object).flatMap(([key, value]) => typeof value === "object" ? paths(value, `${start}${key}.`) : [`${start}${key}`]);
+  const [first, second] = manifest.languages.map(({ path }) => paths(JSON.parse(read(path))));
+  assert.deepEqual(second.filter(path => first.includes(path)), []);
 });
 
 test("the install links point to this version's release", () => {
@@ -181,7 +189,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Roll|Setup|Special|Stop|Totals)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Paid|Roll|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -190,11 +198,13 @@ test("every phrase in the templates and code has English text", () => {
   const groups = {
     Pool: POOLS,
     "Conflict.Side": ["party", "gm"],
-    "Conflict.Result": ["independent", "versus", "trumped"],
+    "Conflict.Result": ["independent", "versus", "trumped", "lost"],
     "Conflict.Rotation": ["out", "twice", "acted"],
-    "Conflict.Confirm": ["Lock", "End"],
-    "Conflict.ConfirmHint": ["Lock", "End"],
-    Conflict: ["AlreadyIn", "RemoveLocked", "NotReady", "NotFinished", "AlreadyLocked", "Incomplete", "TooLate", "SameAction", "GMOnly", "AlreadyBegun", "NoLeader", "NoRoll", "NoValue", "OneBoss", "NotLeader", "AlreadyRolled"],
+    "Conflict.Confirm": ["Lock", "End", "MoveOn", "Clear", "Apply"],
+    "Conflict.ConfirmHint": ["Lock", "End", "MoveOn", "Clear", "Apply"],
+    Conflict: ["AlreadyIn", "RemoveLocked", "NotReady", "NotFinished", "AlreadyLocked", "Incomplete", "TooLate", "SameAction", "GMOnly", "AlreadyBegun", "NoLeader", "NoRoll", "NoValue", "OneBoss", "NotLeader", "AlreadyRolled", "NotYours", "StepRolled", "CannotAct"],
+    "Volley.Winner": ["party", "gm", "mutual"],
+    "Volley.WinnerHint": ["one", "mutual"],
     "Setup.Superiority": SUPERIORITY,
     "Setup.Sum": ["typed", "noRoll", "roll", "value", "backer", "backers", "others", "tags", "ambush", "minimum", "superiority"],
     "Setup.Missing": ["NoLeader", "NoRoll", "NoValue"],
@@ -212,14 +222,14 @@ test("every phrase in the templates and code has English text", () => {
     Shortage: ["effortLevel", "pool", "weal"],
     Outcome: OUTCOMES,
     OutcomeHint: OUTCOMES,
-    Power: ["base", "margin", "tags", "critical", "bought", "burned"],
+    Power: ["base", "margin", "tags", "critical", "bought", "burned", "listed", "weaknesses", "other"],
     Severity: Object.keys(SEVERITIES),
     Source: ["roll", "risk"],
     AskHint: ASKED,
     AskButton: ASKED,
     Action: [...ASKED, "buyOff", "reduce", "powerEffort", "powerWeal", "dryFor"],
-    Paid: ["help", "invoke", "reroll", "buyOff", "reduce", "powerEffort", "powerWeal", "bank", "add", "burn", "dry"],
-    Stop: ["closed", "notYours", "points", "tyche", "effortLevel", "weal", "woe", "bank", "tag"],
+    Paid: ["help", "invoke", "reroll", "buyOff", "reduce", "powerEffort", "powerWeal", "bank", "add", "burn", "dry", "changeDie"],
+    Stop: ["closed", "notYours", "points", "tyche", "effortLevel", "weal", "woe", "bank", "tag", "commit", "die"],
     DryStatus: POOLS,
     Effect: ["harmful", "helpful"],
     Scale: SCALES,

@@ -1,0 +1,124 @@
+{
+  "SYNTYCHE": {
+    "Volley": {
+      "Roll": "Roll",
+      "Clear": "Clear this roll",
+      "TypeTotal": "Roll total",
+      "ActsInstead": "Who acts instead",
+      "Lost": "This action is lost",
+      "NotRolled": "Not rolled yet",
+      "Total": "Total {total}",
+      "NotCommitted": "Power not committed yet",
+      "Committed": "{committed} Power committed",
+      "Waiting": "{current} → {after} ({change}), not applied yet",
+      "Applied": "Applied: {change}",
+      "Loss": "loses {loss} ({power} Power + 1)",
+      "Extra": "loses {extra} more",
+      "Gain": "regains {gain}",
+      "Adjusted": "adjusted by {adjust}",
+      "Share": "{name}: {from} → {to}",
+      "First": "Take from first",
+      "ListOrder": "The order listed",
+      "Adjust": "Adjust",
+      "Note": "What it's for",
+      "Injury": "Did a character accept an injury to cut this loss? Tier 2, 3 or 4 cancels 1, 2 or 3. Each character can do this once per conflict. Type it in Adjust, and add the injury to the sheet by hand.",
+      "HoldTheLine": "If a Bulwark uses Hold the Line, type 1 in Adjust. It works once per exchange, and shares that use with intercepting a status.",
+      "AskInvoke": "Before you commit your side's Power, ask if the player wants to Invoke. Committing locks the result.",
+      "Apply": "Apply volley",
+      "MissingRoll": "No roll yet: {sides}.",
+      "MissingPower": "Power not committed yet: {sides}.",
+      "Winner": {
+        "party": "The party wins",
+        "gm": "The GM's side wins",
+        "mutual": "Mutual defeat"
+      },
+      "WinnerHint": {
+        "one": "The other side is at 0. This message goes away if its Disposition rises above 0.",
+        "mutual": "Both sides are at 0, so neither wins. This changes if either Disposition rises above 0."
+      }
+    },
+    "Conflict": {
+      "Result": {
+        "lost": "Lost: no roll"
+      },
+      "Confirm": {
+        "MoveOn": "Move on without applying the volley?",
+        "Clear": "Clear this roll?",
+        "Apply": "Apply this volley now?"
+      },
+      "ConfirmHint": {
+        "MoveOn": "The last volley has changes waiting. If you move on, neither side's Disposition changes.",
+        "Clear": "The roll stops counting, and that side can roll again. Points already spent aren't returned.",
+        "Apply": "Anything missing counts as no change. You can't apply this volley twice."
+      },
+      "NotYours": "You can only roll for a character you own.",
+      "StepRolled": "That action already has a roll. The GM can clear it.",
+      "CannotAct": "That participant can't act. The GM can choose who acts instead, or mark the action lost."
+    },
+    "Roll": {
+      "Skill": "Skill",
+      "VersusHint": "Versus: this total is compared with the other side's.",
+      "Auto": "Automatic success",
+      "AutoTick": "Succeed without rolling",
+      "AutoPower": "Listed Power",
+      "AutoHint": "Use this only if a rule grants it. No action dice are rolled. Tags, weaknesses and other Power still count. You track how often it can be used.",
+      "Weaknesses": "Weaknesses, +1 Power each",
+      "OtherPower": "Other Power, from abilities or traits",
+      "OutsideCap": "outside the limit of two tags"
+    },
+    "Card": {
+      "AgainstDifficulty": "Against Difficulty {difficulty}",
+      "AgainstNobody": "Versus the other side, who hasn't rolled yet",
+      "AgainstTotal": "Versus the other side's total of {total}",
+      "AgainstAuto": "Versus an automatic success",
+      "PowerUnspent": "Power left:",
+      "CommitNow": "Commit Power to Disposition, even if it's 0.",
+      "Committed": "Committed to Disposition: {committed}",
+      "Cleared": "The GM cleared this roll. It doesn't count."
+    },
+    "Outcome": {
+      "waiting": "Waiting for the other side",
+      "tie": "Tie",
+      "stalemate": "Stalemate",
+      "beaten": "Beaten by an automatic success",
+      "automaticSuccess": "Automatic Success"
+    },
+    "OutcomeHint": {
+      "waiting": "The result shows once both sides have rolled.",
+      "tie": "Neither side gains Power.",
+      "stalemate": "Both sides succeed automatically, so neither gains Power.",
+      "beaten": "The other side wins. This roll has no Power, benefit or complication.",
+      "automaticSuccess": "Spend Power on Effects."
+    },
+    "Power": {
+      "listed": "listed {value}",
+      "weaknesses": "weaknesses {value}",
+      "other": "other {value}"
+    },
+    "Action": {
+      "commit": "Commit Power",
+      "changeDie": "Change a die"
+    },
+    "AskHint": {
+      "commit": "This Power goes to Disposition. An Attack or Feint removes 1 more than this, as long as you commit at least 1. You can change the amount until the GM applies the volley.",
+      "changeDie": "Use this only if an ability lets you change a die. The new number counts for the total and the outcome."
+    },
+    "AskButton": {
+      "commit": "Commit it",
+      "changeDie": "Change it"
+    },
+    "Ask": {
+      "CommitAmount": "Power to commit (0 to {most})",
+      "Die": "Die to change",
+      "DieChoice": "{die}: {value}",
+      "NewNumber": "New number (1 to 12)"
+    },
+    "Stop": {
+      "commit": "You can commit from 0 to {most} Power.",
+      "die": "A die shows a whole number from 1 to 12."
+    },
+    "Paid": {
+      "changeDie": "{die} changed from {from} to {to}"
+    }
+  }
+}
