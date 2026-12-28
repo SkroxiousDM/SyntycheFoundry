@@ -1,6 +1,7 @@
 // Saves the conflict. Only a GM's account can do that, so players' changes go through the active GM.
-import { SIDES, changeConflict, stageOf } from "./conflict-rules.mjs";
+import { SIDES, changeConflict } from "./conflict-rules.mjs";
 import { SKILLS } from "./data-models.mjs";
+import { inLine } from "./line.mjs";
 import { applyChange, askGM, warn } from "./shared-totals.mjs";
 
 const SYSTEM = "syntyche-2d12";
@@ -26,27 +27,40 @@ export function getConflict() {
   return game.settings.get(SYSTEM, SETTING).now ?? null;
 }
 
+/** Save the conflict as it is. Only for a GM's account, from inside the line. */
+export function saveConflict(conflict) {
+  return game.settings.set(SYSTEM, SETTING, { now: conflict });
+}
+
+/** Set by conflict-rolls.mjs: reads a chat message's card, and brings the cards up to date after each change. */
+let cards = { read: () => null, afterChange: async () => {} };
+export function connectCards(functions) {
+  cards = functions;
+}
+
 /**
- * Read what setup needs from the participants' sheets. A participant without a sheet is left out.
+ * Read what setup and rolls need from the participants' sheets. A participant without a sheet is left out.
  * @param {object} conflict
  * @param {string[]} sides   Which sides to read.
  * @param {object} user      Whose characters to mark as "mine".
  */
 export async function readSheets(conflict, sides, user) {
   const sheets = {};
-  if (!conflict || stageOf(conflict) !== "setup") return sheets;
+  if (!conflict) return sheets;
   for (const { id, uuid } of sides.flatMap(side => conflict.sides[side].participants)) {
     const actor = uuid ? await fromUuid(uuid) : null;
     if (!actor) continue;
     const { system } = actor;
     if (actor.type === "character") {
       sheets[id] = {
+        uuid,
+        isCharacter: true,
         mine: Boolean(user && actor.testUserPermission(user, "OWNER")),
         skills: Object.fromEntries(Object.entries(SKILLS).map(([skill, pool]) => [skill, { rating: system.skills[skill], edge: system.pools[pool].edge, pool }]))
       };
     } else {
-      const { threat, strong, strong2, poor, role, powerTags } = system;
-      sheets[id] = { threat, strong, strong2, poor, role, tags: Object.entries(powerTags).map(([tag, { name, suppressed }]) => ({ id: tag, name, suppressed })).filter(tag => tag.name) };
+      const { threat, strong, strong2, poor, role, powerTags, ratings } = system;
+      sheets[id] = { uuid, ratings, threat, strong, strong2, poor, role, tags: Object.entries(powerTags).map(([tag, { name, suppressed }]) => ({ id: tag, name, suppressed })).filter(tag => tag.name) };
     }
   }
   return sheets;
@@ -58,21 +72,19 @@ export async function requestChange(request) {
   return problem ? warn(problem) : true;
 }
 
-// Changes wait in line, so two people can't overwrite each other.
-let line = Promise.resolve();
-
 /** Runs on the GM's computer. Takes any price first. Returns null, or the message that explains the problem. */
 function applyRequest(request, user) {
   const fromGM = user?.isGM ?? false;
-  const result = line.then(async () => {
+  // Changes wait in line, so two people can't overwrite each other.
+  return inLine(async () => {
     const saved = getConflict();
-    const { next, price, problem } = changeConflict(saved, request, fromGM, await readSheets(saved, SIDES, user));
+    const card = request.type === "saveRoll" ? cards.read(request.message, user) : undefined;
+    const { next, price, problem } = changeConflict(saved, { ...request, card }, fromGM, await readSheets(saved, SIDES, user));
     if (problem) return `SYNTYCHE.Conflict.${problem}`;
     const short = price && await applyChange({ add: price }, fromGM);
     if (short) return short;
-    await game.settings.set(SYSTEM, SETTING, { now: next });
+    await saveConflict(next);
+    await cards.afterChange(saved);
     return null;
   });
-  line = result.catch(() => {});
-  return result;
 }
