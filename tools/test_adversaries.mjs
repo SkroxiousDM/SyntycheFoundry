@@ -8,7 +8,9 @@ import { linkReferences, listReferences, makeItems } from "./build-packs.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = path => JSON.parse(readFileSync(join(root, path), "utf8"));
-const words = read("lang/en.json").SYNTYCHE;
+/** Foundry adds the second file's words to the first's. */
+const merge = (first, second) => Object.entries(second).reduce((all, [key, value]) => ({ ...all, [key]: typeof value === "object" ? merge(all[key] ?? {}, value) : value }), first);
+const words = ["en", "en-conflict"].map(name => read(`lang/${name}.json`).SYNTYCHE).reduce(merge);
 const book = read("src/packs/adversary-rules.json");
 const cards = read("src/packs/adversaries.json");
 const references = read("src/packs/references.json");
