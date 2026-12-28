@@ -12,7 +12,8 @@ Wording is never changed. Markup becomes HTML, and @label references become
 Any text the parser doesn't recognise is a problem in the report, and the
 script then exits with status 1.
 
-Usage: python3 foundry/syntyche-2d12/tools/extract.py [--source DIR] [--out DIR]
+Usage: python3 tools/extract.py [--source DIR] [--out DIR]
+Run node tools/get-book.mjs first, to download the latest book.
 Needs Python 3.9 or later and nothing else.
 """
 import argparse
@@ -23,7 +24,9 @@ import sys
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1]
+BOOK = ROOT / 'book/docs/2d12System'
+SAVED = ROOT / 'src/packs'
 PLAYBOOKS = ['5.3-bellator', '5.4-furcifer', '5.5-savant', '5.6-interlocutor', '5.7-explorator', '5.8-adept']
 FOCUSES = ['6.3-combat', '6.4-stealth-and-precision', '6.5-knowledge', '6.6-social', '6.7-wilderness', '6.8-weird']
 FIELDS = ['trigger', 'cost', 'benefit', 'limit']
@@ -644,8 +647,8 @@ def extract(source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('--source', type=Path, default=ROOT / 'docs/2d12System')
-    parser.add_argument('--out', type=Path, default=ROOT / 'foundry/syntyche-2d12/src/packs')
+    parser.add_argument('--source', type=Path, default=BOOK)
+    parser.add_argument('--out', type=Path, default=SAVED)
     args = parser.parse_args()
     files, report, failed = extract(args.source)
     args.out.mkdir(parents=True, exist_ok=True)
