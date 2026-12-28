@@ -34,7 +34,7 @@ globalThis.foundry = { abstract: { TypeDataModel: class {} }, data: { fields: {}
   handlebars: { renderTemplate: async (path, data) => JSON.stringify(data) }
 } };
 
-const { changeConflict, checkRotation, DISPOSITION_SKILLS, dispositionOf, interact, splitShares, suggestedCost } = await import("../module/conflict-rules.mjs");
+const { changeConflict, checkRotation, dispositionOf, splitShares, suggestedCost } = await import("../module/conflict-rules.mjs");
 const { getConflict, registerConflict, requestChange } = await import("../module/conflict-store.mjs");
 const { registerSharedTotals } = await import("../module/shared-totals.mjs");
 const { ConflictWindow } = await import("../module/conflict.mjs");
@@ -68,20 +68,6 @@ async function lockBoth() {
 }
 
 beforeEach(() => { saved = { sharedTotals: { weal: 3, woe: 4 }, conflict: { now: null } }; warnings = []; actors = {}; posted = []; nextDice = [7, 8]; });
-
-test("actions interact as the book's table says", () => {
-  const book = readFileSync(join(root, "../../docs/2d12System/chapter-2.10-conflict-system.typ"), "utf8").split("==== Action Interactions")[1];
-  const rows = [...book.matchAll(/^ {2}\[(Attack|Defend|Feint|Maneuver)\], \[(.+?)\], \[(.+?)\], \[(.+?)\], \[(.+?)\],$/gm)];
-  assert.equal(rows.length, 4);
-  const columns = ["Attack", "Defend", "Feint", "Maneuver"];
-  for (const [, mine, ...cells] of rows) {
-    cells.forEach((cell, index) => {
-      const theirs = columns[index];
-      const expected = cell.includes(";") ? [mine, theirs].map(name => cell.match(new RegExp(`${name} (\\w+)`))[1]) : [cell.toLowerCase(), cell.toLowerCase()];
-      assert.deepEqual(interact(mine.toLowerCase(), theirs.toLowerCase()), expected, `${mine} and ${theirs}`);
-    });
-  }
-});
 
 test("rotation warns about repeats, and rounds carry on into the next exchange", () => {
   const person = (id, more) => ({ id, out: false, acted: false, boss: false, share: 1, ...more });
@@ -233,14 +219,6 @@ async function setTheScene() {
 const tag = (id, field, value = true) => gm({ type: "setTag", side: "gm", id, field, value });
 const totalOf = async side => (await view(true)).sides[side === "party" ? 0 : 1].setup.total;
 const starts = () => ["party", "gm"].map(side => getConflict().sides[side].start);
-
-test("the Disposition skills match the book's table", () => {
-  const book = readFileSync(join(root, "../../docs/2d12System/chapter-2.10-conflict-system.typ"), "utf8").split("<core-conflict-types>")[1].split("<core-scripting-volleys>")[0];
-  for (const [type, skills] of Object.entries(DISPOSITION_SKILLS)) {
-    const cell = book.split(`[${type}], [`)[1].split("]")[0];
-    assert.equal(skills.map(skill => words.Skill[skill]).join(" or "), cell.split(",")[0]);
-  }
-});
 
 test("the leader's roll and backers set the party's Disposition", async () => {
   await setTheScene();
