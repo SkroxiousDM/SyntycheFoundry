@@ -16,27 +16,42 @@ The **Adversary** sheet follows the book's card. Choose a Rank and Role, then pr
 
 Each side then chooses three actions and who takes them, then locks them in. The window warns about a choice that breaks rotation, but allows it. The GM reveals one volley at a time, and the window shows whether each action is independent, versus or trumped. You roll from the sheets as usual, and the GM types Disposition changes. **Change an action** takes 2 Weal or 3 Woe, and the other side isn't told. Scripts and the GM side's sum are hidden on screen only: someone who can read Foundry's data can still find them.
 
-## Build the compendiums
+## Install it
 
-The compendiums aren't stored on GitHub, so a copy of this folder has none until you build them. You need [Node.js](https://nodejs.org) 20 or later. Close Foundry, then run this in `foundry/syntyche-2d12/tools`:
+Once the first release is published, you can install it from inside Foundry:
+
+1. On the setup screen, open **Game Systems** and select **Install System**.
+2. Paste this into **Manifest URL**, then select **Install**:
+
+   `https://github.com/SkroxiousDM/SyntycheFoundry/releases/latest/download/system.json`
+
+3. Create a world and choose **Syntyche** as its game system.
+
+If you installed it by hand before, back up your worlds first, then install it the same way. The system id hasn't changed, so your worlds keep working.
+
+To install a zip by hand, close Foundry and unzip it into `Data/systems` in your Foundry user data folder, so that `Data/systems/syntyche-2d12/system.json` exists. The folder name must stay `syntyche-2d12`.
+
+## Build it yourself
+
+The compendiums aren't stored on GitHub, so a copy of this repository has none until you build them. You need [Node.js](https://nodejs.org) 20 or later. Run this in `tools`:
 
 ```sh
-npm install
+npm ci
 npm run build
 ```
 
-This makes the `packs` folder. To make a zip for someone else, run this from `foundry/` afterward:
+This makes the `packs` folder. To make the zip as well, run `sh tools/make-zip.sh` from the main folder on Linux or macOS. It goes in the `build` folder.
+
+## Update the rules data
+
+The compendiums come from the latest book in [SyntycheSRD](https://github.com/SkroxiousDM/SyntycheSRD). To read it again, you need Git and Python 3.9 or later:
 
 ```sh
-zip -qr syntyche-2d12.zip syntyche-2d12 -x '*/src/*' '*/tools/*'
+node tools/get-book.mjs
+python3 tools/extract.py
 ```
 
-## Install it by hand
-
-1. Close Foundry.
-2. Open your Foundry user data folder, then `Data`, then `systems`.
-3. Put the `syntyche-2d12` folder there, so that `Data/systems/syntyche-2d12/system.json` exists. The folder name must stay `syntyche-2d12`.
-4. Start Foundry, create a world and choose **Syntyche** as its game system.
+The first line downloads the book into the `book` folder. The second writes `src/packs/`. Check `src/packs/report.txt` before you commit the result.
 
 ## What each file does
 
@@ -85,8 +100,19 @@ The code is licensed under the GNU General Public License, version 3 or later. A
 ## Tests
 
 ```sh
-node --test foundry/syntyche-2d12/tools/*.mjs
-python3 -m unittest discover -s foundry/syntyche-2d12/tools
+node --test tools/*.mjs
+python3 -m unittest discover -s tools
 ```
 
-The first line checks the system's files against each other, the roll, spending and track rules against the book, the compendium entries, the adversary and conflict rules, what dropping an entry changes, and how Weal and Woe are saved, without running Foundry. The second checks the rules data extractor.
+These check the system's files against each other, along with the rolls, spending, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+
+These compare the system with the latest book. Run `node tools/get-book.mjs` first:
+
+```sh
+node --test tools/book-tests/*.mjs
+python3 -m unittest discover -s tools/book-tests
+```
+
+## History and contributing
+
+Versions 0.1.0 to 0.9.0 were made in SyntycheSRD. Their history is in its [`foundry/syntyche-2d12` folder](https://github.com/SkroxiousDM/SyntycheSRD/tree/2ee4737/foundry/syntyche-2d12). See [CONTRIBUTING.md](CONTRIBUTING.md) to help, and [CHANGELOG.md](CHANGELOG.md) for what has changed since.
