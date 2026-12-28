@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.9.0 has a conflict tracker that works out starting Disposition, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.10.0 has a conflict tracker that works out Disposition from setup to the last volley, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -14,7 +14,15 @@ The **Adversary** sheet follows the book's card. Choose a Rank and Role, then pr
 
 **Finish setup** saves both totals, fills in a boss side's shares and opens the scripts. If a side starts at 0, the window shows who won instead. **Back to setup** works until either side locks in a script. Players see the party's sum, but only the GM side's Superiority until setup is finished.
 
-Each side then chooses three actions and who takes them, then locks them in. The window warns about a choice that breaks rotation, but allows it. The GM reveals one volley at a time, and the window shows whether each action is independent, versus or trumped. You roll from the sheets as usual, and the GM types Disposition changes. **Change an action** takes 2 Weal or 3 Woe, and the other side isn't told. Scripts and the GM side's sum are hidden on screen only: someone who can read Foundry's data can still find them.
+Each side then chooses three actions and who takes them, then locks them in. The window warns about a choice that breaks rotation, but allows it. The GM reveals one volley at a time, and the window shows whether each action is independent, versus or trumped. **Change an action** takes 2 Weal or 3 Woe, and the other side isn't told. Scripts and the GM side's sum are hidden on screen only: someone who can read Foundry's data can still find them.
+
+After each reveal, every action that isn't trumped gets a **Roll** button in the conflict window:
+
+1. **Roll.** Players roll for characters they own, and the GM can roll for anyone. A versus shows its result once both sides roll. Rolls from the sheets don't count towards the volley.
+2. **Commit Power.** After a successful Attack, Feint or Defend, click **Commit Power** on the chat card and choose how much goes to Disposition. You can change it until the volley is applied.
+3. **Apply volley.** The GM checks the changes, types any **Adjust** number, and applies both sides at once. At 0 Disposition, the window shows who won.
+
+The roll window also has boxes for weaknesses (characters only), other Power, and a success that needs no dice. **Change a die** on the card is for abilities that allow it. The GM tracks how often these can be used, handles rerolls through Adjust, and adds injuries to the sheet by hand. Boss phases, reinforcements and compromise aren't handled yet. The window shows both sides' totals to everyone, even if the chat roll was private.
 
 ## Install it
 
@@ -74,7 +82,11 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/adversary-roll.mjs` | Rolls an adversary's action, pays its Woe and posts the card |
 | `module/specials.mjs` | Adds, edits, removes and uses Specials |
 | `module/conflict-rules.mjs` | Works out starting Disposition, shares, interactions, rotation and each change to a conflict |
+| `module/volley-rules.mjs` | Works out what a volley's rolls do to Disposition |
 | `module/conflict-store.mjs` | Saves the conflict |
+| `module/line.mjs` | Makes changes to cards and the conflict wait their turn |
+| `module/conflict-rolls.mjs` | Rolls from the conflict window and links each card to its action |
+| `module/conflict-volley.mjs` | Prepares what the conflict window shows for the last volley |
 | `module/conflict-setup.mjs` | Runs the setup steps and the leader's roll |
 | `module/conflict.mjs` | Runs the conflict window |
 | `module/roll-rules.mjs` | Works out outcomes, Power, costs and limits |
@@ -89,7 +101,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json` | Holds the words shown on screen |
+| `lang/en.json`, `lang/en-conflict.json` | Hold the words shown on screen. The second has the words for conflict rolls |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
