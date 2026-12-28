@@ -18,7 +18,7 @@ Each side then chooses three actions and who takes them, then locks them in. The
 
 ## Install it
 
-Once the first release is published, you can install it from inside Foundry:
+Install it from inside Foundry:
 
 1. On the setup screen, open **Game Systems** and select **Install System**.
 2. Paste this into **Manifest URL**, then select **Install**:
