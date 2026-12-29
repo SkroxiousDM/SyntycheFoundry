@@ -4,6 +4,8 @@ import { POWER_TAGS, WEAKNESS_TAGS } from "./adversary-model.mjs";
 import { rollRating } from "./adversary-roll.mjs";
 import { CONFLICT_TYPES, KINDS, RANKS, RATINGS, ROLES, conflictValue, linkSections } from "./adversary-rules.mjs";
 import { LIST_TEMPLATE, changeList, listContext } from "./lists.mjs";
+import { isDefeatSpecial } from "./phase-rules.mjs";
+import { actionChoices } from "./phases.mjs";
 import { changeSpecials, costLabel, useSpecial } from "./specials.mjs";
 import { say } from "./words.mjs";
 
@@ -55,6 +57,7 @@ export class AdversarySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ranks: choices(Object.keys(RANKS), "Rank", system.rank),
       roles: choices(Object.keys(ROLES), "Role", system.role),
       canFill: this.isEditable && Boolean(system.rank && system.role),
+      desperate: actionChoices(system.desperate),
       strongValue: conflictValue(system.threat, "strong"),
       poorValue: conflictValue(system.threat, "poor"),
       ratings: RATINGS.map(id => ({ id, label: say(`Rating.${id}`), value: system.ratings[id], missing: system.ratings[id] === null })),
@@ -65,7 +68,8 @@ export class AdversarySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       specials: system.specials.map(special => ({
         id: special.id, name: special.name,
         cost: linkSections(costLabel(special), special.links),
-        text: linkSections(special.text, special.links)
+        text: linkSections(special.text, special.links),
+        unlock: system.boss ? say("Phase.SheetUnlock", { when: say(`Phase.Unlock.${isDefeatSpecial(special.name) ? "cornered" : special.phase || "notChosen"}`) }) : ""
       })),
       statuses: listContext("status", system.statuses, this.isEditable),
       gmNotes: game.user.isGM ? system.gmNotes : []
