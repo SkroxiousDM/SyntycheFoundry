@@ -1,0 +1,170 @@
+{
+  "SYNTYCHE": {
+    "Conflict": {
+      "Confirm": {
+        "Effects": "Move on with Effects waiting?"
+      },
+      "ConfirmHint": {
+        "Effects": "You can still apply them afterwards, but Impede or Gain Position may reach a later action."
+      }
+    },
+    "Action": {
+      "against": "Enter the other side's total"
+    },
+    "AskHint": {
+      "against": "This works out who won and how much Power the adversary has."
+    },
+    "AskButton": {
+      "against": "Compare"
+    },
+    "Ask": {
+      "Total": "Their total"
+    },
+    "Stop": {
+      "total": "Type the other side's total as a whole number."
+    },
+    "Marker": {
+      "impede": "Impede",
+      "position": "Gain Position",
+      "WaitImpede": "Impeded: {value} on the next action",
+      "WaitPosition": "Position gained: {dice} bonus die on the next action",
+      "OnImpede": "Impeded: {value} on this roll.",
+      "OnPosition": "Position gained: {dice} bonus die on this roll.",
+      "UsedPosition": "Gain Position: 1 bonus die",
+      "ByHand": "Add these to the total you type."
+    },
+    "Buy": {
+      "Button": "Buy an Effect",
+      "Confirm": "Buy it",
+      "ChangeTitle": "Change the Effect",
+      "ApplyChanged": "Apply with these details",
+      "Apply": "Apply",
+      "Change": "Change",
+      "Decline": "Decline and return the Power",
+      "TakeBack": "Take back {effect}",
+      "Price": "{name} ({cost} Power)",
+      "PriceEach": "{name} ({cost} Power each)",
+      "Cost": "Cost: {cost} Power, out of {most}.",
+      "SomeoneElse": "Someone else",
+      "EndingScene": "the scene ends",
+      "EndingLasting": "its cause is dealt with (it outlasts the scene)",
+      "Accept": "Accept {status} ({name})",
+      "AcceptTitle": "Harm to {name}",
+      "AcceptHint": "This is {status}. If you Resist or your armour helps, work that out first, then lower the tier. At 0, nothing is recorded.",
+      "AcceptTier": "Final tier (0 to {most})",
+      "AcceptButton": "Accept",
+      "SkipTitle": "Spend Power without an Effect?",
+      "SkipHint": "You haven't bought an Effect or committed Power yet. An Effect you don't buy doesn't happen. Carry on anyway?",
+      "WaitingFor": "Effects are still waiting for you on the chat card: {sides}.",
+      "Name": {
+        "attack": "Attack",
+        "enhance": "Enhance",
+        "restore": "Restore",
+        "weakenStatus": "Weaken a status",
+        "weakenCondition": "Weaken a Condition",
+        "suppress": "Weaken: suppress a tag",
+        "impede": "Impede",
+        "position": "Gain Position",
+        "disarm": "Disarm",
+        "truth": "Create a Truth",
+        "condition": "Create a Condition",
+        "disruptWoe": "Disrupt: remove 1 Woe",
+        "disruptAction": "Disrupt: stop an action",
+        "discover": "Discover",
+        "extraFeat": "Extra Feat",
+        "tick": "Tick a clock"
+      },
+      "Hint": {
+        "attack": "Give the target a harmful status. If it already has one with this name, the new tier stacks on it.",
+        "enhance": "Give someone a helpful status. If they already have one with this name, the new tier stacks on it.",
+        "restore": "Lower a harmful status on yourself or an ally. Lasting injuries have limits.",
+        "weakenStatus": "Lower one of the target's statuses.",
+        "weakenCondition": "Lower a harmful Condition by dealing with its cause.",
+        "suppress": "Turn off one of the target's tags until the scene ends.",
+        "impede": "The other side's next action roll takes −3.",
+        "position": "Your side's next action roll gets one bonus die.",
+        "disarm": "Disable a weapon, shield, asset or key tag for the rest of the conflict. It never works on worn armour.",
+        "truth": "Establish a fact about the scene. It never changes a roll by a number.",
+        "condition": "Create something outside the characters that helps or hinders. If the scene already has one with this name, the new rating stacks on it.",
+        "disruptWoe": "Take 1 point off the GM's Woe.",
+        "disruptAction": "Cancel or delay something prepared. It can't be an action in a conflict script.",
+        "discover": "Ask the GM one question, and get a true, useful answer.",
+        "extraFeat": "Achieve a second, related goal with the same action.",
+        "tick": "Fill in a progress clock. This only makes a note, so mark the clock yourself."
+      },
+      "Label": {
+        "effect": "Effect",
+        "target": "Target",
+        "otherTarget": "Their name",
+        "status": "Status",
+        "truth": "Truth",
+        "condition": "Condition",
+        "tag": "Tag or item",
+        "clock": "Clock",
+        "tier": "Tier",
+        "tierLower": "Tiers to lower",
+        "rating": "Rating",
+        "ratingLower": "Ratings to lower",
+        "segments": "Segments",
+        "lasting": "Outlasts the scene (+1 Power)",
+        "discount": "Discount from an ability or item",
+        "ability": "Ability or item that allows it",
+        "question": "Your question",
+        "goal": "The second goal",
+        "action": "What you stop",
+        "note": "Note"
+      },
+      "Line": {
+        "cost": "{effect} ({cost} Power)",
+        "status": "{status} on {target}",
+        "lower": "{name} on {target}, lowered by {level}",
+        "lowerCondition": "{name}, lowered by {level}",
+        "tag": "{name} on {target}",
+        "tick": "{name}, {level} filled",
+        "lasting": "outlasts the scene",
+        "ability": "using {ability}"
+      },
+      "Status": {
+        "waiting": "Waiting for the GM.",
+        "offered": "Waiting for the player to accept it.",
+        "applied": "Applied.",
+        "declined": "Declined. The Power is back.",
+        "takenBack": "Taken back. The Power is back."
+      },
+      "Forecast": {
+        "noSheet": "{name} has no sheet here, so this will only be noted. Click Change to choose someone else.",
+        "stacks": "This stacks on {status}. To keep it separate, click Change and rename it.",
+        "new": "This is a new status for {name}.",
+        "noTag": "{target} has no tag called {name}, so this will only be noted. Click Change to choose one."
+      },
+      "Result": {
+        "noted": "Noted.",
+        "byHand": "Noted. Record it for {name} by hand.",
+        "now": "Now {name}.",
+        "gone": "{name} is gone.",
+        "suppressed": "{name} is suppressed. Untick it on the sheet when the scene ends.",
+        "disarmed": "{name} is suppressed until the conflict ends.",
+        "startTag": "If it added to starting Disposition, that side also loses 1.",
+        "scene": "Added to the scene list.",
+        "woe": "The GM lost 1 Woe.",
+        "noHarm": "No harm recorded."
+      },
+      "Stop": {
+        "effect": "This roll can't buy that Effect.",
+        "once": "This action has already bought that. It can only be bought once.",
+        "target": "Choose a target, or type a name.",
+        "name": "Fill in the name.",
+        "level": "Choose a number from 1 to {most}.",
+        "ability": "Name the ability or item that allows this.",
+        "power": "That costs {cost} Power, and this roll has {left} left.",
+        "noStatus": "{target} has no status called {name} that this can lower. Click Change to choose one.",
+        "noCondition": "The scene has no Condition called {name}. Click Change to choose one.",
+        "alreadySuppressed": "{name} is already suppressed.",
+        "alreadyWaiting": "That side already has one waiting, and it doesn't stack.",
+        "conflictOver": "That conflict is over.",
+        "noWoe": "The GM has no Woe to remove.",
+        "tier": "Choose a tier from 0 to {most}."
+      }
+    }
+  }
+}

@@ -12,9 +12,10 @@ export const otherSide = side => (side === "party" ? "gm" : "party");
  * applied: how much each side's Disposition changed, or null until the GM applies the volley.
  * first:   the escort who loses points first, or "".
  * A step's roll is a short copy of its chat card. typedTotal is for a participant who can't roll from a sheet.
+ * carried is the Impede and Gain Position that apply to the action (effect-rules.mjs).
  */
 export function newVolley(steps) {
-  const step = ({ action, actor }) => ({ action, actor, lost: false, roll: null, typedTotal: null, adjust: 0, note: "" });
+  const step = ({ action, actor }) => ({ action, actor, lost: false, roll: null, typedTotal: null, carried: {}, adjust: 0, note: "" });
   return { applied: null, first: "", steps: Object.fromEntries(SIDES.map(side => [side, step(steps[side])])) };
 }
 

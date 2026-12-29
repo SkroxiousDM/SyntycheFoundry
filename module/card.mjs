@@ -1,6 +1,7 @@
 // The chat card for a roll, and the buttons that spend points on it.
 import { POOLS, TAGS } from "./data-models.mjs";
-import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severityLeft } from "./card-rules.mjs";
+import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severityLeft, skipsEffects } from "./card-rules.mjs";
+import { EFFECT_STEPS, askEffect, changeEffects, confirmSkip, effectButtons, effectLines } from "./effects.mjs";
 import { inLine } from "./line.mjs";
 import { addRunningDry, findRunningDry, statusName } from "./lists.mjs";
 import { effortCost } from "./roll-rules.mjs";
@@ -50,7 +51,9 @@ export async function cardData(card) {
   const content = await renderTemplate(`${TEMPLATES}/roll-card.hbs`, {
     ...result, complication, dropped, modifiers,
     auto: result.total === null,
-    against: conflict ? againstNote(card) : null,
+    against: conflict || card.against ? againstNote(card) : null,
+    compare: card.versus && !card.against ? card.compare : null,
+    effects: effectLines(card),
     commit: conflict ? commitNote(card, result) : null,
     heading: card.heading,
     tagNames: card.tagNames,
@@ -72,8 +75,8 @@ export async function cardData(card) {
 
 /** What a conflict card's total is compared with. */
 function againstNote({ conflict, against, difficulty }) {
-  if (conflict.result === "trumped" || conflict.result === "lost") return say(`Conflict.Result.${conflict.result}`);
-  if (conflict.result !== "versus") return say("Card.AgainstDifficulty", { difficulty });
+  if (["trumped", "lost"].includes(conflict?.result)) return say(`Conflict.Result.${conflict.result}`);
+  if (conflict && conflict.result !== "versus") return say("Card.AgainstDifficulty", { difficulty });
   if (!against) return say("Card.AgainstNobody");
   return against.auto ? say("Card.AgainstAuto") : say("Card.AgainstTotal", { total: against.total });
 }
@@ -110,7 +113,7 @@ export function dryNote(name, pool) {
 
 const getCard = message => message?.flags?.[SYSTEM]?.card;
 /** Tags this character could burn on this roll. */
-const burnable = (card, actor) => TAGS.map(id => ({ id, ...actor.system.tags[id] })).filter(tag => tag.name && !tag.burned && !card.tagsUsed?.includes(tag.id));
+const burnable = (card, actor) => TAGS.map(id => ({ id, ...actor.system.tags[id] })).filter(tag => tag.name && !tag.burned && !tag.suppressed && !card.tagsUsed?.includes(tag.id));
 const owns = (user, actor) => !!actor && actor.testUserPermission(user, "OWNER");
 
 /** Characters this person could Help with. */
@@ -146,19 +149,25 @@ function addButtons(message, html) {
     row.append(element);
   };
 
-  const addNote = key => {
+  const addText = text => {
     const note = document.createElement("small");
-    note.textContent = say(`Card.${key}`);
+    note.textContent = text;
     row.append(note);
   };
+  const addNote = key => addText(say(`Card.${key}`));
 
   if (steps.help && helpersFor(game.user, actor).length) button(say("Action.help"), () => askHelp(actor));
   // Players never get an adversary's buttons.
   if (card.adversary ? game.user.isGM : owns(game.user, actor)) {
     if (steps.commit) button(say("Action.commit"), () => askCommit(card));
+    if (steps.against) button(say("Action.against"), askAgainst);
+    if (steps.effect) button(say("Buy.Button"), () => askEffect(card, actor));
     if (steps.changeDie) button(say("Action.changeDie"), () => askChangeDie(card));
   }
+  effectButtons(card, actor, { button, note: addText });
   if (!card.adversary && owns(game.user, actor)) {
+    // Warn before Power is spent with no Effect bought, but allow it.
+    const checked = makeRequest => async () => (!skipsEffects(card) || await confirmSkip() ? makeRequest() : null);
     const { effortLevel, pools } = actor.system;
     if (steps.invoke) button(say("Action.invoke"), askInvoke);
     for (const index of steps.buyOff) {
@@ -168,7 +177,7 @@ function addButtons(message, html) {
     if (steps.buyOff.length && steps.power) addNote("BuyOffNote");
     if (steps.reduce.length) addNote("ReduceNote");
     for (const index of steps.reduce) {
-      button(say("Action.reduce", { severity: complicationName(card, index) }), () => ({ step: "reduce", index }));
+      button(say("Action.reduce", { severity: complicationName(card, index) }), checked(() => ({ step: "reduce", index })));
     }
     if (steps.power) {
       if (card.bonus.effort + card.power.effort < effortLevel) {
@@ -177,7 +186,7 @@ function addButtons(message, html) {
       button(say("Action.powerWeal"), () => ({ step: "powerWeal" }));
       if (burnable(card, actor).length) button(say("Action.burn"), () => askBurn(card, actor));
     }
-    if (steps.bank) button(say("Action.bank"), () => askBank(card));
+    if (steps.bank) button(say("Action.bank"), checked(() => askBank(card)));
   }
   (card.dryOwed ?? []).forEach((owed, index) => {
     const spender = fromUuidSync(owed.actor);
@@ -258,6 +267,11 @@ async function askCommit(card) {
   return answers && { step: "commit", amount: Number(answers.amount) || 0 };
 }
 
+async function askAgainst() {
+  const answers = await ask("against", [{ name: "total", label: say("Ask.Total"), number: true, least: -99, most: 99 }]);
+  return answers && { step: "against", total: Math.trunc(Number(answers.total) || 0) };
+}
+
 async function askChangeDie(card) {
   const { other } = resolveCard(card);
   const answers = await ask("changeDie", [
@@ -298,7 +312,14 @@ async function spend(request, user) {
   const roller = card && fromUuidSync(card.actor);
   if (!roller || !user) return say("Stop.closed");
 
-  if (["changeDie", "commit"].includes(request.step)) return changeForFree(message, card, request, user, roller);
+  if (EFFECT_STEPS.includes(request.step)) {
+    const { problem, card: changed } = await changeEffects(card, request, user, roller);
+    if (problem) return problem;
+    await message.update(await cardData(changed));
+    if (card.conflict) await afterChange();
+    return null;
+  }
+  if (["changeDie", "commit", "against"].includes(request.step)) return changeForFree(message, card, request, user, roller);
   if (card.adversary) return say("Stop.notYours");
   if (request.step === "dry") return recordDry(message, card, request, user);
   const isHelp = request.step === "help";
@@ -341,7 +362,7 @@ async function spend(request, user) {
   return null;
 }
 
-/** Commit Power or change a die. Neither takes points, and they are the only steps an adversary's card has. */
+/** Commit Power, change a die or type the other side's total. None of these takes points. */
 async function changeForFree(message, card, request, user, roller) {
   if (card.adversary ? !user.isGM : !owns(user, roller)) return say("Stop.notYours");
   const { problem, card: next, most } = planPurchase(card, request, {});
@@ -352,7 +373,7 @@ async function changeForFree(message, card, request, user, roller) {
     next.costs.push(say("Paid.changeDie", { die: say(isComplication ? "Card.ComplicationDie" : "Card.OtherDie"), from, to: request.value }));
   }
   await message.update(await cardData(next));
-  await afterChange();
+  if (card.conflict) await afterChange();
   return null;
 }
 

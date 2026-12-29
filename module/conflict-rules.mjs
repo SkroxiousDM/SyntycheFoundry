@@ -1,5 +1,6 @@
 // The rules for setting up a conflict (Core Rules §§10.2–10.3), scripting it (§10.5) and each change to the tracker. This file doesn't use Foundry, so the tests can check it on its own.
 import { ACTIONS, conflictValue } from "./adversary-rules.mjs";
+import { MARKERS, carryMarkers } from "./effect-rules.mjs";
 import { PHASE_CHANGES, PLAN_CHANGES, checkPhases, noteOut, planFor, startPhases } from "./phase-rules.mjs";
 import { RESERVE_CHANGES, ROSTER_CHANGES, arrive, undoCalls } from "./reserve-rules.mjs";
 import { SETTLE_CHANGES } from "./settle-rules.mjs";
@@ -321,6 +322,7 @@ const GM_CHANGES = {
     const steps = Object.fromEntries(SIDES.map(side => [side, conflict.sides[side].script[conflict.revealed]]));
     for (const side of SIDES) takeTurn(conflict.sides[side], steps[side].actor);
     conflict.volley = newVolley(steps);
+    carryMarkers(conflict);
     conflict.revealed += 1;
   },
   setStep(conflict, { side, field, value }) {
@@ -328,6 +330,7 @@ const GM_CHANGES = {
     if (!step) return { problem: "TooLate" };
     if (field === "adjust") step.adjust = signedWhole(value);
     if (field === "note") step.note = String(value);
+    if (MARKERS.includes(field) && !step.roll) (step.carried ??= {})[field] = Boolean(value);
     if (field === "typedTotal") step.typedTotal = typed(value) === null ? null : signedWhole(value);
     if (field === "lost") Object.assign(step, { lost: Boolean(value), roll: null, typedTotal: null });
     if (field === "actor") {
@@ -336,6 +339,10 @@ const GM_CHANGES = {
       conflict.sides[side].script[conflict.revealed - 1].actor = value;
       takeTurn(conflict.sides[side], value);
     }
+  },
+  /** Impede or Gain Position, waiting for a side's next action. The GM can add or remove one by hand. */
+  setMarker(conflict, { side, field, value }) {
+    if (MARKERS.includes(field)) (conflict.sides[side].waiting ??= {})[field] = Boolean(value);
   },
   setFirst(conflict, { value }) {
     if (!conflict.volley || conflict.volley.applied) return { problem: "TooLate" };

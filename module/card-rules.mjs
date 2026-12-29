@@ -1,5 +1,6 @@
 // The rules for spending after a roll (Core Rules §2.4, §2.6, §4.1, §9, §10.5). This file doesn't use Foundry, so the tests can
 // check it on its own. A "card" is what a chat card saves about its roll.
+import { hasEffects, hasWaiting, heldPower } from "./effect-rules.mjs";
 import { MAX_WEAL, effortCost, resolveRoll } from "./roll-rules.mjs";
 
 /** The Woe that buys off a complication, or that the GM pays to add one (Core Rules §2.6, §9.2). */
@@ -21,11 +22,11 @@ const isAuto = card => Number.isInteger(card.auto);
 
 /**
  * The outcome before anything is bought. Most cards compare their total with a Difficulty. In a versus, a card compares it with
- * "against", which holds the other side's total. An automatic success has no dice (Core Rules §§2.5, 10.5 and 10.18).
+ * "against", which holds the other side's total. An adversary's roll from its sheet can be a versus too. An automatic success has no dice (Core Rules §§2.5, 10.5 and 10.18).
  */
 function findOutcome(card, { other, total }) {
   const none = outcome => ({ success: false, outcome, power: NO_POWER });
-  const versus = card.conflict?.result === "versus";
+  const versus = card.versus || card.conflict?.result === "versus";
   const { against } = card;
   if (versus && against?.auto) return none(isAuto(card) ? "stalemate" : "beaten");
   if (isAuto(card)) return { success: true, outcome: "automaticSuccess", power: { listed: card.auto, tags: Math.min(card.tags, 2) } };
@@ -49,7 +50,7 @@ export function resolveCard(card) {
   const power = result.success && card.conflict ? { ...result.power, ...outside } : result.power;
   const bought = card.power.effort + card.power.weal + (card.power.burned ?? 0);
   const totalPower = Object.values(power).reduce((sum, value) => sum + value, 0) + bought;
-  const unspent = totalPower - card.complications.reduce((sum, { reduced = 0 }) => sum + reduced, 0);
+  const unspent = totalPower - card.complications.reduce((sum, { reduced = 0 }) => sum + reduced, 0) - heldPower(card);
   const committed = result.success ? Math.min(card.committed ?? 0, Math.max(0, unspent)) : 0;
 
   const due = [];
@@ -63,9 +64,9 @@ export function resolveCard(card) {
   };
 }
 
-/** Once a card has a complication, bought Power or committed Power, its versus result can't change. */
+/** Once a card has a complication, bought Power, an Effect or committed Power, its versus result can't change. */
 export function isSettled(card) {
-  return Boolean(card.complications.length || resolveCard(card).bought || (card.committed ?? null) !== null || card.banked !== null);
+  return Boolean(card.complications.length || hasEffects(card) || resolveCard(card).bought || (card.committed ?? null) !== null || card.banked !== null);
 }
 
 /** The severities the GM can choose. A Critical Failure's own complication is always major (Core Rules §2.5). */
@@ -91,17 +92,26 @@ export function openSteps(card) {
   const spends = Boolean(conflict) && COMMITS.includes(conflict.action);
   return {
     help: card.bonus.help > card.helpers,
-    invoke: changeable && !adversary && !card.complications.length && !bought,
+    invoke: changeable && !adversary && !card.complications.length && !bought && !hasEffects(card),
     changeDie: changeable && Boolean(conflict),
     commit: spends && !over && open && stated && success,
+    // The GM types the other side's total for a versus rolled from an adversary's sheet.
+    against: Boolean(card.versus) && open && !hasEffects(card),
+    effect: open && stated && success && powerLeft > 0,
     state: open && !stated,
     add: open && !adversary && outcome !== "waiting" && !answered && !card.complications.some(complication => complication.source === "gm"),
     buyOff: choose(({ boughtOff }) => !buyOffsOver && !boughtOff),
     reduce: choose(complication => powerLeft > 0 && !complication.boughtOff && severityLeft(complication) > 0),
     power: open && !adversary && stated && success,
-    // Banking finishes the roll, so Disposition comes first.
-    bank: open && !adversary && stated && success && (!spends || over || (card.committed ?? null) !== null)
+    // Banking finishes the roll, so Disposition and any Effect waiting for the GM come first.
+    bank: open && !adversary && stated && success && !hasWaiting(card) && (!spends || over || (card.committed ?? null) !== null)
   };
+}
+
+/** Whether to warn before Power goes to a complication or to Weal: nothing has been bought or committed yet (Core Rules §2.6). */
+export function skipsEffects(card) {
+  const { powerLeft, committed } = resolveCard(card);
+  return powerLeft > 0 && !hasEffects(card) && !committed;
 }
 
 /**
@@ -138,6 +148,12 @@ export function planPurchase(card, request, purse) {
       next.dice[die] = value;
       return plan;
     }
+
+    case "against":
+      if (!steps.against) return closed;
+      if (!Number.isInteger(request.total)) return { problem: "total" };
+      next.against = { total: request.total, auto: false, settled: false };
+      return plan;
 
     case "commit": {
       const { amount } = request;
@@ -196,7 +212,7 @@ export function planPurchase(card, request, purse) {
       // A tag that already adds its Power to this roll can't be burned for more.
       const tag = purse.tags[request.tag];
       if (!steps.power) return closed;
-      if (!tag?.name || tag.burned || card.tagsUsed?.includes(request.tag)) return { problem: "tag" };
+      if (!tag?.name || tag.burned || tag.suppressed || card.tagsUsed?.includes(request.tag)) return { problem: "tag" };
       next.power.burned = (next.power.burned ?? 0) + 1;
       return { ...plan, burn: request.tag };
     }

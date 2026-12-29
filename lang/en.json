@@ -168,9 +168,9 @@
       "BoughtOff": "bought off",
       "Removed": "removed with Power",
       "ReducedFrom": "was {severity}",
-      "PowerLeft": "Power left after complications:",
+      "PowerLeft": "Power left:",
       "BuyOffNote": "Decide on Woe first. Once you gain Power or reduce a complication, you can't buy any off.",
-      "ReduceNote": "Keep enough Power for the Effect you agreed.",
+      "ReduceNote": "Buy the Effect you agreed first.",
       "Finished": "This roll is finished.",
       "Tags": "Tags used:"
     },
@@ -225,7 +225,7 @@
     "AskHint": {
       "help": "Help costs 1 point for each die. Your character shares the consequences.",
       "invoke": "This costs 1 Tychē Point. A reroll replaces every die, even the Risk die, and you can't keep the first roll.",
-      "bank": "Unspent Power becomes Weal, up to 6 for the party. This finishes the roll, so spend Power on Effects first.",
+      "bank": "Unspent Power becomes Weal, up to 6 for the party. This finishes the roll, so buy Effects first.",
       "state": "Say what happens and how bad it is. After this, the player can't Invoke.",
       "add": "This costs Woe, and you can do it once per roll. After this, the player can't Invoke.",
       "burn": "Choose a tag that's relevant to this action and hasn't already given Power on this roll. You can't use it again until you recover it in downtime or at a milestone.",

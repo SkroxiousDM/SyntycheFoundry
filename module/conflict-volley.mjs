@@ -1,6 +1,8 @@
 // Works out what the conflict window shows for each revealed volley. The layout is in templates/conflict-volley.hbs.
 import { SIDES, canAct, interact, rollProblem } from "./conflict-rules.mjs";
+import { MARKERS } from "./effect-rules.mjs";
 import { changeFor, replacementsFor, resultsOf, rolls, uncommitted, unrolled } from "./volley-rules.mjs";
+import { carriedLabels } from "./roll.mjs";
 import { say, signed } from "./words.mjs";
 
 const actionName = id => say(`Rating.${id}`);
@@ -42,24 +44,34 @@ function stepContext(conflict, id, sheets, isGM) {
   const { volley } = conflict;
   const side = conflict.sides[id];
   const step = volley.steps[id];
-  const { roll, typedTotal, lost } = step;
+  const { roll, typedTotal, lost, carried } = step;
   const sheet = sheets[step.actor];
   const waiting = !volley.applied && rolls(resultsOf(volley)[id]);
   const canUseSheet = Boolean(sheet?.isCharacter) || Number.isInteger(sheet?.ratings?.[step.action]);
   const person = side.participants.find(({ id: other }) => other === step.actor);
   const stuck = Boolean(person) && !canAct(side, person);
   const replacements = isGM && !volley.applied ? replacementsFor(side, step) : [];
+  const canType = isGM && waiting && !roll && !canUseSheet;
   return {
     id,
     status: rollStatus(volley, id),
+    // Once there's a roll, its card shows these.
+    carried: waiting && !roll ? carriedLabels(carried) : [],
+    byHand: canType && Boolean(carried?.impede || carried?.position),
+    markers: isGM && waiting && !roll ? markerBoxes(carried) : null,
     canRoll: waiting && canUseSheet && !rollProblem(conflict, id) && typedTotal === null && (isGM || (id === "party" && Boolean(sheet?.mine))),
     canClear: isGM && !volley.applied && Boolean(roll),
-    canType: isGM && waiting && !roll && !canUseSheet,
+    canType,
     typedTotal,
     canLose: isGM && !volley.applied && (stuck || lost),
     lost,
     replacements: replacements.length ? replacements.map(({ id: other, name }) => ({ id: other, name })) : null
   };
+}
+
+/** Tick boxes for Impede and Gain Position, so the GM can fix one by hand. */
+export function markerBoxes(markers) {
+  return MARKERS.map(id => ({ id, label: say(`Marker.${id}`), ticked: Boolean(markers?.[id]) }));
 }
 
 function rollStatus(volley, id) {

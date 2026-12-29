@@ -6,6 +6,15 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Buying Effects with Power (2026-12-29)
+
+- Version 0.13.0. **Buy an Effect** on the chat card spends Power on every Effect in the book, inside and outside conflicts. The window shows the price and lists only what the roll can buy.
+- A player's Effect holds its Power until the GM clicks **Apply**, **Change** or **Decline**. The GM's own purchases apply at once. Harm to a character waits until its player accepts it, at a lower tier if they Resist.
+- Applied Effects update statuses, tags, the scene list and Woe. In a conflict, Impede and Gain Position change the next action's roll, then clear. Disarm suppresses a tag until the conflict ends.
+- Adversary rolls now post a full chat card, so the GM can spend their Power too. For a versus rolled from the sheet, the GM types the other side's total first.
+- Spending Power on a complication or Weal before buying an Effect gives a warning. A character's suppressed tag can't be used or burned.
+- Discover, Extra Feat, stopping an action and clock ticks are only noted. You still work out Resist, recovery and tier 6 yourself.
+
 ### Added — Boss phases and reinforcements (2026-12-29)
 
 - Version 0.12.0. **Apply volley** checks whether a boss is Cornered or Desperate, starting the next volley. Players see nothing until the GM clicks **Reveal to players**, which posts a chat card.

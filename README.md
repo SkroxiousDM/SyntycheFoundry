@@ -1,10 +1,20 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.12.0 has a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.13.0 has a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
-The **Adversary** sheet follows the book's card. Choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, spend an adversary's Power and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. As with PLAYTEST notes, a player who can read Foundry's data can still find the rest of a shared adversary.
+The **Adversary** sheet follows the book's card. Choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. As with PLAYTEST notes, a player who can read Foundry's data can still find the rest of a shared adversary.
+
+**Buy an Effect** appears on the chat card while a successful roll has Power left:
+
+1. **Buy.** Choose the Effect, its target, its name and its tier or rating. The window shows the cost. In a conflict, it lists only what that action can buy. If you have targeted a token, it is already chosen.
+2. **Approve.** A player's Effect holds its Power until the GM clicks **Apply**, **Change** or **Decline**. Declining returns the Power, and the player can take it back until then. Effects the GM buys apply at once.
+3. **Accept.** An Attack on a character waits for its player, who lowers the tier first if they Resist or have armour. The GM can accept it for them.
+
+Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. Discover, Extra Feat, stopping an action and clock ticks are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Applied Effects aren't undone automatically. You still work out Resist, recovery and what happens at tier 6 yourself.
+
+For a versus rolled from an adversary's sheet, the GM types the other side's total on the card before spending its Power.
 
 **Conflict** on the Weal and Woe tracker opens the conflict window. The GM starts a conflict, types each side's objective, and drags in characters and adversaries. Setup comes first:
 
@@ -20,7 +30,8 @@ After each reveal, every action that isn't trumped gets a **Roll** button in the
 
 1. **Roll.** Players roll for characters they own, and the GM can roll for anyone. A versus shows its result once both sides roll. Rolls from the sheets don't count towards the volley.
 2. **Commit Power.** After a successful Attack, Feint or Defend, click **Commit Power** on the chat card and choose how much goes to Disposition. You can change it until the volley is applied.
-3. **Apply volley.** The GM checks the changes, types any **Adjust** number, and applies both sides at once. At 0 Disposition, the window shows who won.
+3. **Buy Effects.** Power that isn't committed can buy Effects. Impede takes 3 from the other side's next action, and Gain Position gives your side's next action a bonus die. Both are used up by that action, even if it isn't rolled, and the GM can tick or untick them. Disarm suppresses a tag until the conflict ends.
+4. **Apply volley.** The GM checks the changes, types any **Adjust** number, and applies both sides at once. At 0 Disposition, the window shows who won.
 
 The roll window also has boxes for weaknesses (characters only), other Power, and a success that needs no dice. **Change a die** on the card is for abilities that allow it. The GM tracks how often these can be used, handles rerolls through Adjust, and adds injuries to the sheet by hand. The window shows both sides' totals to everyone, even if the chat roll was private.
 
@@ -115,6 +126,8 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/roll-rules.mjs` | Works out outcomes, Power, costs and limits |
 | `module/roll.mjs` | Opens the roll window, pays for bonus dice and posts the roll to chat |
 | `module/card-rules.mjs` | Works out which purchases are open after a roll, and what they cost |
+| `module/effect-rules.mjs` | Holds the Effects, their prices, and which actions can buy them |
+| `module/effects.mjs` | Runs the window for buying an Effect, and applies it |
 | `module/card.mjs` | Draws the chat card and runs its buttons |
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
 | `module/tracker.mjs` | Runs the Weal and Woe tracker and the New session window |
@@ -124,7 +137,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, and the third has the words for Effects |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -139,7 +152,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with the rolls, spending, Effects, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 

@@ -48,7 +48,7 @@
       },
       "ConfirmHint": {
         "MoveOn": "The last volley has changes waiting. If you move on, neither side's Disposition changes.",
-        "Clear": "The roll stops counting, and that side can roll again. Points already spent aren't returned.",
+        "Clear": "The roll stops counting, and that side can roll again. Points already spent aren't returned, and Effects already applied stay.",
         "Apply": "Anything missing counts as no change. You can't apply this volley twice."
       },
       "NotYours": "You can only roll for a character you own.",

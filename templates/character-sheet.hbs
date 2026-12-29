@@ -56,6 +56,7 @@
     <div class="tag">
       <input type="text" name="system.tags.{{id}}.name" value="{{name}}" aria-label="{{localize "SYNTYCHE.Sheet.Tag"}}">
       <label><input type="checkbox" name="system.tags.{{id}}.burned" {{#if burned}}checked{{/if}}> {{localize "SYNTYCHE.Sheet.Burned"}}</label>
+      {{#if suppressed}}<label><input type="checkbox" name="system.tags.{{id}}.suppressed" checked> {{localize "SYNTYCHE.Adversary.Suppressed"}}</label>{{/if}}
     </div>
     {{/each}}
   </div>

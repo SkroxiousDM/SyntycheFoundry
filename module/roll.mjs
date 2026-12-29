@@ -2,6 +2,7 @@
 import { cardData, dryNote, rollDice } from "./card.mjs";
 import { POOLS, SKILLS, TAGS } from "./data-models.mjs";
 import { statusName, statusValue } from "./lists.mjs";
+import { IMPEDE, POSITION_DICE } from "./effect-rules.mjs";
 import { BONUS_SOURCES, DIFFICULTIES, MAX_BONUS_DICE, effortCost, findShortage, sharedCost } from "./roll-rules.mjs";
 import { skillsFor } from "./conflict-rules.mjs";
 import { SCENE_CHANGED, getScene } from "./scene-list.mjs";
@@ -31,7 +32,7 @@ export async function rollSkill(actor, fixedSkill, turn = null) {
   answers.pool ??= SKILLS[skill];
   // The conflict can move on while the window is open. Check before anything is paid.
   if (turn && !turn.isOpen()) return void ui.notifications.warn(say("Conflict.TooLate"));
-  const bonus = countBonusDice(answers);
+  const bonus = countBonusDice(answers, dicePlaces(turn));
   const problem = findProblem(actor, bonus, answers);
   if (problem) return void ui.notifications.warn(problem);
   if (await payForBonusDice(actor, bonus, answers)) return makeRoll(actor, skill, answers, bonus, turn);
@@ -70,7 +71,19 @@ function skillChoices(actor, { type, place }) {
 }
 
 /** What the conflict window's rolls add to a roll window. */
-export const turnContext = turn => turn && { versus: turn.place.result === "versus" };
+export const turnContext = turn => turn && { versus: turn.place.result === "versus", carried: carriedLabels(turn.carried).join(" ") };
+
+/** Say what Impede and Gain Position do to an action. */
+export function carriedLabels(carried) {
+  return [carried?.impede && say("Marker.OnImpede", { value: signed(IMPEDE) }), carried?.position && say("Marker.OnPosition", { dice: POSITION_DICE })].filter(Boolean);
+}
+
+/** The die from Gain Position counts towards the most a roll can have. */
+export const freeDice = turn => (turn?.carried?.position ? POSITION_DICE : 0);
+const dicePlaces = turn => MAX_BONUS_DICE - freeDice(turn);
+
+/** Impede changes the total along with any status or Condition. */
+export const impedeModifier = turn => (turn?.carried?.impede ? [[say("Marker.impede"), IMPEDE]] : []);
 
 /** The extra answers from the conflict window's rolls. An automatic success replaces the dice with its listed Power. */
 export function readTurn(answers) {
@@ -134,7 +147,7 @@ async function askForRoll(actor, fixedSkill, turn) {
         pool.value = SKILLS[picker.value];
         pool.dispatchEvent(new Event("change"));
       });
-      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor), watchModifiers(dialog.element, actor), watchTags(dialog.element)];
+      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor, dicePlaces(turn)), watchModifiers(dialog.element, actor), watchTags(dialog.element)];
       refresh = () => checks.forEach(check => check());
       refresh();
     }
@@ -144,10 +157,10 @@ async function askForRoll(actor, fixedSkill, turn) {
 }
 
 /**
- * Once two bonus dice are ticked, lock the boxes that are left. For one Weal die and one Woe die, ask which pays 2. If
+ * Once every bonus die the roll has room for is ticked, lock the boxes that are left. For one Weal die and one Woe die, ask which pays 2. If
  * the ticked dice can't be paid for, say why and lock the Roll button. Returns the function that checks again.
  */
-function watchBonusDice(element, actor) {
+function watchBonusDice(element, actor, most) {
   const boxes = [...element.querySelectorAll(".bonus-dice input")];
   const pool = element.querySelector("[name=pool]");
   const secondDie = element.querySelector("[name=secondDie]");
@@ -155,9 +168,9 @@ function watchBonusDice(element, actor) {
   const button = element.querySelector("[data-action=ok]");
   const auto = element.querySelector("[name=auto]");
   const update = () => {
-    const full = boxes.filter(box => box.checked).length >= MAX_BONUS_DICE;
+    const full = boxes.filter(box => box.checked).length >= most;
     for (const box of boxes) box.disabled = full && !box.checked;
-    const bonus = countBonusDice(Object.fromEntries(boxes.map(box => [box.name, box.checked])));
+    const bonus = countBonusDice(Object.fromEntries(boxes.map(box => [box.name, box.checked])), most);
     secondDie.closest(".row").hidden = !(bonus.weal && bonus.woe);
     const problem = auto?.checked ? null : findProblem(actor, bonus, { pool: pool.value, secondDie: secondDie.value });
     message.textContent = problem ?? "";
@@ -222,16 +235,18 @@ async function makeRoll(actor, skill, answers, bonus, turn) {
   const modifiers = [
     [say(`Skill.${skill}`), actor.system.skills[skill]],
     ...countModifiers(actor, answers).map(({ name, value }) => [name, value]),
+    ...impedeModifier(turn),
     [say("Roll.OtherModifier"), whole(answers.otherModifier, -99, 99)]
   ];
   const modifier = modifiers.reduce((total, [, value]) => total + value, 0);
-  const bonusDice = Object.values(bonus).reduce((total, dice) => total + dice, 0);
+  const position = auto ? 0 : freeDice(turn);
+  const bonusDice = Object.values(bonus).reduce((total, dice) => total + dice, position);
   const risky = whole(answers.risky, 0, 3);
   const { rolls, dice } = await rollDice({ bonusDice, modifier, risky, auto });
 
   // A versus has no Difficulty. If the other side's action is lost, the roll is against this one.
   const difficulty = Number(answers.difficulty) || DIFFICULTIES.standard;
-  const tagsUsed = TAGS.filter(id => answers[id] && actor.system.tags[id].name && !actor.system.tags[id].burned).slice(0, MAX_TAGS);
+  const tagsUsed = TAGS.filter(id => answers[id] && actor.system.tags[id].name && !actor.system.tags[id].burned && !actor.system.tags[id].suppressed).slice(0, MAX_TAGS);
   const dry = runsDry(bonus, actor, answers.pool);
   const card = {
     actor: actor.uuid,
@@ -242,12 +257,13 @@ async function makeRoll(actor, skill, answers, bonus, turn) {
     tagNames: tagsUsed.map(id => actor.system.tags[id].name).join(", "),
     modifiers: modifiers.filter(([, value], index) => index === 0 || value).map(([label, value]) => `${label} ${signed(value)}`),
     pool: answers.pool,
-    costs: bonusDiceCosts(bonus, actor, answers),
+    costs: [...(position ? [say("Marker.UsedPosition")] : []), ...bonusDiceCosts(bonus, actor, answers)],
     dry: dry ? [dryNote(actor.name, answers.pool)] : [],
     dryOwed: dry ? [{ actor: actor.uuid, pool: answers.pool }] : [], // Running-dry statuses still to record.
     helpers: 0, // Bonus dice from Help that allies have paid for.
     invokes: 0, // Times an Invoke has added +2.
     complications: [],
+    effects: [], // Effects bought with Power. See effect-rules.mjs.
     power: { effort: 0, weal: 0, burned: 0 }, // Power bought after the roll, or gained by burning tags.
     banked: null, // Power turned into Weal. Any number here means the card is finished.
     ...(turn && { ...extra, conflict: turn.place, against: null, committed: null, over: false })
@@ -256,9 +272,9 @@ async function makeRoll(actor, skill, answers, bonus, turn) {
   return postCard(actor, { ...await cardData(card), rolls, sound: CONFIG.sounds.dice });
 }
 
-/** Count the ticked boxes for each source, never going past two dice. An automatic success has none. */
-function countBonusDice(answers) {
-  let left = answers.auto ? 0 : MAX_BONUS_DICE;
+/** Count the ticked boxes for each source, never going past the dice there is room for. An automatic success has none. */
+function countBonusDice(answers, most) {
+  let left = answers.auto ? 0 : most;
   const bonus = {};
   for (const [id, most] of Object.entries(BONUS_SOURCES)) {
     let dice = 0;

@@ -45,7 +45,8 @@ function skill() {
 }
 
 function tag() {
-  return new SchemaField({ name: new StringField(), burned: new BooleanField() });
+  // A tag is suppressed by Disarm or Weaken, and burned for Power.
+  return new SchemaField({ name: new StringField(), burned: new BooleanField(), suppressed: new BooleanField() });
 }
 
 /** A status keeps the pool that ran dry, if that is what caused it (Core Rules §5.1, §6.2). */
