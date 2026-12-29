@@ -4,13 +4,15 @@ import { CHANGE_COST, SIDES, VOLLEYS, canAct, canGoBack, checkRotation, disposit
 import { rollStep } from "./conflict-rolls.mjs";
 import { rollForDisposition, setupContext } from "./conflict-setup.mjs";
 import { CONFLICT_CHANGED, getConflict, readSheets, requestChange } from "./conflict-store.mjs";
-import { missingFrom, volleyContext } from "./conflict-volley.mjs";
+import { markerBoxes, missingFrom, volleyContext } from "./conflict-volley.mjs";
+import { IMPEDE, POSITION_DICE } from "./effect-rules.mjs";
+import { sidesWaiting } from "./effects.mjs";
 import { knownPhases, phaseContext, planContext, revealPhase } from "./phases.mjs";
 import { askArrivals, askCall, reserveContext } from "./reserves.mjs";
 import { recordResult, settleContext } from "./settle.mjs";
 import { recordState } from "./settle-rules.mjs";
 import { hasWaiting, winnerOf } from "./volley-rules.mjs";
-import { say } from "./words.mjs";
+import { say, signed } from "./words.mjs";
 
 const { ApplicationV2, DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -146,6 +148,9 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       start: side.start,
       current: dispositionOf(side),
       bossSide: side.bossSide,
+      // Impede and Gain Position, waiting for this side's next action.
+      markerNotes: [side.waiting?.impede && say("Marker.WaitImpede", { value: signed(IMPEDE) }), side.waiting?.position && say("Marker.WaitPosition", { dice: POSITION_DICE })].filter(Boolean),
+      markers: game.user.isGM ? markerBoxes(side.waiting) : null,
       // Players see a phase only once the GM reveals it, and never see the reserves.
       phases: game.user.isGM && id === "gm" ? phaseContext(conflict) : null,
       noPhases: game.user.isGM && side.bossSide && !side.phases,
@@ -313,7 +318,7 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onApplyVolley() {
     const conflict = getConflict();
     if (!conflict?.volley) return;
-    const missing = missingFrom(conflict);
+    const missing = [...missingFrom(conflict), ...effectNotes(conflict)];
     if (missing.length && !await confirm("Apply", missing)) return;
     await requestChange({ type: "applyVolley", exchange: conflict.exchange, volley: conflict.revealed });
   }
@@ -351,8 +356,18 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
-/** Ask first if the last volley's changes would be lost. */
-const canMoveOn = async conflict => !hasWaiting(conflict) || confirm("MoveOn");
+/** Ask first if the last volley's changes would be lost, or its Effects would come late. */
+async function canMoveOn(conflict) {
+  const notes = effectNotes(conflict);
+  if (hasWaiting(conflict)) return confirm("MoveOn", notes);
+  return !notes.length || confirm("Effects", notes);
+}
+
+/** Say whose Effects are still waiting for the GM. */
+function effectNotes(conflict) {
+  const sides = sidesWaiting(conflict).map(side => say(`Conflict.Side.${side}`));
+  return sides.length ? [say("Buy.WaitingFor", { sides: sides.join(", ") })] : [];
+}
 
 function addTyped(input) {
   const name = input.value.trim();
