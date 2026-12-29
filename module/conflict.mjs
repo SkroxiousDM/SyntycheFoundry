@@ -5,6 +5,8 @@ import { rollStep } from "./conflict-rolls.mjs";
 import { rollForDisposition, setupContext } from "./conflict-setup.mjs";
 import { CONFLICT_CHANGED, getConflict, readSheets, requestChange } from "./conflict-store.mjs";
 import { missingFrom, volleyContext } from "./conflict-volley.mjs";
+import { recordResult, settleContext } from "./settle.mjs";
+import { recordState } from "./settle-rules.mjs";
 import { hasWaiting, winnerOf } from "./volley-rules.mjs";
 import { say } from "./words.mjs";
 
@@ -36,12 +38,15 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       nextExchange: ConflictWindow.#onNextExchange,
       rollStep: ConflictWindow.#onRollStep,
       clearRoll: ConflictWindow.#onClearRoll,
-      applyVolley: ConflictWindow.#onApplyVolley
+      applyVolley: ConflictWindow.#onApplyVolley,
+      openSettle: ConflictWindow.#onOpenSettle,
+      closeSettle: ConflictWindow.#onCloseSettle,
+      recordSettle: ConflictWindow.#onRecordSettle
     }
   };
 
   static PARTS = {
-    conflict: { template: "systems/syntyche-2d12/templates/conflict.hbs", templates: ["systems/syntyche-2d12/templates/conflict-setup.hbs", "systems/syntyche-2d12/templates/conflict-volley.hbs"], scrollable: [""] }
+    conflict: { template: "systems/syntyche-2d12/templates/conflict.hbs", templates: ["systems/syntyche-2d12/templates/conflict-setup.hbs", "systems/syntyche-2d12/templates/conflict-volley.hbs", "systems/syntyche-2d12/templates/settle.hbs"], scrollable: [""] }
   };
 
   /** The script being chosen. Only this screen has it until it is locked in. */
@@ -50,6 +55,13 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** The skill chosen for the leader's roll. Only this screen has it until the roll. */
   #skill = "";
+
+  /** Terms being typed but not saved yet, so a change elsewhere can't wipe them. */
+  #terms = {};
+  #termsFor = "";
+
+  /** Settles once the mouse button is up, so saving a box can't redraw a button in the middle of a click. */
+  #released = Promise.resolve();
 
   /** Start with an empty script in each new exchange. */
   #readDraft(conflict) {
@@ -75,13 +87,16 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const winner = stage === "defeat" && setupWinner(conflict);
     const locked = SIDES.every(side => conflict.sides[side].script);
     const finished = conflict.revealed >= VOLLEYS;
+    if (conflict.id !== this.#termsFor) [this.#terms, this.#termsFor] = [{}, conflict.id];
+    const settle = stage !== "setup" && settleContext(conflict, isGM, this.#terms);
     return Object.assign(context, {
       isGM,
       conflict: true,
       type: conflict.type,
       types: CONFLICT_TYPES,
       exchange: stage === "scripts" ? say("Conflict.Exchange", { number: conflict.exchange }) : say("Setup.Title"),
-      settingUp, sides,
+      settingUp, sides, settle,
+      canSettle: isGM && !settingUp && !settle,
       scripting: stage === "scripts",
       defeat: winner && { title: say(`Setup.Winner.${winner}`), text: say(`Setup.WinnerHint.${winner === "mutual" ? "mutual" : "one"}`) },
       ending: ending && { title: say(`Volley.Winner.${ending}`), text: say(`Volley.WinnerHint.${ending === "mutual" ? "mutual" : "one"}`) },
@@ -163,6 +178,7 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     element.querySelector("[data-skill]")?.addEventListener("change", event => { this.#skill = event.target.value; });
     if (!game.user.isGM) return;
+    this.#watchTerms(element);
     for (const box of element.querySelectorAll("[data-drop]")) {
       box.addEventListener("dragover", event => event.preventDefault());
       box.addEventListener("drop", event => this.#onDrop(event, box.dataset.drop));
@@ -170,6 +186,31 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const input of element.querySelectorAll("[data-new-name]")) {
       input.addEventListener("keydown", event => { if (event.key === "Enter") addTyped(input); });
     }
+  }
+
+  /** Keep what the GM types in the terms boxes, and save each box when the GM leaves it. */
+  #watchTerms(element) {
+    const boxes = element.querySelectorAll("[data-term]");
+    if (!boxes.length) return;
+    element.querySelector(".syntyche-conflict").addEventListener("pointerdown", () => {
+      this.#released = new Promise(resolve => {
+        for (const name of ["pointerup", "pointercancel"]) window.addEventListener(name, () => setTimeout(resolve), { once: true });
+      });
+    });
+    for (const box of boxes) {
+      const field = box.dataset.term;
+      box.addEventListener("input", () => { this.#terms[field] = box.value; });
+      box.addEventListener("change", async () => {
+        await this.#released;
+        // Record may have saved this box already.
+        if (this.#terms[field] !== undefined) await this.#saveTerm(field);
+      });
+    }
+  }
+
+  async #saveTerm(field) {
+    const value = this.#terms[field];
+    if (await requestChange({ type: "setSettle", field, value }) && this.#terms[field] === value) delete this.#terms[field];
   }
 
   /** Add a character or adversary that was dragged here. */
@@ -192,7 +233,11 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onEnd() {
-    if (await confirm("End")) await requestChange({ type: "end" });
+    const conflict = getConflict();
+    if (!conflict) return;
+    const state = stageOf(conflict) === "setup" ? "current" : recordState(conflict);
+    const notes = { none: [say("Conflict.NotRecorded")], changed: [say("Conflict.ChangedSince")], current: [] }[state];
+    if (await confirm("End", notes)) await requestChange({ type: "end" });
   }
 
   static #onAddPerson(event, target) {
@@ -251,6 +296,22 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const missing = missingFrom(conflict);
     if (missing.length && !await confirm("Apply", missing)) return;
     await requestChange({ type: "applyVolley", exchange: conflict.exchange, volley: conflict.revealed });
+  }
+
+  static #onOpenSettle() {
+    return requestChange({ type: "openSettle" });
+  }
+
+  static #onCloseSettle() {
+    return requestChange({ type: "closeSettle" });
+  }
+
+  static async #onRecordSettle() {
+    const typed = { ...this.#terms };
+    await recordResult(typed);
+    // Keep anything typed while it was saving.
+    const saved = getConflict()?.settle?.terms;
+    for (const [field, value] of Object.entries(typed)) if (saved?.[field] === value.trim() && this.#terms[field] === value) delete this.#terms[field];
   }
 }
 
