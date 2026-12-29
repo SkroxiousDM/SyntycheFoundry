@@ -1,5 +1,6 @@
 // The rules for setting up a conflict (Core Rules §§10.2–10.3), scripting it (§10.5) and each change to the tracker. This file doesn't use Foundry, so the tests can check it on its own.
 import { ACTIONS, conflictValue } from "./adversary-rules.mjs";
+import { SETTLE_CHANGES } from "./settle-rules.mjs";
 import { applyChanges, newVolley, noteHits, replacementsFor, resultsOf, rolls } from "./volley-rules.mjs";
 
 export const SIDES = ["party", "gm"];
@@ -298,6 +299,7 @@ const GM_CHANGES = {
   backToSetup(conflict) {
     if (!canGoBack(conflict)) return { problem: "TooLate" };
     conflict.stage = "setup";
+    if (conflict.settle) Object.assign(conflict.settle, { open: false, detected: "", outcome: "", grade: "" });
     for (const side of SIDES) for (const person of conflict.sides[side].participants) Object.assign(person, { out: false, acted: false });
   },
   reveal(conflict) {
@@ -436,6 +438,10 @@ export function changeConflict(saved, request, fromGM, sheets = {}) {
   if (saved && stageOf(saved) === "setup" && Object.hasOwn(SETUP_CHANGES, type)) {
     const next = structuredClone(saved);
     return { next, ...SETUP_CHANGES[type](next, request, sheets) };
+  }
+  if (saved && stageOf(saved) !== "setup" && Object.hasOwn(SETTLE_CHANGES, type)) {
+    const next = structuredClone(saved);
+    return { next, ...SETTLE_CHANGES[type](next, request) };
   }
   if (!saved || !Object.hasOwn(GM_CHANGES, type)) return { problem: "TooLate" };
   // Two GMs pressing Reveal together must not reveal two volleys.
