@@ -10,12 +10,18 @@
   </div>
   <p class="modifiers">{{#each modifiers}}<span>{{this}}</span>{{/each}}</p>
   {{/unless}}
+  {{#if compare}}
+  <p><strong>{{localize "SYNTYCHE.Adversary.Compare"}}</strong></p>
+  <ul>{{#each compare}}<li>{{this}}</li>{{/each}}</ul>
+  {{else}}
   <p class="outcome {{#if success}}success{{else}}failure{{/if}}">{{outcomeLabel}}</p>
+  {{/if}}
   {{#if outcomeHint}}<p>{{outcomeHint}}</p>{{/if}}
   {{#if success}}<p><strong>{{localize "SYNTYCHE.Card.Power"}} {{totalPower}}</strong> ({{#each powerParts}}{{#unless @first}}, {{/unless}}{{this}}{{/each}})</p>{{/if}}
   {{#if tagNames}}<p>{{localize "SYNTYCHE.Card.Tags"}} {{tagNames}}</p>{{/if}}
   {{#if powerSpent}}<p>{{powerLabel}} {{powerLeft}}</p>{{/if}}
   {{#if commit}}<p><strong>{{commit}}</strong></p>{{/if}}
+  {{#each effects}}<p class="effect {{#if gone}}gone{{/if}} {{#if waiting}}waiting{{/if}}"><strong>{{text}}</strong> {{note}}</p>{{/each}}
   {{#if risk}}<p>{{risk}}</p>{{/if}}
   {{#each complications}}<p class="consequence {{#if gone}}gone{{/if}}"><strong>{{label}}</strong>{{#if text}}: {{text}}{{/if}}{{#if note}} ({{note}}){{/if}}</p>{{/each}}
   {{#if unstated}}<p>{{localize "SYNTYCHE.Card.Waiting"}}</p>{{/if}}
