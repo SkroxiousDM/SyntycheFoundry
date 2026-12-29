@@ -1,0 +1,43 @@
+<div class="defeat settle">
+  <h2>{{localize "SYNTYCHE.Settle.Title"}}</h2>
+  {{#if isGM}}
+  <small>{{localize "SYNTYCHE.Settle.First"}}</small>
+  {{#if waiting}}<p class="problem">{{localize "SYNTYCHE.Settle.Waiting"}}</p>{{/if}}
+  <label class="line"><span>{{localize "SYNTYCHE.Settle.HowItEnds"}}</span>
+    <select name="settle-outcome" data-set="setSettle" data-field="outcome">
+      <option value="">{{localize "SYNTYCHE.Settle.Choose"}}</option>
+      {{#each outcomes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
+  {{/if}}
+  {{#if outcome}}
+  <strong>{{outcome}}</strong>
+  {{#if grade}}<strong>{{grade}}</strong><p>{{left}}</p>{{/if}}
+  <p>{{meaning}}</p>
+  {{#if grades}}
+  <label class="line"><span>{{localize "SYNTYCHE.Settle.ChangeGrade"}}</span>
+    <select name="settle-grade" data-set="setSettle" data-field="grade">
+      {{#each grades}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
+  {{/if}}
+  {{#if injury}}<p>{{injury}}</p>{{/if}}
+  {{#each terms}}
+  {{#if ../isGM}}
+  <label class="stacked"><span>{{label}}</span>
+    <textarea name="settle-{{id}}" rows="2" data-term="{{id}}">{{text}}</textarea>
+  </label>
+  {{else if text}}
+  <div class="stacked"><span>{{label}}</span><p class="typed">{{text}}</p></div>
+  {{/if}}
+  {{/each}}
+  {{/if}}
+  {{#if isGM}}
+  <div class="line">
+    <button type="button" data-action="recordSettle" {{#unless outcome}}disabled{{/unless}}>{{recordLabel}}</button>
+    <button type="button" data-action="closeSettle">{{localize "SYNTYCHE.Settle.Close"}}</button>
+    {{#if status}}<em>{{status}}</em>{{/if}}
+  </div>
+  <small>{{localize "SYNTYCHE.Settle.RecordHint"}}</small>
+  {{/if}}
+</div>

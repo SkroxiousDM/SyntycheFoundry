@@ -53,7 +53,9 @@
       },
       "NotYours": "You can only roll for a character you own.",
       "StepRolled": "That action already has a roll. The GM can clear it.",
-      "CannotAct": "That participant can't act. The GM can choose who acts instead, or mark the action lost."
+      "CannotAct": "That participant can't act. The GM can choose who acts instead, or mark the action lost.",
+      "NotRecorded": "You haven't recorded how this conflict ended.",
+      "ChangedSince": "The result has changed since you recorded it."
     },
     "Roll": {
       "Skill": "Skill",
@@ -119,6 +121,71 @@
     },
     "Paid": {
       "changeDie": "{die} changed from {from} to {to}"
+    },
+    "Settle": {
+      "Title": "Settle the conflict",
+      "Open": "Settle",
+      "Close": "Close Settle",
+      "First": "Finish any Last Stand volley and finishing procedure first. If you're not there yet, close this and carry on.",
+      "Waiting": "The last volley hasn't been applied. If it counts, apply it before you record the result.",
+      "HowItEnds": "How it ends",
+      "Choose": "Choose one",
+      "ChooseFirst": "Choose how the conflict ends first.",
+      "Outcome": {
+        "party": "The party wins",
+        "gm": "The GM's side wins",
+        "partyConcedes": "The party concedes",
+        "gmConcedes": "The GM's side concedes",
+        "mutual": "Mutual defeat"
+      },
+      "Compromise": "Compromise: {grade}",
+      "Grade": {
+        "none": "None",
+        "minor": "Minor",
+        "significant": "Significant",
+        "major": "Major"
+      },
+      "Meaning": {
+        "none": "The winner owes nothing.",
+        "minor": "The loser earns a limited concession, delay, obligation, expense or complication.",
+        "significant": "The loser earns a substantial concession: restricted terms, an important loss, a serious injury or a meaningful part of its objective.",
+        "major": "A narrow victory at a major price: a lasting obligation, severe injury, important loss or powerful new danger."
+      },
+      "NoGrade": {
+        "setup": "The winner owes no compromise, because the conflict was won during setup.",
+        "concession": "Apply the agreed terms. No compromise is added unless the terms include it.",
+        "mutual": "Neither side wins outright, so there's no compromise. Settle the parts of both aims that fit together, and a shared setback."
+      },
+      "Left": "The winner has {left} of its {start} starting Disposition left.",
+      "ChangeGrade": "Change the grade",
+      "Worked": "Worked out: {grade}",
+      "Injury": "If the terms include an injury, tier {tier} is the guide. An injury from this conflict that is now at the required tier or higher can cover one injury cost for that character. Add any new injury to the sheet by hand.",
+      "Terms": {
+        "win": {
+          "achieves": "Winner achieves",
+          "keeps": "Loser keeps or gains",
+          "costs": "Costs, and who pays"
+        },
+        "concession": {
+          "achieves": "The other side gains",
+          "keeps": "The side that concedes keeps",
+          "costs": "Costs, and who pays"
+        },
+        "mutual": {
+          "achieves": "What each side achieves",
+          "keeps": "The shared setback",
+          "costs": "Costs, and who pays"
+        }
+      },
+      "Record": "Record",
+      "RecordAgain": "Record again",
+      "RecordHint": "Record saves this to the Conflict Results journal, where players can read it, and links to it in chat. Recording again replaces what's on that page.",
+      "Recorded": {
+        "current": "Recorded.",
+        "changed": "This has changed since you recorded it."
+      },
+      "Journal": "Conflict Results",
+      "CardTitle": "Conflict settled"
     }
   }
 }

@@ -6,6 +6,14 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Conflict compromise (2026-12-28)
+
+- Version 0.11.0. **Settle** in the conflict window shows how the conflict ended and what the winner owes: None, Minor, Significant or Major. The GM opens it when the conflict is over, and can change the winner or the grade. It also covers concessions and mutual defeat.
+- The GM types the agreed terms in three boxes. **Record** saves them to a page in the **Conflict Results** journal, which players can read, and posts a chat card that links to it. Recording again updates the same page.
+- Settle gives the guide tier for an injury. You still add injuries to the sheet by hand.
+- **End conflict** warns you if the result wasn't recorded, or has changed since.
+- Boss phases and reinforcements are still handled by hand. A conflict started in version 0.10.0 can carry on.
+
 ### Added — Conflict roll results (2026-12-28)
 
 - Version 0.10.0. After each reveal, roll from the conflict window with **Roll**. It works out versus results, including after an Invoke, and shows both sides' totals.

@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.10.0 has a conflict tracker that works out Disposition from setup to the last volley, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.11.0 has a conflict tracker that runs from setup to the agreed terms, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -22,7 +22,15 @@ After each reveal, every action that isn't trumped gets a **Roll** button in the
 2. **Commit Power.** After a successful Attack, Feint or Defend, click **Commit Power** on the chat card and choose how much goes to Disposition. You can change it until the volley is applied.
 3. **Apply volley.** The GM checks the changes, types any **Adjust** number, and applies both sides at once. At 0 Disposition, the window shows who won.
 
-The roll window also has boxes for weaknesses (characters only), other Power, and a success that needs no dice. **Change a die** on the card is for abilities that allow it. The GM tracks how often these can be used, handles rerolls through Adjust, and adds injuries to the sheet by hand. Boss phases, reinforcements and compromise aren't handled yet. The window shows both sides' totals to everyone, even if the chat roll was private.
+The roll window also has boxes for weaknesses (characters only), other Power, and a success that needs no dice. **Change a die** on the card is for abilities that allow it. The GM tracks how often these can be used, handles rerolls through Adjust, and adds injuries to the sheet by hand. Boss phases and reinforcements aren't handled yet. The window shows both sides' totals to everyone, even if the chat roll was private.
+
+When the conflict is over, the GM clicks **Settle**. It can be opened at any time after setup, for a concession or a side that can't carry on:
+
+1. **How it ends.** If the last volley brought a side to 0, the winner is already chosen. Otherwise, choose who won. Everyone then sees the compromise grade, worked out from the winner's starting and remaining Disposition. The GM can change it if an ability says so. A concession, a mutual defeat and a win during setup have no grade.
+2. **Terms.** The GM types what the winner achieves, what the loser keeps or gains, and the costs. The window gives the guide tier for an injury, but you add it to the sheet by hand.
+3. **Record.** This saves a page in the **Conflict Results** journal, which players can read, and posts a chat card that links to it. Recording again replaces what's on the same page.
+
+**Close Settle** goes back to the conflict. **End conflict** clears the window, and warns you if the result wasn't recorded.
 
 ## Install it
 
@@ -88,6 +96,8 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/conflict-rolls.mjs` | Rolls from the conflict window and links each card to its action |
 | `module/conflict-volley.mjs` | Prepares what the conflict window shows for the last volley |
 | `module/conflict-setup.mjs` | Runs the setup steps and the leader's roll |
+| `module/settle-rules.mjs` | Works out how a conflict ends and its compromise grade |
+| `module/settle.mjs` | Runs Settle, and makes the journal page and chat card |
 | `module/conflict.mjs` | Runs the conflict window |
 | `module/roll-rules.mjs` | Works out outcomes, Power, costs and limits |
 | `module/roll.mjs` | Opens the roll window, pays for bonus dice and posts the roll to chat |
@@ -101,7 +111,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json` | Hold the words shown on screen. The second has the words for conflict rolls |
+| `lang/en.json`, `lang/en-conflict.json` | Hold the words shown on screen. The second has the words for conflict rolls and Settle |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
