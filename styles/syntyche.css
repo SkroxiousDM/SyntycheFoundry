@@ -774,3 +774,24 @@
 .syntyche-conflict .defeat {
   border-width: 3px;
 }
+
+.syntyche-conflict .defeat > button {
+  align-self: flex-start;
+  width: auto;
+}
+
+.syntyche-conflict .settle {
+  gap: 8px;
+}
+
+.syntyche-conflict .settle textarea {
+  resize: vertical;
+}
+
+.syntyche-conflict .settle .stacked span {
+  font-weight: bold;
+}
+
+.syntyche-conflict .settle .typed {
+  white-space: pre-line;
+}
