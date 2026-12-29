@@ -6,6 +6,14 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Boss phases and reinforcements (2026-12-29)
+
+- Version 0.12.0. **Apply volley** checks whether a boss is Cornered or Desperate, starting the next volley. Players see nothing until the GM clicks **Reveal to players**, which posts a chat card.
+- The adversary sheet records which action gets Desperate's +2, and when each Special unlocks. Ticking **Boss side** copies both into the conflict, and you can change them there until setup is finished. Existing adversaries start with both empty.
+- Rolls from the conflict window use a Desperate boss's ratings. Using a Special before it unlocks gives a warning before any Woe is spent.
+- The GM lists reserves during setup and calls them for Woe. **Next exchange** asks who arrives. **Cancel call** and **Back to setup** give the Woe back.
+- You still apply what Specials do by hand, and the party can't call reinforcements. A conflict started in version 0.10.0 or 0.11.0 can carry on, but without phases or reserves.
+
 ### Added — Conflict compromise (2026-12-28)
 
 - Version 0.11.0. **Settle** in the conflict window shows how the conflict ended and what the winner owes: None, Minor, Significant or Major. The GM opens it when the conflict is over, and can change the winner or the grade. It also covers concessions and mutual defeat.
