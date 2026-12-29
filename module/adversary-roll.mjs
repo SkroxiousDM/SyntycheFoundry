@@ -28,6 +28,9 @@ export async function rollRating(actor, id, turn = null) {
   return makeRoll(actor, id, answers, dice, turn);
 }
 
+/** The conflict window can replace the sheet's rating, such as for a Desperate boss. */
+const ratingFor = (actor, id, turn) => turn?.rating ?? actor.system.ratings[id];
+
 const readDice = answers => answers.auto ? { bought: 0, free: 0 } : ({ bought: whole(answers.bought, 0, MAX_DICE), free: whole(answers.free, 0, MAX_DICE) });
 
 /** Say why the roll can't go ahead, or return null. */
@@ -37,11 +40,12 @@ function findProblem(dice) {
 }
 
 async function askForRoll(actor, id, turn) {
-  const { ratings, powerTags, otherNote } = actor.system;
+  const { powerTags, otherNote } = actor.system;
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate(`${TEMPLATES}/adversary-roll-window.hbs`, {
     versus: VERSUS,
     turn: turnContext(turn),
+    phase: turn?.note,
     note: id === "other" ? otherNote : "",
     difficulties: Object.entries(DIFFICULTIES).map(([key, target]) => ({
       target, label: `${say(`Difficulty.${key}`)} ${target}`, selected: key === "standard"
@@ -54,7 +58,7 @@ async function askForRoll(actor, id, turn) {
   const watching = [TOTALS_CHANGED, SCENE_CHANGED, "updateActor"].map(name => [name, Hooks.on(name, () => refresh())]);
   const answers = await foundry.applications.api.DialogV2.input({
     classes: ["syntyche"],
-    window: { title: `${actor.name}: ${say("Roll.Title", { skill: say(`Rating.${id}`), rating: signed(ratings[id]) })}` },
+    window: { title: `${actor.name}: ${say("Roll.Title", { skill: say(`Rating.${id}`), rating: signed(ratingFor(actor, id, turn)) })}` },
     position: { width: 460 },
     content,
     ok: { action: "ok", label: say("Roll.Button"), icon: "fa-solid fa-dice" },
@@ -87,10 +91,10 @@ function watchDice(element) {
 }
 
 async function makeRoll(actor, id, answers, { bought, free }, turn) {
-  const { ratings, powerTags } = actor.system;
+  const { powerTags } = actor.system;
   const label = say(`Rating.${id}`);
   const modifiers = [
-    [label, ratings[id]],
+    [label, ratingFor(actor, id, turn)],
     ...countModifiers(actor, answers).map(({ name, value }) => [name, value]),
     [say("Roll.OtherModifier"), whole(answers.otherModifier, -99, 99)]
   ];

@@ -3,9 +3,10 @@ import { rollRating } from "./adversary-roll.mjs";
 import { cardData, onConflictCard } from "./card.mjs";
 import { SIDES, rollProblem } from "./conflict-rules.mjs";
 import { connectCards, getConflict, readSheets, requestChange, saveConflict } from "./conflict-store.mjs";
+import { DESPERATE_BONUS, desperateRating } from "./phase-rules.mjs";
 import { rollSkill } from "./roll.mjs";
 import { linkCards, resultsOf } from "./volley-rules.mjs";
-import { say } from "./words.mjs";
+import { say, signed } from "./words.mjs";
 
 const SYSTEM = "syntyche-2d12";
 const cardOf = message => message?.flags?.[SYSTEM]?.card;
@@ -33,7 +34,10 @@ export async function rollStep(side) {
     return now?.id === place.id && now.exchange === place.exchange && now.revealed === place.volley
       && now.volley?.steps[side].actor === id && resultsOf(now.volley)[side] === place.result && rollProblem(now, side) === null;
   };
-  const turn = { type: conflict.type, place, isOpen };
+  const rating = side === "gm" ? desperateRating(conflict, id, action, actor.system.ratings) : null;
+  // Only the GM's roll window explains the number, because the players may not know about the phase yet.
+  const note = rating === null ? "" : say(action === "defend" ? "Phase.WeakNote" : "Phase.BonusNote", { rating: signed(rating), bonus: signed(DESPERATE_BONUS) });
+  const turn = { type: conflict.type, place, isOpen, rating, note };
   const message = await (actor.type === "character" ? rollSkill(actor, null, turn) : rollRating(actor, action, turn));
   if (message) await requestChange({ type: "saveRoll", side, message: message.id });
 }

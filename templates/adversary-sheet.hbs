@@ -27,6 +27,13 @@
     <label><input type="checkbox" name="system.boss" {{#if system.boss}}checked{{/if}}> {{localize "SYNTYCHE.Adversary.Boss"}}</label>
     <button type="button" data-action="fillCard" {{#unless canFill}}disabled{{/unless}}>{{localize "SYNTYCHE.Fill.Open"}}</button>
   </div>
+  {{#if system.boss}}
+  <div class="card-grid">
+    <label><span>{{localize "SYNTYCHE.Phase.BonusFor"}}</span>
+      <select name="system.desperate">{{#each desperate}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    </label>
+  </div>
+  {{/if}}
 
   <div class="points">
     <label><span>{{localize "SYNTYCHE.Adversary.Threat"}}</span><input type="number" name="system.threat" value="{{system.threat}}" min="0" step="1"></label>
@@ -101,6 +108,7 @@
     {{#each specials}}
     <div class="entry">
       <div class="entry-title"><strong>{{name}}</strong> <span>{{{cost}}}</span></div>
+      {{#if unlock}}<small>{{unlock}}</small>{{/if}}
       {{#if text}}<div>{{{text}}}</div>{{/if}}
       <div class="entry-buttons">
         <button type="button" data-action="useSpecial" data-id="{{id}}">{{localize "SYNTYCHE.Special.Use"}}</button>

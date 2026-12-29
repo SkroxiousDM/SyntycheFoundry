@@ -1,0 +1,7 @@
+<div class="syntyche-roll">
+  {{#each coming}}
+  <label class="row"><span><strong>{{name}}</strong>, {{caller}}</span><input type="checkbox" name="arrive-{{id}}" checked></label>
+  {{/each}}
+  <p class="hint">{{localize "SYNTYCHE.Reserve.ArrivalsHint"}}</p>
+  <p class="hint">{{hint}}</p>
+</div>

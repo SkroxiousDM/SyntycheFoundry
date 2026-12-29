@@ -53,6 +53,11 @@
       {{#if isGMSide}}
       {{#if isGM}}<label class="tick"><input type="checkbox" name="bossSide" {{#if bossSide}}checked{{/if}} data-set="setSide" data-side="gm" data-field="bossSide"> {{localize "SYNTYCHE.Conflict.BossSide"}}</label>{{/if}}
       {{#if bossSide}}<small>{{localize "SYNTYCHE.Conflict.BossHint"}}</small>{{/if}}
+      {{#if known}}<strong>{{localize "SYNTYCHE.Phase.Known"}} {{known}}</strong>{{/if}}
+      {{#if noPhases}}<small>{{localize "SYNTYCHE.Phase.NotSet"}}</small>{{/if}}
+      {{#if phases}}
+      {{> "systems/syntyche-2d12/templates/conflict-phases.hbs" phases}}
+      {{/if}}
       {{/if}}
 
       <h3>{{localize "SYNTYCHE.Conflict.Participants"}}</h3>
@@ -86,6 +91,9 @@
         <button type="button" data-action="addPerson">{{localize "SYNTYCHE.Conflict.Add"}}</button>
       </div>
       <small>{{localize "SYNTYCHE.Conflict.DropHint"}}</small>
+      {{/if}}
+      {{#if reserves}}
+      {{> "systems/syntyche-2d12/templates/conflict-reserves.hbs" reserves}}
       {{/if}}
 
       <h3>{{localize "SYNTYCHE.Conflict.Script"}}</h3>

@@ -1,0 +1,30 @@
+<h3>{{localize "SYNTYCHE.Phase.Title"}}</h3>
+{{#each problems}}<p class="problem">{{this}}</p>{{/each}}
+{{#if ready}}
+<label class="line"><span>{{localize "SYNTYCHE.Phase.BonusFor"}}</span>
+  <select name="plan-action" data-set="setPlan" data-field="action">{{#each actions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+</label>
+<label class="line"><span>{{localize "SYNTYCHE.Phase.WeakFor"}}</span> <input type="number" name="plan-weak" value="{{weak}}" step="1" data-set="setPlan" data-field="weak"></label>
+{{#each specials}}
+<label class="line"><span>{{name}}</span>
+  {{#if fixed}}<em>{{localize "SYNTYCHE.Phase.Unlock.cornered"}}</em>
+  {{else}}<select name="plan-{{id}}" data-set="setPlan" data-id="{{id}}" data-field="special">{{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+</label>
+{{/each}}
+<small>{{localize "SYNTYCHE.Phase.PlanHint"}}</small>
+{{#if thresholds}}<strong>{{thresholds}}</strong>{{/if}}
+{{/if}}
+{{#each phases}}
+<div class="phase">
+  <label class="tick"><input type="checkbox" name="phase-{{id}}" {{#if on}}checked{{/if}} data-set="setPhase" data-field="{{id}}"> {{label}}</label>
+  {{#if on}}
+  <div class="line"><strong>{{state}}</strong>
+    {{#if canReveal}}<button type="button" data-action="revealPhase" data-phase="{{id}}">{{localize "SYNTYCHE.Phase.Reveal"}}</button>{{/if}}
+    {{#if known}}<span>{{localize "SYNTYCHE.Phase.PlayersKnow"}}</span>{{/if}}
+  </div>
+  {{#if note}}<small>{{note}}</small>{{/if}}
+  {{/if}}
+</div>
+{{/each}}
+{{#if locked}}<small>{{locked}}</small>{{/if}}
+{{#if phases}}<small>{{localize "SYNTYCHE.Phase.Hint"}}</small>{{/if}}

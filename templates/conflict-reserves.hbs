@@ -1,0 +1,19 @@
+<div class="reserves" {{#if settingUp}}data-drop="reserve"{{/if}}>
+  <h3>{{localize "SYNTYCHE.Reserve.Title"}}</h3>
+  {{#each reserves}}
+  <div class="line"><strong>{{name}}</strong>
+    {{#if status}}<span>{{status}}</span>{{/if}}
+    {{#if settingUp}}<button type="button" data-action="removeReserve" data-id="{{id}}">{{localize "SYNTYCHE.List.Remove"}}</button>{{/if}}
+    {{#if ready}}<button type="button" data-action="callReserve" data-id="{{id}}" {{#unless open}}disabled{{/unless}}>{{localize "SYNTYCHE.Reserve.Call"}}</button>{{/if}}
+    {{#if called}}<button type="button" data-action="cancelCall" data-id="{{id}}">{{localize "SYNTYCHE.Reserve.Cancel"}}</button>{{/if}}
+  </div>
+  {{/each}}
+  {{#if settingUp}}
+  <div class="line">
+    <input type="text" name="reserve-new" placeholder="{{localize "SYNTYCHE.Conflict.NewName"}}" aria-label="{{localize "SYNTYCHE.Reserve.NewName"}}" data-new-name="reserve">
+    <button type="button" data-action="addPerson">{{localize "SYNTYCHE.Reserve.Add"}}</button>
+  </div>
+  <small>{{localize "SYNTYCHE.Reserve.SetupHint"}}</small>
+  {{/if}}
+  {{#if closed}}<small>{{localize "SYNTYCHE.Reserve.Closed"}}</small>{{/if}}
+</div>

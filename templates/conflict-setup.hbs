@@ -40,6 +40,13 @@
 <small>{{localize "SYNTYCHE.Conflict.DropHint"}}</small>
 {{/if}}
 
+{{#if phases}}
+{{> "systems/syntyche-2d12/templates/conflict-phases.hbs" phases}}
+{{/if}}
+{{#if reserves}}
+{{> "systems/syntyche-2d12/templates/conflict-reserves.hbs" reserves}}
+{{/if}}
+
 {{#if isGM}}<h3>{{localize "SYNTYCHE.Conflict.Start"}}</h3>{{else if setup.canRoll}}<h3>{{localize "SYNTYCHE.Conflict.Start"}}</h3>{{/if}}
 {{#if setup.isParty}}
 {{#if isGM}}

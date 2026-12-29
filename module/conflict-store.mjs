@@ -59,8 +59,12 @@ export async function readSheets(conflict, sides, user) {
         skills: Object.fromEntries(Object.entries(SKILLS).map(([skill, pool]) => [skill, { rating: system.skills[skill], edge: system.pools[pool].edge, pool }]))
       };
     } else {
-      const { threat, strong, strong2, poor, role, powerTags, ratings } = system;
-      sheets[id] = { uuid, ratings, threat, strong, strong2, poor, role, tags: Object.entries(powerTags).map(([tag, { name, suppressed }]) => ({ id: tag, name, suppressed })).filter(tag => tag.name) };
+      const { threat, strong, strong2, poor, role, powerTags, ratings, rank, desperate, specials } = system;
+      sheets[id] = {
+        uuid, ratings, threat, strong, strong2, poor, role, rank, desperate,
+        specials: (specials ?? []).map(({ id: special, name, phase }) => ({ id: special, name, phase })),
+        tags: Object.entries(powerTags).map(([tag, { name, suppressed }]) => ({ id: tag, name, suppressed })).filter(tag => tag.name)
+      };
     }
   }
   return sheets;
