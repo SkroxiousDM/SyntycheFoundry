@@ -66,8 +66,9 @@ function adversarySystem({ strong, poor, shrugs, bodies, powerTags, weaknessTags
     specials: specials.map(({ name, cost, costNote, text }, index) => {
       const [note, body] = [costNote, text].map(words => listReferences(words, references));
       const links = [...note.links, ...body.links.filter(link => !note.links.some(({ section }) => section === link.section))];
-      return { id: `special${index + 1}`, name, cost, costNote: note.plain, text: body.plain, links };
+      return { id: `special${index + 1}`, name, cost, costNote: note.plain, text: body.plain, phase: "", links };
     }),
+    desperate: "", // The book doesn't choose these for its cards, so the GM does.
     statuses: []
   };
 }
