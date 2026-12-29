@@ -194,7 +194,7 @@ test("section numbers become links, and typed text can't add code", () => {
 });
 
 test("editing a Special keeps its links", () => {
-  assert.deepEqual(readSpecial({ name: " Rush ", cost: "-2", text: "Go." }), { id: "new", name: "Rush", cost: 0, costNote: "", text: "Go.", links: [] });
+  assert.deepEqual(readSpecial({ name: " Rush ", cost: "-2", text: "Go." }), { id: "new", name: "Rush", cost: 0, costNote: "", text: "Go.", phase: "", links: [] });
   const old = { id: "a", links: [{ section: "7.1", url: "x" }] };
-  assert.deepEqual(readSpecial({ name: "", cost: "2" }, old), { ...old, name: "Unnamed", cost: 2, costNote: "", text: "" });
+  assert.deepEqual(readSpecial({ name: "", cost: "2", phase: "cornered" }, old), { ...old, name: "Unnamed", cost: 2, costNote: "", text: "", phase: "cornered" });
 });
