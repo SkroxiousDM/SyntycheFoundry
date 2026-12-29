@@ -1,0 +1,6 @@
+{{#if type}}<p><strong>{{localize "SYNTYCHE.Conflict.Type"}}:</strong> {{type}}</p>{{/if}}
+{{#each objectives}}<p><strong>{{localize "SYNTYCHE.Conflict.Objective"}}, {{label}}:</strong> {{text}}</p>{{/each}}
+<h2>{{outcome}}</h2>
+{{#if grade}}<p><strong>{{grade}}</strong></p><p>{{left}}</p>{{/if}}
+<p>{{meaning}}</p>
+{{#each terms}}<h3>{{label}}</h3>{{#each lines}}<p>{{this}}</p>{{/each}}{{/each}}
