@@ -10,7 +10,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = path => JSON.parse(readFileSync(join(root, path), "utf8"));
 /** Foundry adds the second file's words to the first's. */
 const merge = (first, second) => Object.entries(second).reduce((all, [key, value]) => ({ ...all, [key]: typeof value === "object" ? merge(all[key] ?? {}, value) : value }), first);
-const words = ["en", "en-conflict"].map(name => read(`lang/${name}.json`).SYNTYCHE).reduce(merge);
+const words = ["en", "en-conflict", "en-effects"].map(name => read(`lang/${name}.json`).SYNTYCHE).reduce(merge);
 const book = read("src/packs/adversary-rules.json");
 const cards = read("src/packs/adversaries.json");
 const references = read("src/packs/references.json");
@@ -165,10 +165,9 @@ test("a roll stops when Woe is short, the dice go past two or the rating is blan
 test("a versus roll shows what a win, loss or tie would mean", async () => {
   dice = [6, 6];
   await roll(adversary("Bounty Veteran"), "attack", { difficulty: "versus", power1: true });
-  const { versus, outcomeLabel } = posted[0];
-  assert.equal(outcomeLabel, undefined);
-  assert.match(versus.win, /Critical Success, 3 Power/);
-  assert.match(versus.loss, /Critical Failure/);
+  const [win, loss] = posted[0].compare;
+  assert.match(win, /Critical Success, 3 Power/);
+  assert.match(loss, /Critical Failure/);
   assert.deepEqual(rules.versusOutcomes({ complication: 9, other: 2 }), { win: "successWithComplication", loss: "failureWithComplication" });
 });
 
