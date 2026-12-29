@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ACTION_SKILLS, DISPOSITION_SKILLS, interact } from "../../module/conflict-rules.mjs";
+import { GRADES, gradeFor } from "../../module/settle-rules.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const words = JSON.parse(read("lang/en.json")).SYNTYCHE;
@@ -39,4 +40,14 @@ test("each action's skills match the book's table", () => {
     const ours = ["attack", "defend", "feint", "maneuver"].map(action => actions[action].map(skill => words.Skill[skill].split("/")[0]));
     assert.deepEqual(ours, listed, type);
   }
+});
+
+test("compromise grades and injury tiers match the book", () => {
+  const book = read("book/docs/2d12System/chapter-2.10-conflict-system-aftermath.typ").split("<core-compromise>")[1];
+  const rows = [...book.split("==== What Compromise Means")[0].matchAll(/^ {2}\[(.+?)\], \[(.+?)\],$/gm)].map(match => match.slice(1));
+  assert.deepEqual(rows, [["None", "None"], ["More than 0, less than half", "Minor"], ["At least half, less than three-quarters", "Significant"], ["Three-quarters or more", "Major"]]);
+  // The Disposition left out of 8, on each side of every line.
+  for (const [left, grade] of [[8, "none"], [7, "minor"], [5, "minor"], [4, "significant"], [3, "significant"], [2, "major"], [1, "major"]]) assert.equal(gradeFor(8, left), grade, `${left}`);
+  const tiers = Object.entries(GRADES).filter(([, tier]) => tier).map(([grade, tier]) => `tier ${tier} for ${grade[0].toUpperCase()}${grade.slice(1)}`);
+  for (const phrase of tiers) assert.ok(book.includes(phrase), phrase);
 });
