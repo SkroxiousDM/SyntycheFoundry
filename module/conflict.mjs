@@ -5,6 +5,8 @@ import { rollStep } from "./conflict-rolls.mjs";
 import { rollForDisposition, setupContext } from "./conflict-setup.mjs";
 import { CONFLICT_CHANGED, getConflict, readSheets, requestChange } from "./conflict-store.mjs";
 import { missingFrom, volleyContext } from "./conflict-volley.mjs";
+import { knownPhases, phaseContext, planContext, revealPhase } from "./phases.mjs";
+import { askArrivals, askCall, reserveContext } from "./reserves.mjs";
 import { recordResult, settleContext } from "./settle.mjs";
 import { recordState } from "./settle-rules.mjs";
 import { hasWaiting, winnerOf } from "./volley-rules.mjs";
@@ -39,6 +41,10 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       rollStep: ConflictWindow.#onRollStep,
       clearRoll: ConflictWindow.#onClearRoll,
       applyVolley: ConflictWindow.#onApplyVolley,
+      revealPhase: ConflictWindow.#onRevealPhase,
+      removeReserve: ConflictWindow.#onRemoveReserve,
+      callReserve: ConflictWindow.#onCallReserve,
+      cancelCall: ConflictWindow.#onCancelCall,
       openSettle: ConflictWindow.#onOpenSettle,
       closeSettle: ConflictWindow.#onCloseSettle,
       recordSettle: ConflictWindow.#onRecordSettle
@@ -46,7 +52,7 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    conflict: { template: "systems/syntyche-2d12/templates/conflict.hbs", templates: ["systems/syntyche-2d12/templates/conflict-setup.hbs", "systems/syntyche-2d12/templates/conflict-volley.hbs", "systems/syntyche-2d12/templates/settle.hbs"], scrollable: [""] }
+    conflict: { template: "systems/syntyche-2d12/templates/conflict.hbs", templates: ["systems/syntyche-2d12/templates/conflict-setup.hbs", "systems/syntyche-2d12/templates/conflict-volley.hbs", "systems/syntyche-2d12/templates/settle.hbs", "systems/syntyche-2d12/templates/conflict-phases.hbs", "systems/syntyche-2d12/templates/conflict-reserves.hbs"], scrollable: [""] }
   };
 
   /** The script being chosen. Only this screen has it until it is locked in. */
@@ -119,6 +125,8 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       label: say(`Conflict.Side.${id}`),
       isGMSide: id === "gm",
       bossSide: isGM && bossSide,
+      phases: isGM && id === "gm" ? planContext(conflict, sheets) : null,
+      reserves: isGM && id === "gm" ? reserveContext(conflict) : null,
       people: participants.map(({ name }) => ({ name }))
     };
   }
@@ -138,6 +146,11 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       start: side.start,
       current: dispositionOf(side),
       bossSide: side.bossSide,
+      // Players see a phase only once the GM reveals it, and never see the reserves.
+      phases: game.user.isGM && id === "gm" ? phaseContext(conflict) : null,
+      noPhases: game.user.isGM && side.bossSide && !side.phases,
+      known: id === "gm" && !game.user.isGM ? knownPhases(conflict) : "",
+      reserves: game.user.isGM && id === "gm" ? reserveContext(conflict) : null,
       typeCurrent: game.user.isGM && !side.bossSide,
       canRemove: game.user.isGM && !side.script,
       people: side.participants.map(({ value, tags, backing, ...person }) => ({ ...person, bossSide: side.bossSide, cleared: !person.out && !canAct(side, person) })),
@@ -216,10 +229,15 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Add a character or adversary that was dragged here. */
   async #onDrop(event, side) {
     event.preventDefault();
+    event.stopPropagation(); // The reserves box is inside the side's box.
     const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
     const actor = data.type === "Actor" && data.uuid ? await fromUuid(data.uuid) : null;
     if (!actor) return void ui.notifications.warn(say("Conflict.DropActors"));
     const isAdversary = actor.type === "adversary";
+    if (side === "reserve") {
+      if (!isAdversary) return void ui.notifications.warn(say("Reserve.DropAdversaries"));
+      return void await requestChange({ type: "addReserve", person: { id: foundry.utils.randomID(), uuid: actor.uuid, name: actor.name, leader: actor.system.role === "leader" } });
+    }
     await requestChange({ type: "addPerson", side, person: {
       id: foundry.utils.randomID(), uuid: actor.uuid, name: actor.name,
       character: actor.type === "character",
@@ -279,7 +297,9 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onNextExchange() {
     const conflict = getConflict();
-    if (conflict && await canMoveOn(conflict)) await requestChange({ type: "nextExchange" });
+    if (!conflict || !await canMoveOn(conflict)) return;
+    const arrivals = await askArrivals(conflict);
+    if (arrivals) await requestChange({ type: "nextExchange", arrivals });
   }
 
   static #onRollStep(event, target) {
@@ -296,6 +316,22 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const missing = missingFrom(conflict);
     if (missing.length && !await confirm("Apply", missing)) return;
     await requestChange({ type: "applyVolley", exchange: conflict.exchange, volley: conflict.revealed });
+  }
+
+  static #onRevealPhase(event, target) {
+    return revealPhase(target.dataset.phase);
+  }
+
+  static #onRemoveReserve(event, target) {
+    return requestChange({ type: "removeReserve", id: target.dataset.id });
+  }
+
+  static #onCallReserve(event, target) {
+    return askCall(target.dataset.id);
+  }
+
+  static #onCancelCall(event, target) {
+    return requestChange({ type: "cancelCall", id: target.dataset.id });
   }
 
   static #onOpenSettle() {
@@ -320,7 +356,8 @@ const canMoveOn = async conflict => !hasWaiting(conflict) || confirm("MoveOn");
 
 function addTyped(input) {
   const name = input.value.trim();
-  return name && requestChange({ type: "addPerson", side: input.dataset.newName, person: { id: foundry.utils.randomID(), name } });
+  const side = input.dataset.newName;
+  return name && requestChange({ type: side === "reserve" ? "addReserve" : "addPerson", side, person: { id: foundry.utils.randomID(), name } });
 }
 
 function confirm(what, notes = []) {
