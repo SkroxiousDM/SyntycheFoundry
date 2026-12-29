@@ -55,7 +55,9 @@
       "StepRolled": "That action already has a roll. The GM can clear it.",
       "CannotAct": "That participant can't act. The GM can choose who acts instead, or mark the action lost.",
       "NotRecorded": "You haven't recorded how this conflict ended.",
-      "ChangedSince": "The result has changed since you recorded it."
+      "ChangedSince": "The result has changed since you recorded it.",
+      "CannotCall": "You can't call that reserve now.",
+      "NoCaller": "Choose someone who can take part to make the call."
     },
     "Roll": {
       "Skill": "Skill",
@@ -186,6 +188,90 @@
       },
       "Journal": "Conflict Results",
       "CardTitle": "Conflict settled"
+    },
+    "Phase": {
+      "Title": "Boss phases",
+      "Name": {
+        "cornered": "Cornered",
+        "desperate": "Desperate"
+      },
+      "Action": {
+        "choose": "Choose",
+        "attack": "Attack",
+        "feint": "Feint",
+        "maneuver": "Maneuver"
+      },
+      "Unlock": {
+        "choose": "Choose",
+        "start": "From the start",
+        "cornered": "At Cornered",
+        "notChosen": "not chosen yet"
+      },
+      "BonusFor": "Desperate's +2 goes to",
+      "WeakFor": "Defend's rating when Desperate",
+      "PlanHint": "These come from the boss's sheet. Changes here count for this conflict only. The book splits ordinary Specials like this: with 1, it's from the start. With 2, 3 or 4, 1, 1 or 2 are from the start, and the rest are at Cornered. Passive Specials work from the start.",
+      "Thresholds": "Cornered at {cornered}, Desperate at {desperate}",
+      "Problem": {
+        "LowRank": "A boss should be Established, Great or Paramount. You can carry on anyway.",
+        "NoAction": "Choose which action gets Desperate's +2. Without one, there's no bonus.",
+        "NoRating": "The boss has no rating for the action that gets Desperate's +2, so there's no bonus.",
+        "NoUnlock": "Choose when each Special unlocks. Any left empty can be used from the start."
+      },
+      "At": "{phase} at {number}",
+      "AtOrCleared": "{phase} at {number}, or with every escort cleared",
+      "State": {
+        "next": "Starts next volley",
+        "on": "In effect",
+        "paused": "Paused while the boss is out"
+      },
+      "Reveal": "Reveal to players",
+      "PlayersKnow": "Players know.",
+      "Known": "Phase:",
+      "Unlocked": "Unlocks: {names}.",
+      "Bonus": "{action} gets +2.",
+      "Weak": "Defend uses {rating}.",
+      "DesperateHint": "Show a desperate tactic, offer a deal or show a way out.",
+      "Locked": "Locked until Cornered: {names}.",
+      "Hint": "Apply volley checks these for you. Tick or untick one only to fix a mistake. Players see nothing until you reveal it.",
+      "NotSet": "This boss has no phases, because they're set when setup finishes.",
+      "Card": {
+        "cornered": "{name} is Cornered.",
+        "desperate": "{name} is Desperate."
+      },
+      "BonusNote": "Desperate: this rolls at {rating}, with the {bonus} included.",
+      "WeakNote": "Desperate: Defend uses the Weak rating, {rating}.",
+      "SpecialUnlock": "If this is a boss, unlocks",
+      "SpecialHint": "Last Stand and Fail-safe always unlock at Cornered.",
+      "SheetUnlock": "Boss phases: {when}",
+      "LockedTitle": "Use {name} before it unlocks?",
+      "LockedHint": {
+        "locked": "This Special unlocks when the boss is Cornered, and it isn't yet. If you go ahead, its Woe is spent as usual.",
+        "next": "This Special has unlocked, but the boss can't use it until the next volley. If you go ahead, its Woe is spent as usual."
+      }
+    },
+    "Reserve": {
+      "Title": "Reserves",
+      "Add": "Add",
+      "NewName": "Name of a reserve",
+      "SetupHint": "Drag an adversary into this box, or type a name. Add one entry for each copy. Players don't see this list, and it can't change after setup.",
+      "DropAdversaries": "Only adversaries can be reserves.",
+      "Call": "Call",
+      "Cancel": "Cancel call",
+      "CallTitle": "Call {name}",
+      "Caller": "Who calls",
+      "CallHint": "The Woe is spent now, and they arrive when an exchange ends. Usual cost: 1 for a minion group or Minor, 2 for Established, 3 for Great or Paramount. Check that the caller's card allows this call. Don't also click Use on the caller's sheet, or you'll pay twice.",
+      "BossLocked": "{name} can't use these yet: {names}.",
+      "Status": {
+        "called": "On the way. {caller} called, {paid} Woe.",
+        "arrived": "Arrived"
+      },
+      "Closed": "You can call before the first volley and between volleys, but not after volley 3 or once a side is at 0.",
+      "ArrivalsTitle": "Who arrives?",
+      "CalledBy": "called by {caller}",
+      "ArrivalsHint": "Untick anyone whose way is blocked. They wait for the end of the next exchange, at no extra cost.",
+      "AddsOne": "Each arrival adds 1 to current Disposition. The starting total stays the same.",
+      "AddsShare": "Each arrival joins as an escort with a share of 1. The starting total and phases stay the same.",
+      "AddsNothing": "This side is at 0, so arrivals add no Disposition."
     }
   }
 }
