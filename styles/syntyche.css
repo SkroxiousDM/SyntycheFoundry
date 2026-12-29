@@ -690,6 +690,17 @@
   font-size: 1.3em;
 }
 
+.syntyche-conflict .reserves,
+.syntyche-conflict .phase {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.syntyche-conflict .reserves .line button {
+  margin-left: auto;
+}
+
 .syntyche-conflict .person {
   display: flex;
   flex-direction: column;
