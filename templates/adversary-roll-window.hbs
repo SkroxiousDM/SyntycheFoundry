@@ -11,6 +11,7 @@
   {{#if phase}}<p class="hint">{{phase}}</p>{{/if}}
   {{#if note}}<p class="hint">{{localize "SYNTYCHE.Adversary.NoteHint"}} {{note}}</p>{{/if}}
 
+  {{#if turn.carried}}<p class="hint"><strong>{{turn.carried}}</strong></p>{{/if}}
   {{#if turn}}
   <fieldset>
     <legend>{{localize "SYNTYCHE.Roll.Auto"}}</legend>
