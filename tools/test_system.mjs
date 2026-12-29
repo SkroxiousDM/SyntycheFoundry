@@ -56,6 +56,7 @@ const { RANKS, RATINGS, ROLES } = await import("../module/adversary-rules.mjs");
 const { PACKS, makeItems } = await import("./build-packs.js");
 const { ConflictWindow } = await import("../module/conflict.mjs");
 const { SUPERIORITY } = await import("../module/conflict-rules.mjs");
+const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
 const ASKED = ["commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
@@ -189,7 +190,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Paid|Roll|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Paid|Roll|Settle|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -205,6 +206,12 @@ test("every phrase in the templates and code has English text", () => {
     Conflict: ["AlreadyIn", "RemoveLocked", "NotReady", "NotFinished", "AlreadyLocked", "Incomplete", "TooLate", "SameAction", "GMOnly", "AlreadyBegun", "NoLeader", "NoRoll", "NoValue", "OneBoss", "NotLeader", "AlreadyRolled", "NotYours", "StepRolled", "CannotAct"],
     "Volley.Winner": ["party", "gm", "mutual"],
     "Volley.WinnerHint": ["one", "mutual"],
+    "Settle.Outcome": Object.keys(SETTLED),
+    "Settle.Grade": Object.keys(GRADES),
+    "Settle.Meaning": Object.keys(GRADES),
+    "Settle.NoGrade": ["setup", "concession", "mutual"],
+    "Settle.Recorded": ["current", "changed"],
+    ...Object.fromEntries(["win", "concession", "mutual"].map(kind => [`Settle.Terms.${kind}`, TERMS])),
     "Setup.Superiority": SUPERIORITY,
     "Setup.Sum": ["typed", "noRoll", "roll", "value", "backer", "backers", "others", "tags", "ambush", "minimum", "superiority"],
     "Setup.Missing": ["NoLeader", "NoRoll", "NoValue"],
