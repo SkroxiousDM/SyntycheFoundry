@@ -58,9 +58,10 @@ const { ConflictWindow } = await import("../module/conflict.mjs");
 const { SUPERIORITY } = await import("../module/conflict-rules.mjs");
 const { DESPERATE_ACTIONS, PHASES, UNLOCKS } = await import("../module/phase-rules.mjs");
 const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rules.mjs");
+const { EFFECTS, MARKERS } = await import("../module/effect-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
-const ASKED = ["commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
+const ASKED = ["against", "commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
 const KINDS = ["status", "condition", "truth"];
 const OUTCOMES = ["cleanSuccess", "successWithComplication", "criticalSuccess", "failureWithBenefit", "failureWithComplication", "criticalFailure", "waiting", "tie", "stalemate", "beaten", "automaticSuccess"];
 const sheetFor = type => registered.find(([, , , { types }]) => types.includes(type));
@@ -79,10 +80,10 @@ test("the id is unchanged and every listed file exists", () => {
   }
 });
 
-test("the second words file adds to the first and replaces nothing", () => {
+test("each words file adds to the others and replaces nothing", () => {
   const paths = (object, start = "") => Object.entries(object).flatMap(([key, value]) => typeof value === "object" ? paths(value, `${start}${key}.`) : [`${start}${key}`]);
-  const [first, second] = manifest.languages.map(({ path }) => paths(JSON.parse(read(path))));
-  assert.deepEqual(second.filter(path => first.includes(path)), []);
+  const all = manifest.languages.flatMap(({ path }) => paths(JSON.parse(read(path))));
+  assert.deepEqual(all.filter((path, index) => all.indexOf(path) !== index), []);
 });
 
 test("the install links point to this version's release", () => {
@@ -171,7 +172,7 @@ function checkForm(type, text, groups) {
 
 test("every form field on the sheets is saved", () => {
   assert.equal(TAGS.length, 12);
-  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS }), 62);
+  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS }), 74);
   const groups = { ratings: RATINGS, powerTags: POWER_TAGS, weaknessTags: WEAKNESS_TAGS };
   assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 50);
 });
@@ -191,7 +192,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Paid|Phase|Reserve|Roll|Settle|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Conflict|Drop|Fill|List|Marker|Paid|Phase|Reserve|Roll|Settle|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -202,8 +203,8 @@ test("every phrase in the templates and code has English text", () => {
     "Conflict.Side": ["party", "gm"],
     "Conflict.Result": ["independent", "versus", "trumped", "lost"],
     "Conflict.Rotation": ["out", "twice", "acted"],
-    "Conflict.Confirm": ["Lock", "End", "MoveOn", "Clear", "Apply"],
-    "Conflict.ConfirmHint": ["Lock", "End", "MoveOn", "Clear", "Apply"],
+    "Conflict.Confirm": ["Lock", "End", "MoveOn", "Clear", "Apply", "Effects"],
+    "Conflict.ConfirmHint": ["Lock", "End", "MoveOn", "Clear", "Apply", "Effects"],
     Conflict: ["AlreadyIn", "RemoveLocked", "NotReady", "NotFinished", "AlreadyLocked", "Incomplete", "TooLate", "SameAction", "GMOnly", "AlreadyBegun", "NoLeader", "NoRoll", "NoValue", "OneBoss", "NotLeader", "AlreadyRolled", "NotYours", "StepRolled", "CannotAct", "CannotCall", "NoCaller"],
     "Phase.Name": PHASES,
     "Phase.Card": PHASES,
@@ -245,7 +246,14 @@ test("every phrase in the templates and code has English text", () => {
     AskButton: ASKED,
     Action: [...ASKED, "buyOff", "reduce", "powerEffort", "powerWeal", "dryFor"],
     Paid: ["help", "invoke", "reroll", "buyOff", "reduce", "powerEffort", "powerWeal", "bank", "add", "burn", "dry", "changeDie"],
-    Stop: ["closed", "notYours", "points", "tyche", "effortLevel", "weal", "woe", "bank", "tag", "commit", "die"],
+    Stop: ["closed", "notYours", "points", "tyche", "effortLevel", "weal", "woe", "bank", "tag", "commit", "die", "total"],
+    Marker: MARKERS,
+    "Buy.Name": Object.keys(EFFECTS),
+    "Buy.Hint": Object.keys(EFFECTS),
+    "Buy.Status": ["waiting", "offered", "applied", "declined"],
+    "Buy.Label": ["status", "truth", "condition", "tag", "clock", "tier", "tierLower", "rating", "ratingLower", "segments", "question", "goal", "action", "note"],
+    "Buy.Stop": ["effect", "once", "target", "name", "level", "ability", "power", "noStatus", "noCondition", "alreadySuppressed", "alreadyWaiting", "conflictOver", "noWoe", "tier"],
+    "Buy.Result": ["noted", "byHand", "now", "gone", "suppressed", "disarmed", "startTag", "scene", "woe", "noHarm"],
     DryStatus: POOLS,
     Effect: ["harmful", "helpful"],
     Scale: SCALES,
