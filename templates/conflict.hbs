@@ -50,6 +50,10 @@
         {{#if isGM}}<input type="number" name="{{id}}-start" value="{{start}}" min="0" step="1" aria-label="{{localize "SYNTYCHE.Conflict.Start"}}" data-set="setSide" data-side="{{id}}" data-field="start">
         {{else}}<strong>{{start}}</strong>{{/if}}
       </div>
+      {{#each markerNotes}}<strong>{{this}}</strong>{{/each}}
+      {{#if markers}}
+      <div class="line">{{#each markers}}<label class="tick"><input type="checkbox" name="{{../id}}-next-{{id}}" {{#if ticked}}checked{{/if}} data-set="setMarker" data-side="{{../id}}" data-field="{{id}}"> {{label}}</label>{{/each}}</div>
+      {{/if}}
       {{#if isGMSide}}
       {{#if isGM}}<label class="tick"><input type="checkbox" name="bossSide" {{#if bossSide}}checked{{/if}} data-set="setSide" data-side="gm" data-field="bossSide"> {{localize "SYNTYCHE.Conflict.BossSide"}}</label>{{/if}}
       {{#if bossSide}}<small>{{localize "SYNTYCHE.Conflict.BossHint"}}</small>{{/if}}
