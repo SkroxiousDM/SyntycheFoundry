@@ -56,6 +56,7 @@ const { RANKS, RATINGS, ROLES } = await import("../module/adversary-rules.mjs");
 const { PACKS, makeItems } = await import("./build-packs.js");
 const { ConflictWindow } = await import("../module/conflict.mjs");
 const { SUPERIORITY } = await import("../module/conflict-rules.mjs");
+const { DESPERATE_ACTIONS, PHASES, UNLOCKS } = await import("../module/phase-rules.mjs");
 const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
@@ -172,7 +173,7 @@ test("every form field on the sheets is saved", () => {
   assert.equal(TAGS.length, 12);
   assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS }), 62);
   const groups = { ratings: RATINGS, powerTags: POWER_TAGS, weaknessTags: WEAKNESS_TAGS };
-  assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 49);
+  assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 50);
 });
 
 test("only the GM can open the adversary compendium", () => {
@@ -190,7 +191,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Paid|Roll|Settle|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Card|Conflict|Drop|Fill|List|Paid|Phase|Reserve|Roll|Settle|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -203,7 +204,15 @@ test("every phrase in the templates and code has English text", () => {
     "Conflict.Rotation": ["out", "twice", "acted"],
     "Conflict.Confirm": ["Lock", "End", "MoveOn", "Clear", "Apply"],
     "Conflict.ConfirmHint": ["Lock", "End", "MoveOn", "Clear", "Apply"],
-    Conflict: ["AlreadyIn", "RemoveLocked", "NotReady", "NotFinished", "AlreadyLocked", "Incomplete", "TooLate", "SameAction", "GMOnly", "AlreadyBegun", "NoLeader", "NoRoll", "NoValue", "OneBoss", "NotLeader", "AlreadyRolled", "NotYours", "StepRolled", "CannotAct"],
+    Conflict: ["AlreadyIn", "RemoveLocked", "NotReady", "NotFinished", "AlreadyLocked", "Incomplete", "TooLate", "SameAction", "GMOnly", "AlreadyBegun", "NoLeader", "NoRoll", "NoValue", "OneBoss", "NotLeader", "AlreadyRolled", "NotYours", "StepRolled", "CannotAct", "CannotCall", "NoCaller"],
+    "Phase.Name": PHASES,
+    "Phase.Card": PHASES,
+    "Phase.Action": ["choose", ...DESPERATE_ACTIONS],
+    "Phase.Unlock": ["choose", "notChosen", ...UNLOCKS],
+    "Phase.State": ["next", "on", "paused"],
+    "Phase.Problem": ["LowRank", "NoAction", "NoRating", "NoUnlock"],
+    "Phase.LockedHint": ["locked", "next"],
+    "Reserve.Status": ["called", "arrived"],
     "Volley.Winner": ["party", "gm", "mutual"],
     "Volley.WinnerHint": ["one", "mutual"],
     "Settle.Outcome": Object.keys(SETTLED),
