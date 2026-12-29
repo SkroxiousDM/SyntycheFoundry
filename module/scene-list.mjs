@@ -25,6 +25,11 @@ export function getScene() {
   return { conditions, truths };
 }
 
+/** Save the lists. Only for a GM's account. */
+export function saveScene(changes) {
+  return game.settings.set(SYSTEM, SETTING, { ...getScene(), ...changes });
+}
+
 export class SceneList extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "syntyche-scene",
@@ -51,7 +56,7 @@ export class SceneList extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onChangeList(event, target) {
     if (!game.user.isGM) return;
     const list = LISTS[target.dataset.kind];
-    return changeList(target.dataset, () => getScene()[list], entries => game.settings.set(SYSTEM, SETTING, { ...getScene(), [list]: entries }));
+    return changeList(target.dataset, () => getScene()[list], entries => saveScene({ [list]: entries }));
   }
 }
 
