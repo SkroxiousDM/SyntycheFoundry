@@ -15,6 +15,7 @@
   </label>
   {{/if}}
 
+  {{#if turn.carried}}<p class="hint"><strong>{{turn.carried}}</strong></p>{{/if}}
   {{#if turn}}
   <fieldset>
     <legend>{{localize "SYNTYCHE.Roll.Auto"}}</legend>
@@ -73,7 +74,7 @@
   <fieldset class="tag-choices">
     <legend>{{localize "SYNTYCHE.Roll.Tags"}}</legend>
     {{#each tags}}
-    <label class="row"><span>{{name}}{{#if burned}} <small>{{localize "SYNTYCHE.Roll.Burned"}}</small>{{/if}}</span><input type="checkbox" name="{{id}}" {{#if burned}}disabled{{/if}}></label>
+    <label class="row"><span>{{name}}{{#if burned}} <small>{{localize "SYNTYCHE.Roll.Burned"}}</small>{{/if}}{{#if suppressed}} <small>{{localize "SYNTYCHE.Adversary.TagSuppressed"}}</small>{{/if}}</span><input type="checkbox" name="{{id}}" {{#if burned}}disabled{{else if suppressed}}disabled{{/if}}></label>
     {{/each}}
     <label class="row"><span>{{localize "SYNTYCHE.Roll.OtherTags"}} <small>0–2</small></span><input type="number" name="otherTags" value="0" min="0" max="2" step="1"></label>
     {{#if turn}}<label class="row"><span>{{localize "SYNTYCHE.Roll.Weaknesses"}} <small>{{localize "SYNTYCHE.Roll.OutsideCap"}}</small></span><input type="number" name="weaknesses" value="0" min="0" step="1"></label>{{/if}}
