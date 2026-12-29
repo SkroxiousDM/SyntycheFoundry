@@ -1,6 +1,7 @@
 // What Foundry saves for an adversary. The fields follow the book's card (Running Syntyche §2).
 import { RANKS, RATINGS, ROLES } from "./adversary-rules.mjs";
 import { status, wholeNumber } from "./data-models.mjs";
+import { DESPERATE_ACTIONS, UNLOCKS } from "./phase-rules.mjs";
 
 const { ArrayField, BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
 
@@ -20,6 +21,7 @@ export class AdversaryData extends foundry.abstract.TypeDataModel {
       rank: new StringField({ blank: true, choices: ["", ...Object.keys(RANKS)], initial: "" }),
       role: new StringField({ blank: true, choices: ["", ...Object.keys(ROLES)], initial: "" }),
       boss: new BooleanField(),
+      desperate: new StringField({ blank: true, choices: ["", ...DESPERATE_ACTIONS], initial: "" }), // The action that gets a Desperate boss's bonus.
       threat: count(),
       strong: text(),
       strong2: text(), // A Great or Paramount adversary can be strong in a second type.
@@ -42,6 +44,7 @@ export class AdversaryData extends foundry.abstract.TypeDataModel {
         cost: count(),
         costNote: text(),
         text: text(),
+        phase: new StringField({ blank: true, choices: ["", ...UNLOCKS], initial: "" }), // When a phased boss can first use it.
         links: new ArrayField(new SchemaField({ section: text(), url: text() })) // Where the text's section numbers lead.
       })),
       tell: text(),
