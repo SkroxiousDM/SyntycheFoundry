@@ -13,17 +13,19 @@
     <strong>{{exchange}}</strong>
   </div>
 
-  {{#if defeat}}
+  {{!-- Keep this on one line. On its own line, Handlebars would indent the lines typed in the terms boxes. --}}
+  {{#if settle}}{{> "systems/syntyche-2d12/templates/settle.hbs" settle}}
+  {{else if defeat}}
   <div class="defeat">
     <strong>{{defeat.title}}</strong>
     <p>{{defeat.text}}</p>
+    {{#if canSettle}}<button type="button" data-action="openSettle">{{localize "SYNTYCHE.Settle.Open"}}</button>{{/if}}
   </div>
-  {{/if}}
-
-  {{#if ending}}
+  {{else if ending}}
   <div class="defeat">
     <strong>{{ending.title}}</strong>
     <p>{{ending.text}}</p>
+    {{#if canSettle}}<button type="button" data-action="openSettle">{{localize "SYNTYCHE.Settle.Open"}}</button>{{/if}}
   </div>
   {{/if}}
 
@@ -126,13 +128,15 @@
   {{#if isGM}}
   <div class="line buttons">
     {{#if settingUp}}<button type="button" data-action="finishSetup" {{#unless canFinish}}disabled{{/unless}}>{{localize "SYNTYCHE.Setup.Finish"}}</button>
+    {{else if settle}}
     {{else if defeat}}
     {{else if finished}}<button type="button" data-action="nextExchange">{{localize "SYNTYCHE.Conflict.Next"}}</button>
     {{else}}<button type="button" data-action="reveal" {{#unless canReveal}}disabled{{/unless}}>{{revealLabel}}</button>{{/if}}
-    {{#if canGoBack}}<button type="button" data-action="backToSetup">{{localize "SYNTYCHE.Setup.Back"}}</button>{{/if}}
+    {{#unless settle}}{{#if canGoBack}}<button type="button" data-action="backToSetup">{{localize "SYNTYCHE.Setup.Back"}}</button>{{/if}}{{/unless}}
+    {{#if canSettle}}{{#unless defeat}}{{#unless ending}}<button type="button" data-action="openSettle">{{localize "SYNTYCHE.Settle.Open"}}</button>{{/unless}}{{/unless}}{{/if}}
     <button type="button" data-action="end">{{localize "SYNTYCHE.Conflict.End"}}</button>
   </div>
-  {{#if scripting}}{{#if waiting}}<small>{{localize "SYNTYCHE.Conflict.Waiting"}}</small>{{/if}}{{/if}}
+  {{#if scripting}}{{#unless settle}}{{#if waiting}}<small>{{localize "SYNTYCHE.Conflict.Waiting"}}</small>{{/if}}{{/unless}}{{/if}}
   {{/if}}
   {{/unless}}
 </div>
