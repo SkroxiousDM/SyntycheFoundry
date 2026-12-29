@@ -1,5 +1,7 @@
 // The rules for setting up a conflict (Core Rules §§10.2–10.3), scripting it (§10.5) and each change to the tracker. This file doesn't use Foundry, so the tests can check it on its own.
 import { ACTIONS, conflictValue } from "./adversary-rules.mjs";
+import { PHASE_CHANGES, PLAN_CHANGES, checkPhases, noteOut, planFor, startPhases } from "./phase-rules.mjs";
+import { RESERVE_CHANGES, ROSTER_CHANGES, arrive, undoCalls } from "./reserve-rules.mjs";
 import { SETTLE_CHANGES } from "./settle-rules.mjs";
 import { applyChanges, newVolley, noteHits, replacementsFor, resultsOf, rolls } from "./volley-rules.mjs";
 
@@ -204,6 +206,15 @@ export function suggestedCost(side) {
   return side.participants.some(person => person.leader && canAct(side, person)) ? CHANGE_COST.leader : CHANGE_COST.gm;
 }
 
+/** Number a name that is already taken, such as "Hired Gun 2". */
+export function freeName(name, others) {
+  const base = String(name).trim();
+  const taken = new Set(others.map(entry => entry.name));
+  let label = base;
+  for (let copy = 2; taken.has(label); copy++) label = `${base} ${copy}`;
+  return label;
+}
+
 /** Hide a side's unrevealed actions from the other side. */
 export function scriptFor(conflict, side, viewer) {
   const { script } = conflict.sides[side];
@@ -244,12 +255,14 @@ const SETUP_CHANGES = {
     const { gm } = conflict.sides;
     const boss = gm.participants.filter(person => person.boss);
     if (gm.bossSide && boss.length !== 1) return { problem: "OneBoss" };
+    const plan = planFor(conflict, sheets);
     SIDES.forEach((side, index) => Object.assign(conflict.sides[side], { start: totals[index].total, current: totals[index].total }));
     if (gm.bossSide) {
       const team = [...boss, ...gm.participants.filter(person => !person.boss)];
       splitShares(gm.start, team.length - 1).forEach((share, index) => { Object.assign(team[index], { share, start: share }); });
     }
     conflict.stage = totals.some(({ total }) => total === 0) ? "defeat" : "scripts";
+    startPhases(conflict, plan);
   }
 };
 
@@ -271,15 +284,12 @@ const GM_CHANGES = {
     const { participants } = conflict.sides[side];
     // The same adversary can take part twice, such as two Hired Guns. A character can't.
     if (person.character && participants.some(({ uuid }) => uuid === person.uuid)) return { problem: "AlreadyIn" };
-    const name = String(person.name).trim();
-    const taken = new Set(participants.map(entry => entry.name));
-    let label = name;
-    for (let copy = 2; taken.has(label); copy++) label = `${name} ${copy}`;
-    participants.push({ id: person.id, uuid: person.uuid ?? "", name: label, leader: Boolean(person.leader), boss: Boolean(person.boss), share: 0, out: false, acted: false, backing: true, value: null, tags: [] });
+    participants.push({ id: person.id, uuid: person.uuid ?? "", name: freeName(person.name, participants), leader: Boolean(person.leader), boss: Boolean(person.boss), share: 0, out: false, acted: false, backing: true, value: null, tags: [] });
   },
   setPerson(conflict, { side, id, field, value }) {
     const person = conflict.sides[side].participants.find(entry => entry.id === id);
     if (!person) return;
+    if (field === "out" && side === "gm") noteOut(conflict, id, Boolean(value));
     if (field === "name") person.name = String(value).trim() || person.name;
     if (field === "share") {
       person.share = whole(value);
@@ -301,6 +311,8 @@ const GM_CHANGES = {
     conflict.stage = "setup";
     if (conflict.settle) Object.assign(conflict.settle, { open: false, detected: "", outcome: "", grade: "" });
     for (const side of SIDES) for (const person of conflict.sides[side].participants) Object.assign(person, { out: false, acted: false });
+    delete conflict.sides.gm.phases;
+    return undoCalls(conflict);
   },
   reveal(conflict) {
     if (!SIDES.every(side => conflict.sides[side].script)) return { problem: "NotReady" };
@@ -337,10 +349,13 @@ const GM_CHANGES = {
   applyVolley(conflict, { exchange, volley }) {
     if (!conflict.volley || conflict.volley.applied || exchange !== conflict.exchange || volley !== conflict.revealed) return { problem: "TooLate" };
     applyChanges(conflict);
+    checkPhases(conflict);
     noteHits(conflict);
   },
-  nextExchange(conflict) {
+  /** Phases were checked when the volley was applied, so arrivals come after them. */
+  nextExchange(conflict, { arrivals }) {
     if (conflict.revealed < VOLLEYS) return { problem: "NotFinished" };
+    arrive(conflict, arrivals);
     for (const side of SIDES) conflict.sides[side].script = null;
     conflict.revealed = 0;
     conflict.volley = null;
@@ -435,13 +450,11 @@ export function changeConflict(saved, request, fromGM, sheets = {}) {
   if (!fromGM) return { problem: "GMOnly" };
   if (type === "begin") return saved ? { problem: "AlreadyBegun" } : { next: newConflict(request.id) };
   if (type === "end") return { next: null };
-  if (saved && stageOf(saved) === "setup" && Object.hasOwn(SETUP_CHANGES, type)) {
+  const now = saved && stageOf(saved) === "setup" ? [SETUP_CHANGES, PLAN_CHANGES, ROSTER_CHANGES] : [SETTLE_CHANGES, PHASE_CHANGES, RESERVE_CHANGES];
+  const changes = saved && now.find(list => Object.hasOwn(list, type));
+  if (changes) {
     const next = structuredClone(saved);
-    return { next, ...SETUP_CHANGES[type](next, request, sheets) };
-  }
-  if (saved && stageOf(saved) !== "setup" && Object.hasOwn(SETTLE_CHANGES, type)) {
-    const next = structuredClone(saved);
-    return { next, ...SETTLE_CHANGES[type](next, request) };
+    return { next, ...changes[type](next, request, sheets) };
   }
   if (!saved || !Object.hasOwn(GM_CHANGES, type)) return { problem: "TooLate" };
   // Two GMs pressing Reveal together must not reveal two volleys.
