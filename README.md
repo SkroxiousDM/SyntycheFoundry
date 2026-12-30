@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.15.0 has treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.16.0 has progress clocks, treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens the clocks and a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -12,7 +12,7 @@ The **Adversary** sheet follows the book's card. Choose a Rank and Role, then pr
 2. **Approve.** A player's Effect holds its Power until the GM clicks **Apply**, **Change** or **Decline**. Declining returns the Power, and the player can take it back until then. Effects the GM buys apply at once.
 3. **Accept.** An Attack on a character waits for its player, who clicks **Accept** to take it all or **Resist** to lower it first. The GM can do either for them, or cancel the harm if an ability stops it.
 
-Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. Discover, Extra Feat, stopping an action and clock ticks are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Restore lowers an injury by 1 tier at most, and can't lower Depletion. If an ability makes it cheaper, type the discount and the ability's name. Applied Effects aren't undone automatically. You still work out what happens at tier 6 yourself.
+Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. **Tick a clock** fills a clock from the Clocks window, or is noted if you type a name instead. Discover, Extra Feat and stopping an action are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Restore lowers an injury by 1 tier at most, and can't lower Depletion. If an ability makes it cheaper, type the discount and the ability's name. Applied Effects aren't undone automatically. You still work out what happens at tier 6 yourself.
 
 **Resist** appears on the chat card for harm to a character and for complications. For harm the GM imposes by hand, use **Resist harm** on the character sheet:
 
@@ -37,6 +37,16 @@ Ordinary treatment lowers an injury by 1 tier, once. The injury is then marked *
 **New day** on the Weal and Woe tracker starts everyone's rests again and heals injuries. The GM chooses one night or a number of full days, and ticks who rested safely. Each tier needs its own time: one night at tier 1, 1 full day at tier 2, 3 at tier 3, and 7 at tiers 4 and 5. Days left over are kept. New harm that raises the tier starts the count again.
 
 New day reads Foundry's world clock, so it works with calendar modules that use that clock, such as [Simple Timekeeping](https://foundryvtt.com/packages/simple-timekeeping). It fills in the time since the last New day, or can move the calendar for you. Moving the calendar never heals anyone by itself, and you don't need a calendar module. You still handle tier 6, Scars and other permanent harm yourself.
+
+**Clocks** on the Weal and Woe tracker opens the progress clocks. Everyone can see the clocks the GM shows, and only the GM can change them:
+
+- **Add a clock.** Give it a name, 2 to 16 segments and a type. The note says what happens when it fills, and only the GM sees it. New clocks start hidden, so click **Show** when the players should see one. Hiding works on screen only: a player who can read Foundry's data can still find a hidden clock and its note.
+- **Player clocks** fill when someone buys **Tick a clock**. A player's purchase waits for the GM's **Apply**. Hidden, locked and full clocks can't be bought. The GM can also add a segment by hand.
+- **Danger clocks** fill with **Spend 1 Woe**, or with **Tick free** when a failure or another rule advances them. Removing a segment gives back the Woe if Woe paid for it. Power is never given back.
+- **Races against** puts two clocks side by side. You decide what it means when one fills first.
+- **Opens when full** locks another clock until this one is full and you click **Open**, which also shows it to the players.
+
+A full clock stays until you reset or delete it. Ending a scene, a new session and a new day don't change clocks. You still handle clocks with their own rules, such as the Dying clock, yourself.
 
 For a versus rolled from an adversary's sheet, the GM types the other side's total on the card before spending its Power.
 
@@ -166,10 +176,14 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/track-rules.mjs` | Marks and reduces six-box tracks, and picks which statuses and Conditions count on a roll |
 | `module/lists.mjs` | Adds, edits and removes statuses, Conditions and Truths |
 | `module/scene-list.mjs` | Runs the scene window and saves its Conditions and Truths |
+| `module/clock-rules.mjs` | Works out each change to the progress clocks |
+| `module/clock-face.mjs` | Draws a round clock |
+| `module/clock-store.mjs` | Saves the clocks, posts their chat cards and fills them when someone buys Tick |
+| `module/clocks.mjs` | Runs the Clocks window |
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, and the fourth has the words for Resist, armour, rest, treatment and healing |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, the fourth has the words for Resist, armour, rest, treatment and healing, and the fifth has the words for clocks |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -184,7 +198,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, clocks, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 

@@ -1,0 +1,25 @@
+<div class="syntyche-clocks">
+  {{#each groups}}
+  <div class="group{{#if race}} race{{/if}}">
+    {{#if race}}<h2>{{localize "SYNTYCHE.Clock.Race"}}</h2>{{/if}}
+    {{#each clocks}}
+    <section class="clock">
+      <h3>{{name}}</h3>
+      {{{face}}}
+      <p class="count"><strong>{{count}}</strong> {{type}}</p>
+      {{#if states}}<p class="states">{{#each states}}<span>{{this}}</span>{{/each}}</p>{{/if}}
+      {{#each notes}}<small>{{this}}</small>{{/each}}
+      {{#if note}}<p class="gm-note"><strong>{{localize "SYNTYCHE.Clock.Note"}}:</strong> {{note}}</p>{{/if}}
+      {{#if buttons}}
+      <div class="buttons">
+        {{#each buttons}}<button type="button" id="syntyche-clock-{{../id}}-{{change}}" data-action="changeClock" data-change="{{change}}" data-id="{{../id}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}
+      </div>
+      {{/if}}
+    </section>
+    {{/each}}
+  </div>
+  {{else}}
+  <p class="empty">{{empty}}</p>
+  {{/each}}
+  {{#if isGM}}<button type="button" class="add" data-action="addClock">{{localize "SYNTYCHE.Clock.Add"}}</button>{{/if}}
+</div>

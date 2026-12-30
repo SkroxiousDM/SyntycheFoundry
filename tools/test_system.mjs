@@ -55,6 +55,8 @@ const { POWER_TAGS, WEAKNESS_TAGS } = await import("../module/adversary-model.mj
 const { RANKS, RATINGS, ROLES } = await import("../module/adversary-rules.mjs");
 const { PACKS, makeItems } = await import("./build-packs.js");
 const { ConflictWindow } = await import("../module/conflict.mjs");
+const { ClocksWindow } = await import("../module/clocks.mjs");
+const { NAMED_SIZES, TYPES } = await import("../module/clock-rules.mjs");
 const { SUPERIORITY } = await import("../module/conflict-rules.mjs");
 const { DESPERATE_ACTIONS, PHASES, UNLOCKS } = await import("../module/phase-rules.mjs");
 const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rules.mjs");
@@ -75,7 +77,7 @@ test("the id is unchanged and every listed file exists", () => {
   for (const path of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map(l => l.path)]) {
     assert.ok(existsSync(join(root, path)), path);
   }
-  for (const { template, templates = [] } of [Sheet, AdversarySheet, EntrySheet, Tracker, SceneList, ConflictWindow].flatMap(({ PARTS }) => Object.values(PARTS))) {
+  for (const { template, templates = [] } of [Sheet, AdversarySheet, EntrySheet, Tracker, SceneList, ConflictWindow, ClocksWindow].flatMap(({ PARTS }) => Object.values(PARTS))) {
     for (const path of [template, ...templates]) assert.ok(existsSync(join(root, path.replace(`systems/${manifest.id}/`, ""))), path);
     // Foundry can only use a shared template if the window lists it.
     for (const [, path] of read(template.replace(`systems/${manifest.id}/`, "")).matchAll(/{{> "([^"]+)"/g)) assert.ok(templates.includes(path), path);
@@ -194,7 +196,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Conflict|Drop|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Settle|Setup|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Clock|Conflict|Drop|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Settle|Setup|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -253,9 +255,15 @@ test("every phrase in the templates and code has English text", () => {
     "Buy.Name": Object.keys(EFFECTS),
     "Buy.Hint": Object.keys(EFFECTS),
     "Buy.Status": ["waiting", "offered", "resisting", "applied", "declined", "cancelled"],
-    "Buy.Label": ["status", "truth", "condition", "tag", "clock", "tier", "tierLower", "rating", "ratingLower", "segments", "question", "goal", "action", "note"],
-    "Buy.Stop": ["effect", "once", "target", "name", "level", "ability", "power", "noStatus", "noCondition", "alreadySuppressed", "alreadyWaiting", "conflictOver", "noWoe"],
+    "Buy.Label": ["status", "truth", "condition", "tag", "clockName", "tier", "tierLower", "rating", "ratingLower", "segments", "question", "goal", "action", "note"],
+    "Buy.Stop": ["effect", "once", "target", "name", "level", "ability", "power", "noStatus", "noCondition", "alreadySuppressed", "alreadyWaiting", "conflictOver", "noWoe", "clockShut", "clockRoom"],
     "Buy.Result": ["noted", "byHand", "now", "gone", "suppressed", "disarmed", "startTag", "scene", "woe", "noHarm"],
+    "Clock.Type": TYPES,
+    "Clock.TypeChoice": TYPES,
+    "Clock.Size": Object.values(NAMED_SIZES),
+    "Clock.Do": ["woe", "free", "fill", "unfill", "reset", "show", "hide", "open", "edit", "remove"],
+    "Clock.News": ["filled", "shown", "opened"],
+    "Clock.Stop": ["gone", "full", "empty", "locked", "type", "name", "size", "link"],
     DryStatus: POOLS,
     "Resist.Use": POOLS,
     Resist: ["LessResist", "LessArmour", "LessAbility"],

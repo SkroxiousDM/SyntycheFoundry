@@ -10,6 +10,12 @@
     </select>
   </label>
   <label class="row" data-field="otherTarget"><span>{{localize "SYNTYCHE.Buy.Label.otherTarget"}}</span><input type="text" name="otherTarget" value="{{otherTarget}}"></label>
+  <label class="row" data-field="clock"><span>{{localize "SYNTYCHE.Buy.Label.clock"}}</span>
+    <select name="clock">
+      {{#each clocks}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      <option value="">{{localize "SYNTYCHE.Buy.OtherClock"}}</option>
+    </select>
+  </label>
   <label class="row" data-field="name"><span data-label="name"></span><input type="text" name="name" value="{{name}}" list="syntyche-effect-names"></label>
   <datalist id="syntyche-effect-names"></datalist>
   <label class="row" data-field="level"><span data-label="level"></span><input type="number" name="level" value="{{level}}" min="1" step="1"></label>

@@ -46,6 +46,7 @@
       "PriceEach": "{name} ({cost} Power each)",
       "Cost": "Cost: {cost} Power, out of {most}.",
       "SomeoneElse": "Someone else",
+      "OtherClock": "Another clock (note only)",
       "EndingScene": "the scene ends",
       "EndingLasting": "its cause is dealt with (it outlasts the scene)",
       "Accept": "Accept {status} ({name})",
@@ -86,7 +87,7 @@
         "disruptAction": "Cancel or delay something prepared. It can't be an action in a conflict script.",
         "discover": "Ask the GM one question, and get a true, useful answer.",
         "extraFeat": "Achieve a second, related goal with the same action.",
-        "tick": "Fill in a progress clock. This only makes a note, so mark the clock yourself."
+        "tick": "Fill in a progress clock. If it isn't in the list, choose Another clock to make a note of it."
       },
       "Label": {
         "effect": "Effect",
@@ -97,6 +98,7 @@
         "condition": "Condition",
         "tag": "Tag or item",
         "clock": "Clock",
+        "clockName": "Its name",
         "tier": "Tier",
         "tierLower": "Tiers to lower",
         "rating": "Rating",
@@ -131,6 +133,8 @@
         "noSheet": "{name} has no sheet here, so this will only be noted. Click Change to choose someone else.",
         "stacks": "This stacks on {status}. To keep it separate, click Change and rename it.",
         "new": "This is a new status for {name}.",
+        "clock": "This takes the clock from {from} to {to} of {size}.",
+        "noClock": "This will only be noted. Click Change to choose a clock from the Clocks window.",
         "noTag": "{target} has no tag called {name}, so this will only be noted. Click Change to choose one."
       },
       "Result": {
@@ -157,6 +161,8 @@
         "noCondition": "The scene has no Condition called {name}. Click Change to choose one.",
         "alreadySuppressed": "{name} is already suppressed.",
         "alreadyWaiting": "That side already has one waiting, and it doesn't stack.",
+        "clockShut": "{name} can't be filled now. It may be full, locked, hidden or deleted.",
+        "clockRoom": "{name} only has room for {left} more.",
         "conflictOver": "That conflict is over.",
         "noWoe": "The GM has no Woe to remove."
       }

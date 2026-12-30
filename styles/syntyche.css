@@ -830,3 +830,154 @@
 .syntyche-conflict .settle .typed {
   white-space: pre-line;
 }
+
+/* The Clocks window, and the clock on a chat card */
+.syntyche-clocks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.syntyche-clocks > * {
+  flex: 0 0 auto;
+}
+
+.syntyche-clocks h2,
+.syntyche-clocks h3,
+.syntyche-clocks p {
+  margin: 0;
+}
+
+.syntyche-clocks .group {
+  display: grid;
+  gap: 8px;
+}
+
+.syntyche-clocks .race {
+  grid-template-columns: 1fr 1fr;
+  padding: 8px;
+  border: 3px double currentColor;
+  border-radius: 4px;
+}
+
+.syntyche-clocks .race h2 {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.syntyche-clocks .clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.syntyche-clocks h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.syntyche-clocks .states {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.syntyche-clocks .states span {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.syntyche-clocks .gm-note {
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px dashed currentColor;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.syntyche-clocks .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.syntyche-clocks button {
+  width: auto;
+}
+
+.syntyche-clocks .add {
+  align-self: flex-start;
+}
+
+.clock-face {
+  display: block;
+  width: 96px;
+  height: 96px;
+}
+
+.clock-face.large {
+  width: 136px;
+  height: 136px;
+}
+
+.clock-face path,
+.clock-face circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.clock-face circle {
+  stroke-width: 5;
+}
+
+.clock-face.large path {
+  stroke-width: 2;
+}
+
+.clock-face.large circle {
+  stroke-width: 4;
+}
+
+.clock-face.player .filled {
+  fill: #2f6fb5;
+}
+
+.clock-face.danger .filled {
+  fill: #b3262c;
+}
+
+.clock-face.locked path,
+.clock-face.locked circle {
+  stroke: #808080;
+}
+
+.clock-face.locked .filled {
+  fill: #808080;
+  fill-opacity: 0.5;
+}
+
+.syntyche-clock-card {
+  text-align: center;
+}
+
+.syntyche-clock-card .face {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}

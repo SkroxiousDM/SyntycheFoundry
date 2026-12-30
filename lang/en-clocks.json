@@ -1,0 +1,70 @@
+{
+  "SYNTYCHE": {
+    "Clock": {
+      "Title": "Clocks",
+      "Empty": "There are no clocks to see right now.",
+      "EmptyGM": "There are no clocks yet.",
+      "Add": "Add a clock",
+      "EditTitle": "Edit {name}",
+      "DeleteTitle": "Delete {name}?",
+      "DeleteHint": "This can't be undone. Woe spent on it isn't given back, and a clock it would open is unlocked.",
+      "None": "None",
+      "Name": "Name",
+      "Segments": "Segments",
+      "Kind": "Type",
+      "Note": "GM note",
+      "NoteLabel": "What happens when it fills (only you see this)",
+      "RaceLabel": "Races against",
+      "OpensLabel": "Opens when full",
+      "OpensHint": "The clock it opens stays locked until this one is full and you click Open.",
+      "Count": "{filled} of {size}",
+      "Race": "Race",
+      "Full": "Full",
+      "Locked": "Locked",
+      "Hidden": "Hidden from players",
+      "Opens": "When this is full, it opens {name}.",
+      "OpenedBy": "Opens when {name} is full.",
+      "Size": {
+        "simple": "{size} (simple)",
+        "complex": "{size} (complex)",
+        "daunting": "{size} (daunting)",
+        "epic": "{size} (epic)"
+      },
+      "Type": {
+        "player": "Player clock",
+        "danger": "Danger clock"
+      },
+      "TypeChoice": {
+        "player": "Player (filled with Tick)",
+        "danger": "Danger (filled with Woe)"
+      },
+      "Do": {
+        "woe": "Spend 1 Woe",
+        "free": "Tick free",
+        "fill": "Add a segment",
+        "unfill": "Remove a segment",
+        "reset": "Reset",
+        "show": "Show",
+        "hide": "Hide",
+        "open": "Open",
+        "edit": "Edit",
+        "remove": "Delete"
+      },
+      "News": {
+        "filled": "This clock is full.",
+        "shown": "The GM has shown this clock.",
+        "opened": "This clock is now open."
+      },
+      "Stop": {
+        "gone": "That clock is no longer there.",
+        "full": "That clock doesn't have enough room.",
+        "empty": "That clock has no filled segments.",
+        "locked": "That clock is locked.",
+        "type": "Only a Danger clock can be filled with Woe.",
+        "name": "Give the clock a name.",
+        "size": "Choose from 2 to 16 segments, and no fewer than are already filled.",
+        "link": "That link would leave these clocks locked forever. Choose another."
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 // Buying Effects with Power: the window, the buttons and lines on the chat card, and what happens when the GM applies one.
 import { resolveCard } from "./card-rules.mjs";
+import { applyTick, nameClock, tickChoices, tickForecast, tickProblem } from "./clock-store.mjs";
 import { SIDES, freeName } from "./conflict-rules.mjs";
 import { getConflict, saveConflict } from "./conflict-store.mjs";
 import { TAGS } from "./data-models.mjs";
@@ -82,7 +83,7 @@ export function effectLines(card) {
 }
 
 /** Tell the GM what Apply will do, before they click it. */
-function forecast({ effect, target, name, level }) {
+function forecast({ effect, target, name, level, clock }) {
   const actor = target && sheetOf(target.uuid);
   if (target && !actor) return say("Buy.Forecast.noSheet", { name: target.name });
   if (["attack", "enhance"].includes(effect)) {
@@ -92,6 +93,7 @@ function forecast({ effect, target, name, level }) {
   if (["restore", "weakenStatus"].includes(effect) && !findNamed(actor.system.statuses, name, canLower(effect))) return say("Buy.Stop.noStatus", { name, target: target.name });
   if (effect === "restore") return restoreProblem({ effect, target, name, level }) ?? (recoveryOf(findNamed(actor.system.statuses, name, canLower(effect))) ? "" : say("Kind.Unknown"));
   if (["suppress", "disarm"].includes(effect) && !findNamed(tagsOf(actor), name)) return say("Buy.Forecast.noTag", { name, target: target.name });
+  if (effect === "tick") return tickForecast({ clock, name, level });
   if (effect === "weakenCondition" && !findNamed(getScene().conditions, name)) return say("Buy.Stop.noCondition", { name });
   if (effect === "condition") {
     const old = findNamed(getScene().conditions, name);
@@ -198,17 +200,19 @@ export async function askEffect(card, roller, old = null) {
   const targeted = targetedChoice(choices);
   const planned = plan && choices.findIndex(({ uuid }) => uuid === plan.target.uuid);
   const oldTarget = old?.target ? choices.findIndex(({ uuid, name }) => (old.target.uuid ? uuid === old.target.uuid : name === old.target.name)) : -1;
+  const clocks = tickChoices(old?.clock);
   const ids = old ? [old.effect] : effectsFor(card);
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate(`systems/${SYSTEM}/templates/effect-window.hbs`, {
     ...(old ?? plan), recoveries: recoveryChoices(old?.recovery), discount: old?.discount ?? 0, level: old?.level ?? 1,
     otherTarget: old?.target && oldTarget < 0 ? old.target.name : "",
     effects: ids.map(id => ({ id, label: say(EFFECTS[id].fields.includes("level") ? "Buy.PriceEach" : "Buy.Price", { name: say(`Buy.Name.${id}`), cost: EFFECTS[id].price }), selected: id === plan?.effect })),
-    targets: choices.map(({ name }, index) => ({ index, name }))
+    targets: choices.map(({ name }, index) => ({ index, name })),
+    clocks: clocks.map(({ id, label }, index) => ({ id, label, selected: old ? id === old.clock : index === 0 }))
   });
   const readAnswers = values => {
     const target = choices[values.target] ?? { uuid: "", name: values.otherTarget };
-    return readEffect({ ...values, target: { uuid: target.uuid, name: target.name } });
+    return nameClock(readEffect({ ...values, target: { uuid: target.uuid, name: target.name } }));
   };
   const answers = await DialogV2.input({
     classes: ["syntyche"],
@@ -217,7 +221,7 @@ export async function askEffect(card, roller, old = null) {
     content,
     ok: { action: "ok", label: say(old ? "Buy.ApplyChanged" : "Buy.Confirm") },
     rejectClose: false,
-    render: (event, dialog) => watchEffect(dialog.element, { card, choices, targeted: planned ?? targeted, plan, oldTarget, old, most, readAnswers })
+    render: (event, dialog) => watchEffect(dialog.element, { card, choices, clocks, targeted: planned ?? targeted, plan, oldTarget, old, most, readAnswers })
   });
   if (!answers) return null;
   // Foundry leaves hidden, locked boxes out of the answers.
@@ -225,7 +229,7 @@ export async function askEffect(card, roller, old = null) {
 }
 
 /** Show only the boxes the chosen Effect uses, keep the price up to date, and lock the button while something is missing. */
-function watchEffect(element, { card, choices, targeted, plan, oldTarget, old, most, readAnswers }) {
+function watchEffect(element, { card, choices, clocks, targeted, plan, oldTarget, old, most, readAnswers }) {
   const box = name => element.querySelector(`[name=${name}]`);
   const [effect, target, name] = ["effect", "target", "name"].map(box);
   const names = element.querySelector("datalist");
@@ -250,17 +254,20 @@ function watchEffect(element, { card, choices, targeted, plan, oldTarget, old, m
       ability: (ability && Boolean(card.conflict)) || (fields.includes("discount") && Number(discount) > 0),
       otherTarget: fields.includes("target") && target.value === ""
     };
+    // A clock from the list already has a name.
+    const clock = fields.includes("clock") && clocks.find(({ id }) => id === box("clock").value);
+    if (clock) shown.name = false;
     for (const row of element.querySelectorAll("[data-field]")) {
       row.hidden = !shown[row.dataset.field];
       for (const input of row.querySelectorAll("input, select")) input.disabled = row.hidden;
     }
     const label = key => say(`Buy.Label.${key}`);
     element.querySelector("[data-label=name]").textContent = label({
-      truth: "truth", condition: "condition", weakenCondition: "condition", suppress: "tag", disarm: "tag", tick: "clock"
+      truth: "truth", condition: "condition", weakenCondition: "condition", suppress: "tag", disarm: "tag", tick: "clockName"
     }[effect.value] ?? "status");
     element.querySelector("[data-label=level]").textContent = label({ condition: "rating", weakenCondition: "ratingLower", restore: "tierLower", weakenStatus: "tierLower", tick: "segments" }[effect.value] ?? "tier");
     element.querySelector("[data-label=note]").textContent = label({ discover: "question", extraFeat: "goal", disruptAction: "action" }[effect.value] ?? "note");
-    box("level").max = mostLevels(effect.value);
+    box("level").max = clock ? clock.room : mostLevels(effect.value);
     element.querySelector(".hint").textContent = say(`Buy.Hint.${effect.value}`);
 
     const known = suggestions(effect.value, choices[target.value]);
@@ -271,7 +278,7 @@ function watchEffect(element, { card, choices, targeted, plan, oldTarget, old, m
     const { problem, ...facts } = checkEffect(card, details, most, old?.id);
     element.querySelector(".cost").textContent = say("Buy.Cost", { cost: effectCost(details), most });
     // Only people who can read the target's sheet see its limits here. The GM's computer checks them again.
-    const text = problem ? say(`Buy.Stop.${problem}`, facts) : known.length ? restoreProblem(details) : null;
+    const text = problem ? say(`Buy.Stop.${problem}`, facts) : known.length ? restoreProblem(details) : details.effect === "tick" ? tickProblem(details, !old) : null;
     const words = element.querySelector(".problem");
     words.textContent = text ?? "";
     words.hidden = !text;
@@ -326,7 +333,7 @@ export async function changeEffects(card, request, user, roller) {
   if (next.over === "cleared") return { problem: say("Stop.closed") };
   if (request.details) {
     // The GM can change the details, but not which Effect it is.
-    const details = readEffect({ ...request.details, effect: effect.effect });
+    const details = nameClock(readEffect({ ...request.details, effect: effect.effect }));
     const { problem, ...facts } = checkEffect(card, details, resolveCard(card).powerLeft + effect.cost, effect.id);
     if (problem) return stop(problem, facts);
     Object.assign(effect, details, facts);
@@ -339,10 +346,10 @@ async function buyEffect(next, { details: answers }, user, roller) {
   if (next.adversary ? !user.isGM : !owns(user, roller)) return { problem: say("Stop.notYours") };
   const { success, unstated, powerLeft } = resolveCard(next);
   if (!success || unstated.length || next.banked !== null || next.over === "cleared") return { problem: say("Stop.closed") };
-  const details = readEffect(answers ?? {});
+  const details = nameClock(readEffect(answers ?? {}));
   const { problem, ...facts } = checkEffect(next, details, powerLeft);
   if (problem) return stop(problem, facts);
-  const limit = restoreProblem(details);
+  const limit = details.effect === "tick" ? tickProblem(details, true) : restoreProblem(details);
   if (limit) return { problem: limit };
   if (["impede", "position"].includes(details.effect)) {
     const check = giveMarker(structuredClone(getConflict()), next.conflict, details.effect);
@@ -459,7 +466,7 @@ const APPLY = {
   disruptAction: noted,
   discover: noted,
   extraFeat: noted,
-  tick: noted
+  tick: applyTick
 };
 
 async function acceptEffect(next, effect, user) {
