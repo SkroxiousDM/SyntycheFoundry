@@ -1,0 +1,17 @@
+<div class="syntyche-roll">
+  <label class="row"><span>{{localize "SYNTYCHE.Clock.Name"}}</span><input type="text" name="name" value="{{name}}" autofocus></label>
+  <label class="row"><span>{{localize "SYNTYCHE.Clock.Segments"}}</span>
+    <select name="size">{{#each sizes}}<option value="{{size}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
+  <label class="row"><span>{{localize "SYNTYCHE.Clock.Kind"}}</span>
+    <select name="type">{{#each types}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
+  <label class="stacked"><span>{{localize "SYNTYCHE.Clock.NoteLabel"}}</span><textarea name="note" rows="2">{{note}}</textarea></label>
+  <label class="row"><span>{{localize "SYNTYCHE.Clock.RaceLabel"}}</span>
+    <select name="race">{{#each races}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+  </label>
+  <label class="row"><span>{{localize "SYNTYCHE.Clock.OpensLabel"}}</span>
+    <select name="opens">{{#each opens}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+  </label>
+  <p class="hint">{{localize "SYNTYCHE.Clock.OpensHint"}}</p>
+</div>
