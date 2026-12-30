@@ -343,7 +343,7 @@
         "condition": "Apply rating {box}"
       },
       "six": {
-        "status": "Tier 6: Taken Out within its scope. Record a Scar unless a rule says otherwise.",
+        "status": "Tier 6: Taken Out within its scope. The GM settles it.",
         "condition": "Rating 6: if this is harmful and new, the GM gets one free consequence or a matching Truth."
       }
     },
