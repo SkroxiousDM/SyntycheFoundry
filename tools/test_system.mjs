@@ -196,7 +196,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Clock|Conflict|Drop|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scene|Settle|Setup|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Settle|Setup|Six|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
