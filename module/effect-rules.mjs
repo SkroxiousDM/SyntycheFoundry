@@ -1,5 +1,5 @@
 // The rules for buying Effects with Power (Core Rules §5, §10.7). This file doesn't use Foundry, so the tests can check it on its own.
-// A card keeps its Effects in a list. Each one is "waiting" for the GM, "offered" to the player it would harm, "applied" or "declined".
+// A card keeps its Effects in a list. Each one is "waiting" for the GM, "offered" to the player it would harm, "resisting", "applied", "declined" or "cancelled".
 import { addMark, levelOf, shiftMarks } from "./track-rules.mjs";
 
 /**
