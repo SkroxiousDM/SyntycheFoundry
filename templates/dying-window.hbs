@@ -1,0 +1,8 @@
+<div class="syntyche-roll">
+  {{#if injuries}}
+  <label class="row"><span>{{localize "SYNTYCHE.Dying.Injury"}}</span>
+    <select name="status">{{#each injuries}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+  </label>
+  {{/if}}
+  <label class="row"><span>{{localize "SYNTYCHE.Dying.Interval"}} <small>{{localize "SYNTYCHE.Dying.IntervalHint"}}</small></span><input type="text" name="interval" value="{{interval}}" autofocus></label>
+</div>
