@@ -56,17 +56,7 @@
     <small>{{localize "SYNTYCHE.Roll.NoStatuses"}}</small>
     {{/each}}
     <strong>{{localize "SYNTYCHE.Roll.Conditions"}}</strong>
-    {{#each conditions}}
-    <label class="row"><span>{{label}} <small>{{scope}}</small></span>
-      <select class="short" name="condition-{{id}}">
-        <option value="">{{localize "SYNTYCHE.Roll.NoEffect"}}</option>
-        <option value="helps">{{localize "SYNTYCHE.Roll.Helps"}}</option>
-        <option value="hinders">{{localize "SYNTYCHE.Roll.Hinders"}}</option>
-      </select>
-    </label>
-    {{else}}
-    <small>{{localize "SYNTYCHE.Roll.NoConditions"}}</small>
-    {{/each}}
+    <div class="conditions"></div>
     <p class="counted" role="status"></p>
     <label class="row"><span>{{localize "SYNTYCHE.Roll.OtherModifier"}}</span><input type="number" name="otherModifier" value="0" step="1"></label>
   </fieldset>

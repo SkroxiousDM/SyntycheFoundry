@@ -7,7 +7,7 @@ import { TAGS } from "./data-models.mjs";
 import { EFFECTS, addTracked, checkEffect, effectCost, effectsFor, findNamed, giveMarker, hasWaiting, lowerTracked, mostLevels, readEffect } from "./effect-rules.mjs";
 import { recoveryChoices, statusName } from "./lists.mjs";
 import { openResist } from "./resist.mjs";
-import { getScene, saveScene } from "./scene-list.mjs";
+import { SCENE_CHANGED, activeConditions, appliesNow, getScene, placesNow, saveScene } from "./scene-list.mjs";
 import { applyChange } from "./shared-totals.mjs";
 import { levelOf, recoveryOf } from "./track-rules.mjs";
 import { treat, treatProblem } from "./treatment-rules.mjs";
@@ -94,12 +94,27 @@ function forecast({ effect, target, name, level, clock }) {
   if (effect === "restore") return restoreProblem({ effect, target, name, level }) ?? (recoveryOf(findNamed(actor.system.statuses, name, canLower(effect))) ? "" : say("Kind.Unknown"));
   if (["suppress", "disarm"].includes(effect) && !findNamed(tagsOf(actor), name)) return say("Buy.Forecast.noTag", { name, target: target.name });
   if (effect === "tick") return tickForecast({ clock, name, level });
-  if (effect === "weakenCondition" && !findNamed(getScene().conditions, name)) return say("Buy.Stop.noCondition", { name });
+  if (effect === "weakenCondition" && !findNamed(activeConditions(), name)) return say("Buy.Stop.noCondition", { name });
   if (effect === "condition") {
-    const old = findNamed(getScene().conditions, name);
+    const old = findNamed(activeConditions(), name);
     return old ? say("Buy.Forecast.stacks", { status: conditionName(old) }) : "";
   }
   return "";
+}
+
+/** What these do depends on the active scene. */
+const SCENE_EFFECTS = ["condition", "weakenCondition"];
+
+/** A card isn't drawn again when the active scene changes, so correct what it says Apply will do. */
+export function watchSceneHints() {
+  Hooks.on(SCENE_CHANGED, () => {
+    for (const line of document.querySelectorAll("[data-scene-hint]")) {
+      const effect = game.messages.get(line.dataset.message)?.flags?.[SYSTEM]?.card?.effects?.find(({ id }) => id === line.dataset.sceneHint);
+      if (!effect) continue;
+      line.textContent = forecast(effect);
+      line.hidden = !line.textContent;
+    }
+  });
 }
 
 /** The buttons for each Effect that still needs an answer. "button" and "note" add to the card in "message". */
@@ -112,7 +127,11 @@ export function effectButtons(card, roller, { button, note, message }) {
       if (isGM) {
         note(label);
         const hint = forecast(effect);
-        if (hint) note(hint);
+        if (hint || SCENE_EFFECTS.includes(effect.effect)) {
+          const line = note(hint);
+          line.hidden = !hint;
+          if (SCENE_EFFECTS.includes(effect.effect)) Object.assign(line.dataset, { sceneHint: id, message: message.id });
+        }
         button(say("Buy.Apply"), () => ({ step: "applyEffect", id }));
         button(say("Buy.Change"), () => askEffect(card, roller, effect));
         button(say("Buy.Decline"), () => ({ step: "declineEffect", id }));
@@ -175,7 +194,7 @@ function targetedChoice(choices) {
 
 /** Names the buyer can pick from. Players get suggestions only from sheets they can read. */
 function suggestions(effect, { uuid } = {}) {
-  if (effect === "weakenCondition" || effect === "condition") return getScene().conditions.map(({ name }) => ({ name, label: "" }));
+  if (effect === "weakenCondition" || effect === "condition") return activeConditions().map(({ name }) => ({ name, label: "" }));
   const actor = sheetOf(uuid);
   if (!actor?.testUserPermission(game.user, actor.type === "character" ? "OBSERVER" : "OWNER")) return [];
   if (["suppress", "disarm"].includes(effect)) return tagsOf(actor).filter(({ suppressed }) => !suppressed).map(({ name }) => ({ name, label: "" }));
@@ -214,6 +233,8 @@ export async function askEffect(card, roller, old = null) {
     const target = choices[values.target] ?? { uuid: "", name: values.otherTarget };
     return nameClock(readEffect({ ...values, target: { uuid: target.uuid, name: target.name } }));
   };
+  let refresh = () => {};
+  const watching = Hooks.on(SCENE_CHANGED, () => refresh());
   const answers = await DialogV2.input({
     classes: ["syntyche"],
     window: { title: say(old ? "Buy.ChangeTitle" : "Buy.Button") },
@@ -221,14 +242,15 @@ export async function askEffect(card, roller, old = null) {
     content,
     ok: { action: "ok", label: say(old ? "Buy.ApplyChanged" : "Buy.Confirm") },
     rejectClose: false,
-    render: (event, dialog) => watchEffect(dialog.element, { card, choices, clocks, targeted: planned ?? targeted, plan, oldTarget, old, most, readAnswers })
+    render: (event, dialog) => { refresh = watchEffect(dialog.element, { card, choices, clocks, targeted: planned ?? targeted, plan, oldTarget, old, most, readAnswers }); }
   });
+  Hooks.off(SCENE_CHANGED, watching);
   if (!answers) return null;
   // Foundry leaves hidden, locked boxes out of the answers.
   return { step: old ? "applyEffect" : "buyEffect", id: old?.id, details: readAnswers({ effect: old?.effect, ...answers }) };
 }
 
-/** Show only the boxes the chosen Effect uses, keep the price up to date, and lock the button while something is missing. */
+/** Show only the boxes the chosen Effect uses, keep the price up to date, and lock the button while something is missing. Returns the function that checks again. */
 function watchEffect(element, { card, choices, clocks, targeted, plan, oldTarget, old, most, readAnswers }) {
   const box = name => element.querySelector(`[name=${name}]`);
   const [effect, target, name] = ["effect", "target", "name"].map(box);
@@ -291,6 +313,7 @@ function watchEffect(element, { card, choices, clocks, targeted, plan, oldTarget
   chooseTarget();
   update();
   if (plan) filled = plan.name;
+  return update;
 }
 
 /** Ask first if Power would go to a complication or to Weal before anything is bought. */
@@ -438,7 +461,7 @@ const APPLY = {
   weakenStatus: lowerStatus,
   async weakenCondition({ name, level }) {
     const { conditions } = getScene();
-    const old = findNamed(conditions, name);
+    const old = findNamed(conditions, name, appliesNow);
     if (!old) return stop("noCondition", { name });
     const { entry, entries } = lowerTracked(conditions, old, level);
     await saveScene({ conditions: entries });
@@ -450,12 +473,12 @@ const APPLY = {
   position: addMarker,
   async truth({ name, scope, ...details }) {
     const { truths } = getScene();
-    await saveScene({ truths: [...truths, { id: foundry.utils.randomID(), name, scope, ending: endingFor(details), scale: "scene" }] });
+    await saveScene({ truths: [...truths, { id: foundry.utils.randomID(), name, scope, ending: endingFor(details), scale: "scene", places: placesNow() }] });
     return { result: say("Buy.Result.scene") };
   },
   async condition({ name, scope, level, ...details }) {
-    const incoming = { id: foundry.utils.randomID(), name, scope, ending: endingFor(details) };
-    const { entry, entries } = addTracked(getScene().conditions, incoming, level);
+    const incoming = { id: foundry.utils.randomID(), name, scope, ending: endingFor(details), places: placesNow() };
+    const { entry, entries } = addTracked(getScene().conditions, incoming, level, appliesNow);
     await saveScene({ conditions: entries });
     return { result: say("Buy.Result.now", { name: conditionName(entry) }) + six("condition", entry) };
   },

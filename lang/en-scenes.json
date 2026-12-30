@@ -1,0 +1,17 @@
+{
+  "SYNTYCHE": {
+    "Scene": {
+      "View": "Show",
+      "All": "All entries",
+      "Active": "{name} (active)",
+      "Applies": "Where it applies",
+      "Everywhere": "Everywhere",
+      "AppliesEverywhere": "Applies everywhere",
+      "AppliesIn": "Applies in: {scenes}",
+      "NoScene": "No scene",
+      "NoSceneHint": "Its scene was deleted, so it doesn't apply anywhere. Choose a scene, or tick Everywhere.",
+      "ChooseScene": "Choose at least one scene, or tick Everywhere.",
+      "RemoveAll": "This removes it from every scene it applies in. To take it off one scene, use Edit. You can't undo this."
+    }
+  }
+}

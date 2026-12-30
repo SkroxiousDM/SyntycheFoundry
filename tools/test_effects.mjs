@@ -10,7 +10,7 @@ const format = (key, data = {}) => key.replace("SYNTYCHE.", "").split(".").reduc
 
 const GM = { id: "gm", isGM: true };
 const PLAYER = { id: "player", isGM: false };
-let user, saved, warnings, actors, messages, dice, answers, asked, count = 0;
+let activeScene = null, user, saved, warnings, actors, messages, dice, answers, asked, count = 0;
 
 class Field {}
 globalThis.document = { createElement: () => ({}) };
@@ -20,6 +20,7 @@ globalThis.ui = { notifications: { warn: text => warnings.push(text) } };
 globalThis.game = {
   i18n: { format, localize: format },
   get user() { return user; },
+  get scenes() { return { active: activeScene && { id: activeScene } }; },
   users: { get activeGM() { return { isSelf: false, query: (name, request) => CONFIG.queries[name](structuredClone(request), { user }) }; } },
   messages: { get: id => messages[id] },
   settings: {
@@ -122,6 +123,7 @@ const status = (name, marks, helpful = false) => ({ id: name, name, helpful, mar
 const levels = uuid => Object.fromEntries(actors[uuid].system.statuses.map(({ name, marks }) => [name, Math.max(...marks)]));
 
 beforeEach(() => {
+  activeScene = null;
   user = GM; warnings = []; messages = {}; answers = null; asked = null;
   saved = { sharedTotals: { weal: 3, woe: 5 }, conflict: { now: null } };
   actors = Object.fromEntries([character("Kade"), adversary("Marshal")].map(actor => [actor.uuid, actor]));
@@ -225,6 +227,47 @@ test("Create and Weaken change the scene list", async () => {
   assert.match(last().result, /Smoke 3/);
   assert.equal(left(), 1);
   assert.match(await buy(GM, { effect: "truth", name: "The gate is open" }), /2 Power/);
+});
+
+test("Create links to the active scene, and stacks only on what applies there", async () => {
+  post(12);
+  activeScene = "cellar";
+  await buy(GM, { effect: "condition", name: "Smoke", level: 1 });
+  activeScene = "market";
+  await buy(GM, { effect: "condition", name: "smoke", level: 1 });
+  await buy(GM, { effect: "condition", name: "Smoke", level: 1 });
+  await buy(GM, { effect: "truth", name: "The gate is open" });
+  const { conditions, truths } = saved.sceneList;
+  assert.deepEqual(conditions.map(({ marks, places }) => [marks, places]), [[[1], [{ scene: "cellar" }]], [[1, 2], [{ scene: "market" }]]]);
+  assert.deepEqual(truths[0].places, [{ scene: "market" }]);
+});
+
+test("a purchase follows the scene that is active when the GM applies it", async () => {
+  post(4);
+  activeScene = "cellar";
+  await buy(PLAYER, { effect: "condition", name: "Smoke", level: 1 });
+  activeScene = "market";
+  await send(GM, { step: "applyEffect", id: last().id });
+  assert.deepEqual(saved.sceneList.conditions[0].places, [{ scene: "market" }]);
+});
+
+test("without an active scene, a purchase applies everywhere", async () => {
+  post(4);
+  await buy(GM, { effect: "condition", name: "Smoke", level: 1 });
+  assert.equal(saved.sceneList.conditions[0].places, null);
+});
+
+test("Weaken reaches only what applies in the active scene, and leaves other scenes' entries alone", async () => {
+  post(8);
+  const entry = (id, name, places) => ({ id, name, marks: [2], scope: "", ending: "", places });
+  saved.sceneList = { conditions: [entry("a", "Smoke", [{ scene: "cellar" }]), entry("b", "Rain", null), entry("c", "Smoke", [{ scene: "market" }, { scene: "square" }])], truths: [] };
+  activeScene = "attic";
+  assert.match(await buy(GM, { effect: "weakenCondition", name: "Smoke", level: 1 }), /no Condition called Smoke/);
+  assert.equal(left(), 8);
+  activeScene = "market";
+  assert.equal(await buy(GM, { effect: "weakenCondition", name: "Smoke", level: 1 }), null);
+  await buy(GM, { effect: "weakenCondition", name: "Rain", level: 2 });
+  assert.deepEqual(saved.sceneList.conditions.map(({ id, marks }) => [id, marks]), [["a", [2]], ["c", [1]]]);
 });
 
 test("Disrupt takes 1 Woe, and stops if there is none", async () => {
