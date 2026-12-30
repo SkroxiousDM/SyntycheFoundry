@@ -1,0 +1,3 @@
+<nav class="tabs" aria-label="{{localize "SYNTYCHE.Tab.Label"}}">
+  {{#each list}}<button type="button" class="{{#if active}}active{{/if}}" data-action="tab" data-group="main" data-tab="{{id}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}
+</nav>
