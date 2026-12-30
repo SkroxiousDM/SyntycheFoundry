@@ -73,7 +73,7 @@
       "Hint": {
         "attack": "Give the target a harmful status. If it already has one with this name, the new tier stacks on it.",
         "enhance": "Give someone a helpful status. If they already have one with this name, the new tier stacks on it.",
-        "restore": "Lower a harmful status on yourself or an ally. Lasting injuries have limits.",
+        "restore": "Lower a harmful status on yourself or an ally. An injury drops by 1 tier at most. If an ability makes Restore cheaper, type the Power it saves.",
         "weakenStatus": "Lower one of the target's statuses.",
         "weakenCondition": "Lower a harmful Condition by dealing with its cause.",
         "suppress": "Turn off one of the target's tags until the scene ends.",
