@@ -61,6 +61,7 @@ const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rule
 const { EFFECTS, MARKERS } = await import("../module/effect-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { RESTS } = await import("../module/rest-rules.mjs");
+const { RECOVERIES } = await import("../module/track-rules.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
 const ASKED = ["against", "commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
 const KINDS = ["status", "condition", "truth"];
@@ -193,7 +194,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Conflict|Drop|Fill|List|Marker|Paid|Phase|Reserve|Resist|Rest|Roll|Settle|Setup|Special|Stop|Totals|Tracker|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Conflict|Drop|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Settle|Setup|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -263,6 +264,12 @@ test("every phrase in the templates and code has English text", () => {
     "Rest.Next": RESTS,
     "Rest.Text": RESTS,
     "Rest.Problem": ["number", "full", "tier", "points"],
+    Kind: ["none", ...RECOVERIES],
+    "Treat.Way": ["roll", "routine", "ability"],
+    "Treat.WayHint": ["roll", "routine", "routineGM", "ability"],
+    "Treat.Hint": RECOVERIES,
+    "Treat.Stop": ["nothing", "kind", "six", "treated", "limit", "depletion", "ability"],
+    "NewDay.Clock": ["first", "back", "passed"],
     Effect: ["harmful", "helpful"],
     Scale: SCALES,
     Sentence: ["descriptor", "playbook", "focus"],
