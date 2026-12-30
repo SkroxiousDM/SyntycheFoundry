@@ -1,4 +1,5 @@
 // What Foundry saves for a character. Adversaries use some of the same fields; see adversary-model.mjs.
+import { DYING_SIZE } from "./dying-rules.mjs";
 import { MAX_ARMOUR } from "./resist-rules.mjs";
 import { RESTS } from "./rest-rules.mjs";
 import { MAX_DAYS } from "./treatment-rules.mjs";
@@ -71,6 +72,20 @@ export function status() {
   });
 }
 
+/** A Scar without a name is waiting for the player and GM to agree on the words (Core Rules §6.3). */
+const scar = () => new SchemaField({ id: new StringField(), name: new StringField(), pool: new StringField() });
+
+/** One Dying clock. See dying-rules.mjs for what each field means. */
+function dying() {
+  return new SchemaField({
+    state: new StringField({ initial: "" }), // "", "dying", "stable" or "dead".
+    marks: wholeNumber({ min: 0, max: DYING_SIZE, initial: 0 }),
+    status: new StringField({ initial: "" }), // The id of the injury it's for.
+    interval: new StringField({ initial: "" }),
+    began: new StringField({ initial: "" })
+  });
+}
+
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
@@ -87,6 +102,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       tags: new SchemaField(Object.fromEntries(TAGS.map(id => [id, tag()]))),
       abilities: new ArrayField(new StringField()), // The ids of the Playbook and Focus abilities the character has.
       statuses: new ArrayField(status()),
+      scars: new ArrayField(scar()),
+      scarred: new BooleanField(), // Whether tier 6 has already given a Scar in this scene.
+      dying: dying(),
       armour: new SchemaField({ value: wholeNumber({ min: 0, max: MAX_ARMOUR, initial: 0 }), note: new StringField(), damaged: new BooleanField() }),
       // How many rests the character has had in this cycle, and a recovery roll whose points haven't been split yet.
       rest: new SchemaField({ taken: wholeNumber({ min: 0, max: RESTS.length - 1, initial: 0 }), points: wholeNumber({ min: 0, initial: 0 }), message: new StringField() })

@@ -3,6 +3,7 @@ import { openClocks } from "./clocks.mjs";
 import { openConflict } from "./conflict.mjs";
 import { MAX_WEAL } from "./roll-rules.mjs";
 import { newDay } from "./new-day.mjs";
+import { resetScarLimit } from "./scars.mjs";
 import { openSceneList } from "./scene-list.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
 
@@ -54,9 +55,11 @@ export function startTracker() {
   openTracker();
 }
 
-/** The party loses 1 Weal at the end of each scene (Core Rules §9.1). */
-async function endScene() {
-  if (game.user.isGM && getTotals().weal > 0) await changeTotals({ add: { weal: -1 } });
+/** The party loses 1 Weal at the end of each scene (Core Rules §9.1), and tier 6 can give each character a Scar again. */
+export async function endScene() {
+  if (!game.user.isGM) return;
+  if (getTotals().weal > 0) await changeTotals({ add: { weal: -1 } });
+  await resetScarLimit();
 }
 
 /** Set starting Woe, and raise Tychē Points to Refresh for the characters who are playing (Core Rules §4.1, §9.2). */

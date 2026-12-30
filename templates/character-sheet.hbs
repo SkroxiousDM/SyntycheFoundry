@@ -90,4 +90,10 @@
   <h2>{{localize "SYNTYCHE.Sheet.Statuses"}}</h2>
   <small>{{localize "SYNTYCHE.List.TrackHint"}}</small>
   {{> "systems/syntyche-2d12/templates/list.hbs" statuses}}
+  {{#if dying}}{{> "systems/syntyche-2d12/templates/dying.hbs" dying}}{{/if}}
+  {{#if canStartDying}}<button type="button" class="start-dying" data-action="startDying">{{localize "SYNTYCHE.Dying.Start"}}</button>{{/if}}
+
+  <h2>{{localize "SYNTYCHE.Scar.Heading"}}</h2>
+  <small>{{localize "SYNTYCHE.Scar.SheetHint"}}</small>
+  {{> "systems/syntyche-2d12/templates/list.hbs" scars}}
 </div>

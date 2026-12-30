@@ -5,6 +5,7 @@ import { rollStep } from "./conflict-rolls.mjs";
 import { rollForDisposition, setupContext } from "./conflict-setup.mjs";
 import { CONFLICT_CHANGED, getConflict, readSheets, requestChange } from "./conflict-store.mjs";
 import { markerBoxes, missingFrom, volleyContext } from "./conflict-volley.mjs";
+import { askDeaths } from "./dying.mjs";
 import { IMPEDE, POSITION_DICE } from "./effect-rules.mjs";
 import { sidesWaiting } from "./effects.mjs";
 import { knownPhases, phaseContext, planContext, revealPhase } from "./phases.mjs";
@@ -304,7 +305,7 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const conflict = getConflict();
     if (!conflict || !await canMoveOn(conflict)) return;
     const arrivals = await askArrivals(conflict);
-    if (arrivals) await requestChange({ type: "nextExchange", arrivals });
+    if (arrivals && await requestChange({ type: "nextExchange", arrivals })) await askDeaths(getConflict());
   }
 
   static #onRollStep(event, target) {

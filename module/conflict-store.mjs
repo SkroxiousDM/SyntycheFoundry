@@ -38,6 +38,12 @@ export function connectCards(functions) {
   cards = functions;
 }
 
+/** Set by dying.mjs: runs after an exchange ends, with the conflict as it was. It's still inside the line. */
+let afterExchange = async () => {};
+export function onNextExchange(run) {
+  afterExchange = run;
+}
+
 /**
  * Read what setup and rolls need from the participants' sheets. A participant without a sheet is left out.
  * @param {object} conflict
@@ -89,6 +95,7 @@ function applyRequest(request, user) {
     if (short) return short;
     await saveConflict(next);
     await cards.afterChange(saved);
+    if (request.type === "nextExchange") await afterExchange(saved);
     return null;
   });
 }

@@ -6,6 +6,15 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Tier 6, Scars and Dying (2026-12-30)
+
+- Version 0.18.0. When a character's harmful status reaches tier 6, the GM gets a private chat card. **Settle** chooses Taken Out or one stopped activity, a Scar, and Dying. Taken Out ticks **Out** in the conflict.
+- The character sheet lists Scars, each with a pool and wording that can wait. Tier 6 gives one in each scene, and **End scene** resets that limit. A fourth Scar posts a retirement notice.
+- Dying starts a clock with 3 segments, shown to everyone in the Clocks window and on the sheet. In a conflict it moves when an exchange ends, except the one Dying began in. Outside one, the GM clicks **Interval passes**.
+- **Further harm** marks an extra segment, and a segment can be undone. The GM confirms the death after the last one.
+- **Treat** has **Stabilise (Medicine)** against Hard 18, an ability or item that stabilises, and definitive care. The GM approves the last two. A failure never marks a segment.
+- Characters already at tier 6 get no card. Use **Start Dying** or **Add a Scar** on their sheet.
+
 ### Added — Conditions and Truths by scene (2026-12-29)
 
 - Version 0.17.0. Each Condition and Truth applies to one or more scenes, or everywhere. Choose with **Where it applies** when you add or edit one. Existing entries apply everywhere.

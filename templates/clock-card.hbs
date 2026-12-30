@@ -1,6 +1,7 @@
 <div class="syntyche-card syntyche-clock-card">
   <h3>{{name}}</h3>
   <div class="face"></div>
-  <p><strong>{{count}}</strong> {{type}}{{#if state}} ({{state}}){{/if}}</p>
+  {{#if count}}<p><strong>{{count}}</strong> {{type}}{{#if state}} ({{state}}){{/if}}</p>{{/if}}
   <p>{{news}}</p>
+  {{#if warning}}<p><strong>{{warning}}</strong></p>{{/if}}
 </div>

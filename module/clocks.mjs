@@ -2,6 +2,7 @@
 import { drawClock } from "./clock-face.mjs";
 import { NAMED_SIZES, SIZES, TYPES, filledOf, groupClocks, isFull, openChoices, openerOf } from "./clock-rules.mjs";
 import { CLOCKS_CHANGED, countOf, faceOf, getClocks, requestClocks } from "./clock-store.mjs";
+import { clickDying, dyingClocks } from "./dying.mjs";
 import { TOTALS_CHANGED, getTotals } from "./shared-totals.mjs";
 import { say } from "./words.mjs";
 
@@ -14,7 +15,7 @@ export class ClocksWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["syntyche"],
     position: { width: 520 },
     window: { title: "SYNTYCHE.Clock.Title", resizable: true },
-    actions: { addClock: () => askClock(), changeClock: ClocksWindow.#onChangeClock }
+    actions: { addClock: () => askClock(), changeClock: ClocksWindow.#onChangeClock, changeDying: (event, target) => clickDying(target.dataset) }
   };
 
   static PARTS = {
@@ -22,7 +23,7 @@ export class ClocksWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   async _prepareContext(options) {
-    return Object.assign(await super._prepareContext(options), clocksContext(getClocks(), game.user.isGM, getTotals().woe));
+    return Object.assign(await super._prepareContext(options), clocksContext(getClocks(), game.user.isGM, getTotals().woe), { dying: dyingClocks(game.actors, game.user.isGM) });
   }
 
   static async #onChangeClock(event, target) {

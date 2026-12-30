@@ -11,6 +11,7 @@
     </div>
     {{#each notes}}<small>{{this}}</small>{{/each}}
     {{#if warning}}<p class="warning">{{warning}}</p>{{/if}}
+    {{#if dying}}{{> "systems/syntyche-2d12/templates/dying.hbs" dying}}{{/if}}
     {{#if ../editable}}
     <div class="entry-buttons">
       {{#if boxes}}<button type="button" data-action="changeList" data-change="reduce" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Reduce"}}</button>{{/if}}

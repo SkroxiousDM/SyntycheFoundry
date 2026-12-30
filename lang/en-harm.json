@@ -1,0 +1,123 @@
+{
+  "SYNTYCHE": {
+    "Scar": {
+      "Heading": "Scars",
+      "Add": "Add a Scar",
+      "None": "No Scars.",
+      "Unnamed": "Scar to be named",
+      "Pool": "Pool: {pool}",
+      "Words": "Scar",
+      "Hint": "A Scar is a lasting mark. You can leave the words blank until the player and GM agree on them.",
+      "SheetHint": "A fourth Scar retires a character. A Scar still waiting for its words counts.",
+      "RemoveHint": "You can't undo this.",
+      "Last": "{name} now has {count} Scars, and retires from ordinary adventuring. Finish this scene, then decide together how the character leaves."
+    },
+    "Dying": {
+      "Heading": "Dying",
+      "Clock": "Dying clock",
+      "Start": "Start Dying",
+      "StartTitle": "{name} is Dying",
+      "Injury": "Injury",
+      "Interval": "Interval outside a conflict",
+      "IntervalHint": "How often a segment is marked, such as 10 minutes",
+      "IntervalTitle": "Set the interval: {name}",
+      "EachExchange": "Marks a segment at the end of each exchange, except the one it began in.",
+      "Every": "Marks a segment each time this passes: {interval}.",
+      "NoInterval": "The GM hasn't set an interval yet.",
+      "Last": "The last segment is marked. The GM decides what happens now.",
+      "Healed": "The injury isn't at tier 6 now. Click Clear if the danger has passed.",
+      "ClearTitle": "Clear the Dying clock: {name}?",
+      "ClearHint": "This removes the clock and its segments. The injury stays as it is.",
+      "DeathTitle": "Does {name} die?",
+      "DeathHint": "The last segment of the Dying clock is marked. If you choose No, you can undo the segment in the Clocks window.",
+      "State": {
+        "dying": "Dying",
+        "stable": "Stable",
+        "dead": "Dead",
+        "last": "Last segment marked"
+      },
+      "Do": {
+        "time": "Interval passes",
+        "harm": "Further harm",
+        "undo": "Undo a segment",
+        "undoDeath": "Undo the death",
+        "stabilise": "Mark as stable",
+        "interval": "Set the interval",
+        "clear": "Clear",
+        "again": "Dying again",
+        "death": "Confirm the death"
+      },
+      "News": {
+        "begins": "{name} is Dying.",
+        "time": "Time passes, and {name} is closer to death.",
+        "harm": "Further harm brings {name} closer to death.",
+        "exchange": "The exchange ends, and {name} is closer to death.",
+        "stable": "{name} is stable, and the clock stops. The injury stays at tier 6.",
+        "dead": "{name} has died.",
+        "cleared": "The Dying clock is cleared."
+      },
+      "Stop": {
+        "already": "This character already has a Dying clock.",
+        "notDying": "This character isn't Dying now.",
+        "notStable": "This character isn't stable now.",
+        "full": "The last segment is already marked.",
+        "empty": "That clock has no marked segments.",
+        "notFull": "The last segment isn't marked yet.",
+        "kind": "Only an injury can start a Dying clock."
+      }
+    },
+    "Six": {
+      "Title": "Tier 6",
+      "Heading": "{name} reaches tier 6",
+      "Open": "Decide what this does. Nothing changes until you confirm.",
+      "Settle": "Settle",
+      "Dismiss": "Dismiss",
+      "Dismissed": "Dismissed. Nothing was changed.",
+      "Gone": "That status isn't at tier 6 now. You can dismiss this card.",
+      "WindowTitle": "Tier 6: {name}",
+      "Confirm": "Confirm",
+      "Scope": "Scope: {scope}",
+      "Outcome": "What it does",
+      "TakenOut": "Taken Out",
+      "OneActivity": "Stops only one activity",
+      "ScarBox": "Gains a Scar",
+      "Scarred": "{name} already gained a Scar from tier 6 in this scene. The limit is one, unless you decide otherwise.",
+      "WordsHint": "You can leave this blank for now",
+      "DyingBox": "Dying",
+      "DyingHint": "Only for a life-threatening injury, when the stakes are lethal",
+      "MakesInjury": "This also sets the status's kind to Injury.",
+      "Resumes": "The clock continues with the segments already marked: {marks}.",
+      "Already": "This character is already Dying. For more harm to the same wound, use Further harm in the Clocks window.",
+      "Out": "Taken Out.",
+      "ScopeOnly": "It stops only the activity in its scope.",
+      "GainsScar": "Gains a Scar ({pool}): {name}.",
+      "NoScar": "No Scar.",
+      "IsDying": "Dying. The clock is in the Clocks window."
+    },
+    "Treat": {
+      "Named": "Ability, item or procedure",
+      "Way": {
+        "stabilise": "Stabilise (Medicine)",
+        "steady": "Ability or item that stabilises",
+        "definitive": "Definitive care"
+      },
+      "WayHint": {
+        "stabilise": "You need to be beside the patient, with suitable means. The Difficulty is Hard 18. A failure never marks a segment.",
+        "steady": "Use this when an ability or item stops someone Dying. The GM checks its text and how often it can be used.",
+        "definitive": "A suitable procedure, place or specialist, or an ability or item that heals the injury itself. It lowers the injury below tier 6 and clears the Dying clock. The GM must approve it."
+      },
+      "Mortal": {
+        "dying": "Dying: {marks} of 3 segments marked. Stabilise stops the clock, and only definitive care lowers the injury.",
+        "stable": "Stable: {marks} of 3 segments marked. Only definitive care lowers the injury."
+      },
+      "Stop": {
+        "last": "The last segment is marked. The GM decides what happens now.",
+        "changed": "This doesn't fit the injury as it is now."
+      },
+      "Stabilising": "Stabilising {patient}: {status}. A failure never marks a segment on the Dying clock.",
+      "Stable": "{patient} is stable. The clock stops, and the injury stays at tier 6.",
+      "WithSteady": "Stabilise with {ability}",
+      "WithDefinitive": "Definitive care with {ability}: tiers to lower: {tiers}"
+    }
+  }
+}

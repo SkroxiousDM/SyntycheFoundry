@@ -1,0 +1,20 @@
+<div class="syntyche-roll">
+  <p class="hint"><strong>{{about}}</strong></p>
+  {{#if scope}}<p class="hint">{{scope}}</p>{{/if}}
+  {{#if already}}<p class="hint"><strong>{{already}}</strong></p>{{/if}}
+  <label class="row"><span>{{localize "SYNTYCHE.Six.Outcome"}}</span>
+    <select name="outcome" autofocus><option value="out">{{localize "SYNTYCHE.Six.TakenOut"}}</option><option value="scope">{{localize "SYNTYCHE.Six.OneActivity"}}</option></select>
+  </label>
+  {{#if scarred}}<p class="hint">{{scarred}}</p>{{/if}}
+  <label class="row"><span>{{localize "SYNTYCHE.Six.ScarBox"}}</span><input type="checkbox" name="scar" {{#if scar}}checked{{/if}}></label>
+  <label class="row" data-for="scar"><span>{{localize "SYNTYCHE.Resist.Pool"}}</span>
+    <select name="pool">{{#each pools}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
+  <label class="row" data-for="scar"><span>{{localize "SYNTYCHE.Scar.Words"}} <small>{{localize "SYNTYCHE.Six.WordsHint"}}</small></span><input type="text" name="name"></label>
+  {{#if canDie}}
+  <label class="row"><span>{{localize "SYNTYCHE.Six.DyingBox"}} <small>{{localize "SYNTYCHE.Six.DyingHint"}}</small></span><input type="checkbox" name="dying"></label>
+  {{#if unset}}<p class="hint" data-for="dying">{{unset}}</p>{{/if}}
+  {{#if resumes}}<p class="hint" data-for="dying">{{resumes}}</p>{{/if}}
+  <label class="row" data-for="dying"><span>{{localize "SYNTYCHE.Dying.Interval"}} <small>{{localize "SYNTYCHE.Dying.IntervalHint"}}</small></span><input type="text" name="interval"></label>
+  {{/if}}
+</div>
