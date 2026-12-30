@@ -4,6 +4,7 @@ import { POOLS, SKILLS, TAGS } from "./data-models.mjs";
 import { statusName, statusValue } from "./lists.mjs";
 import { IMPEDE, POSITION_DICE } from "./effect-rules.mjs";
 import { BONUS_SOURCES, DIFFICULTIES, MAX_BONUS_DICE, effortCost, findShortage, sharedCost } from "./roll-rules.mjs";
+import { edgeOf } from "./resist-rules.mjs";
 import { skillsFor } from "./conflict-rules.mjs";
 import { SCENE_CHANGED, getScene } from "./scene-list.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
@@ -42,7 +43,7 @@ export async function rollSkill(actor, fixedSkill, turn = null) {
 function findProblem(actor, bonus, { pool, secondDie }) {
   const { effortLevel, pools } = actor.system;
   const shortage = findShortage({
-    bonus, effortLevel, secondDie, edge: pools[pool].edge, points: pools[pool].value, weal: getTotals().weal
+    bonus, effortLevel, secondDie, edge: edgeOf(actor.system, pool), points: pools[pool].value, weal: getTotals().weal
   });
   if (shortage) return say(`Shortage.${shortage.reason}`, { ...shortage, pool: say(`Pool.${pool}`) });
   if ((bonus.weal || bonus.woe) && !game.users.activeGM) return say("Totals.NoGM");
@@ -53,8 +54,8 @@ function findProblem(actor, bonus, { pool, secondDie }) {
 async function payForBonusDice(actor, bonus, { pool, secondDie }) {
   const { weal, woe } = sharedCost(bonus, secondDie);
   if ((bonus.weal || bonus.woe) && !await changeTotals({ add: { weal: -weal, woe } })) return false;
-  const { value, edge } = actor.system.pools[pool];
-  const effort = effortCost(edge) * bonus.effort;
+  const { value } = actor.system.pools[pool];
+  const effort = effortCost(edgeOf(actor.system, pool)) * bonus.effort;
   if (effort) await actor.update({ [`system.pools.${pool}.value`]: value - effort });
   return true;
 }
@@ -120,7 +121,7 @@ async function askForRoll(actor, fixedSkill, turn) {
     })),
     pools: POOLS.map(id => ({
       id,
-      label: say("Roll.PoolChoice", { pool: say(`Pool.${id}`), cost: effortCost(actor.system.pools[id].edge), points: actor.system.pools[id].value }),
+      label: say("Roll.PoolChoice", { pool: say(`Pool.${id}`), cost: effortCost(edgeOf(actor.system, id)), points: actor.system.pools[id].value }),
       selected: id === SKILLS[skill]
     })),
     sources: Object.entries(BONUS_SOURCES).map(([id, most]) => ({
@@ -287,7 +288,7 @@ function countBonusDice(answers, most) {
 
 /** Say what was paid for each bonus die. An ally pays for Help from the chat card. */
 function bonusDiceCosts(bonus, actor, { pool, secondDie }) {
-  const each = effortCost(actor.system.pools[pool].edge);
+  const each = effortCost(edgeOf(actor.system, pool));
   const { weal, woe } = sharedCost(bonus, secondDie);
   const costs = {
     effort: { points: each * bonus.effort, pool: say(`Pool.${pool}`) },
@@ -300,7 +301,6 @@ function bonusDiceCosts(bonus, actor, { pool, secondDie }) {
 
 /** Spending a pool's last points on Effort makes the character run dry (Core Rules §6.1). */
 function runsDry(bonus, actor, pool) {
-  const { value, edge } = actor.system.pools[pool];
-  const spent = effortCost(edge) * bonus.effort;
-  return spent > 0 && value === 0;
+  const spent = effortCost(edgeOf(actor.system, pool)) * bonus.effort;
+  return spent > 0 && actor.system.pools[pool].value === 0;
 }
