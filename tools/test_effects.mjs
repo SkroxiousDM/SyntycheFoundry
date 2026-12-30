@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 
 const merge = (first, second) => Object.entries(second).reduce((all, [key, value]) => ({ ...all, [key]: typeof value === "object" ? merge(all[key] ?? {}, value) : value }), first);
-const words = ["en", "en-conflict", "en-effects"].map(name => JSON.parse(readFileSync(new URL(`../lang/${name}.json`, import.meta.url), "utf8")).SYNTYCHE).reduce(merge);
+const words = ["en", "en-conflict", "en-effects", "en-recovery"].map(name => JSON.parse(readFileSync(new URL(`../lang/${name}.json`, import.meta.url), "utf8")).SYNTYCHE).reduce(merge);
 const format = (key, data = {}) => key.replace("SYNTYCHE.", "").split(".").reduce((at, part) => at[part], words).replace(/{(\w+)}/g, (token, name) => data[name]);
 
 const GM = { id: "gm", isGM: true };
@@ -180,16 +180,26 @@ test("Attack stacks on a status of the same name, and the GM can change it first
   assert.deepEqual(levels("Marshal"), { Wounded: 3 }); // Box 2 is full, so the mark moves to box 3.
 });
 
-test("a player accepts harm to their character, at a lower tier if they Resist", async () => {
+test("a player accepts harm to their character at its full tier", async () => {
   post(4, { actor: "Marshal", adversary: true });
   await buy(GM, { effect: "attack", target: at("Kade"), name: "bleeding", level: 3 });
   assert.equal(last().status, "offered");
   assert.deepEqual(levels("Kade"), {});
-  for (const tier of [4, -1, 1.5]) assert.match(await send(PLAYER, { step: "acceptEffect", id: last().id, tier }), /0 to 3/);
-  assert.equal(await send(PLAYER, { step: "acceptEffect", id: last().id, tier: 2 }), null);
-  assert.deepEqual(levels("Kade"), { bleeding: 2 });
-  assert.notEqual(await send(PLAYER, { step: "acceptEffect", id: last().id, tier: 2 }), null);
-  assert.deepEqual(levels("Kade"), { bleeding: 2 });
+  assert.equal(await send(PLAYER, { step: "acceptEffect", id: last().id }), null);
+  assert.deepEqual(levels("Kade"), { bleeding: 3 });
+  assert.notEqual(await send(PLAYER, { step: "acceptEffect", id: last().id }), null);
+  assert.deepEqual(levels("Kade"), { bleeding: 3 });
+});
+
+test("only the GM can cancel harm, and the Power stays spent", async () => {
+  post(4, { actor: "Marshal", adversary: true });
+  await buy(GM, { effect: "attack", target: at("Kade"), name: "bleeding", level: 3 });
+  assert.notEqual(await send(PLAYER, { step: "cancelEffect", id: last().id }), null);
+  assert.equal(await send(GM, { step: "cancelEffect", id: last().id }), null);
+  assert.equal(last().status, "cancelled");
+  assert.equal(left(), 1);
+  assert.notEqual(await send(PLAYER, { step: "acceptEffect", id: last().id }), null);
+  assert.deepEqual(levels("Kade"), {});
 });
 
 test("players can't buy with an adversary's Power", async () => {
