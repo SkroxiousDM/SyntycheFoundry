@@ -9,9 +9,9 @@ export const SEVERITIES = { minor: 1, moderate: 2, major: 3 };
 const INVOKE_BONUS = 2;
 const POWER_IN_WEAL = 2;
 
-/** How severe a complication is now. Each Power spent on it lowers it by one, and at 0 it is gone (Core Rules §2.6). */
-export function severityLeft({ severity, reduced = 0 }) {
-  return SEVERITIES[severity] - reduced;
+/** How severe a complication is now. Each Power spent on it lowers it by one, and so does Resist. At 0 it is gone (Core Rules §2.6). */
+export function severityLeft({ severity, reduced = 0, resist }) {
+  return SEVERITIES[severity] - reduced - (resist?.lowered ?? 0);
 }
 
 /** The conflict actions that spend Power on Disposition (Core Rules §10.7). */
@@ -76,7 +76,8 @@ export function severitiesFor(card, source) {
 
 /**
  * Which steps are open now, in the order of Core Rules §2: Woe buyoffs, then extra Power (bought, or from burning a tag), then Power spent on
- * complications. Gaining Power or reducing any complication ends the buyoffs for the whole roll.
+ * complications. Gaining Power or reducing any complication ends the buyoffs for the whole roll. Resist comes last: it closes the other steps for
+ * its complication, and no more Power can be bought.
  */
 export function openSteps(card) {
   const { success, outcome, unstated, bought, powerLeft } = resolveCard(card);
@@ -86,7 +87,8 @@ export function openSteps(card) {
   const stated = unstated.length === 0;
   const choose = test => (open && stated ? card.complications.flatMap((complication, index) => (test(complication) ? [index] : [])) : []);
   const buyOffsOver = bought > 0 || card.complications.some(({ reduced }) => reduced);
-  const answered = buyOffsOver || card.complications.some(({ boughtOff }) => boughtOff);
+  const resisting = card.complications.some(({ resist }) => resist);
+  const answered = buyOffsOver || resisting || card.complications.some(({ boughtOff }) => boughtOff);
   // In a versus, the other side can lock the result too.
   const changeable = open && !isAuto(card) && !(conflict && (over || card.against?.settled || isSettled(card)));
   const spends = Boolean(conflict) && COMMITS.includes(conflict.action);
@@ -100,9 +102,11 @@ export function openSteps(card) {
     effect: open && stated && success && powerLeft > 0,
     state: open && !stated,
     add: open && !adversary && outcome !== "waiting" && !answered && !card.complications.some(complication => complication.source === "gm"),
-    buyOff: choose(({ boughtOff }) => !buyOffsOver && !boughtOff),
-    reduce: choose(complication => powerLeft > 0 && !complication.boughtOff && severityLeft(complication) > 0),
-    power: open && !adversary && stated && success,
+    buyOff: choose(({ boughtOff, resist }) => !buyOffsOver && !boughtOff && !resist),
+    reduce: choose(complication => powerLeft > 0 && !complication.boughtOff && !complication.resist && severityLeft(complication) > 0),
+    power: open && !adversary && stated && success && !resisting,
+    // Banking Power or finishing a volley doesn't stop a complication, so it can still be Resisted.
+    resist: stated && over !== "cleared" ? card.complications.flatMap((complication, index) => (!complication.boughtOff && !complication.resist && severityLeft(complication) > 0 ? [index] : [])) : [],
     // Banking finishes the roll, so Disposition and any Effect waiting for the GM come first.
     bank: open && !adversary && stated && success && !hasWaiting(card) && (!spends || over || (card.committed ?? null) !== null)
   };
