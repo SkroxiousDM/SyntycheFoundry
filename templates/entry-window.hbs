@@ -6,6 +6,14 @@
     <select name="effect">{{#each effects}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
   </label>
   {{/if}}
+  {{#if recoveries}}
+  <label class="row" data-for="harm"><span>{{localize "SYNTYCHE.Kind.Label"}}</span>
+    <select name="recovery">{{#each recoveries}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
+  <label class="row" data-for="injury"><span>{{localize "SYNTYCHE.Heal.Ready"}} <small>{{localize "SYNTYCHE.Heal.ReadyHint"}}</small></span><input type="checkbox" name="ready" {{#if ready}}checked{{/if}}></label>
+  <label class="row" data-for="injury"><span>{{localize "SYNTYCHE.Heal.TreatedBox"}} <small>{{localize "SYNTYCHE.Heal.TreatedHint"}}</small></span><input type="checkbox" name="treated" {{#if treated}}checked{{/if}}></label>
+  <label class="row" data-for="injury"><span>{{localize "SYNTYCHE.Heal.DaysBox"}}</span><input type="number" name="days" value="{{#if days}}{{days}}{{else}}0{{/if}}" min="0" step="1"></label>
+  {{/if}}
   {{#if levels}}
   <label class="row"><span>{{levelLabel}}</span>
     <select name="level">{{#each levels}}<option value="{{this}}">{{this}}</option>{{/each}}</select>
