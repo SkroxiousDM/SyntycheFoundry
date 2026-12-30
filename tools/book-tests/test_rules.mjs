@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { ACTION_SKILLS, DISPOSITION_SKILLS, interact } from "../../module/conflict-rules.mjs";
 import { thresholdsFor } from "../../module/phase-rules.mjs";
 import { CALL_COST } from "../../module/reserve-rules.mjs";
+import { ADVANCE_COST, QUESTIONS } from "../../module/session-rules.mjs";
 import { GRADES, gradeFor } from "../../module/settle-rules.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -63,4 +64,17 @@ test("phase thresholds and call costs match the book", () => {
   assert.match(phases, /gains \+2 to its rating\. Defend uses the card's Weak rating/);
   const [, group, established, great] = read("book/docs/2d12System/chapter-adversaries-part-2.typ").match(/costs (\d) Woe for a minion group or Minor, (\d) for Established, and (\d) for Great or Paramount/).map(Number);
   assert.deepEqual(CALL_COST, { minionGroup: group, minor: group, established, great, paramount: great });
+});
+
+test("the XP questions and the cost of an Advance match the book", () => {
+  const book = read("book/docs/2d12System/chapter-2.12-advancement.typ").split("<core-earning-xp>")[1];
+  const questions = [...book.split("The Belief question")[0].matchAll(/^- Did (.+)$/gm)].map(match => match[1]);
+  const topics = { trigger: "playbook XP trigger", goal: "accomplish your Goal", belief: "World, Other, or Self Beliefs", instinct: "Instinct", compel: "compelled tag, Scar, Belief or Instinct" };
+  assert.equal(questions.length, 5);
+  Object.entries(QUESTIONS).forEach(([id, most], index) => {
+    assert.ok(questions[index].includes(topics[id]), id);
+    assert.equal(questions[index].includes("or 2 in a scene with lethal stakes or a listed Danger"), most === 2, id);
+  });
+  assert.match(book, new RegExp(`${ADVANCE_COST} XP = 1 Advance`));
+  assert.match(book, /that player gets \+1 Tychē Point at the next session \(above Refresh, within the cap\)/);
 });

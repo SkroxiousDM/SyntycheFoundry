@@ -1,0 +1,51 @@
+{
+  "SYNTYCHE": {
+    "Belief": {
+      "Heading": "Beliefs, Goal, Instinct and XP",
+      "world": "World Belief",
+      "other": "Other Belief",
+      "self": "Self Belief",
+      "Goal": "Goal",
+      "Instinct": "Instinct",
+      "XP": "XP",
+      "Advance": "Enough for an Advance (6 XP).",
+      "MVP": "MVP: +1 Tychē Point at the next session."
+    },
+    "Session": {
+      "End": "End session",
+      "EndTitle": "End session",
+      "EndHint": "Tick who played, then answer for each of them, and choose the MVP at the bottom. The Playbook trigger and the Goal give 2 XP if they happened in a scene with lethal stakes or a listed Danger. Nothing changes until you confirm.",
+      "Again": "End session was already confirmed today. Confirming again adds more XP and a second page to the journal.",
+      "Played": "Played",
+      "XP": "{xp} XP",
+      "No": "No",
+      "One": "Yes: 1 XP",
+      "Two": "Yes: 2 XP",
+      "Question": {
+        "trigger": "Hit the Playbook's XP trigger",
+        "goal": "Accomplished their Goal",
+        "belief": "One or more Beliefs drove a meaningful decision",
+        "instinct": "Their Instinct got them into trouble or saved the day",
+        "compel": "Faced consequences from a compelled tag, Scar, Belief or Instinct"
+      },
+      "Note": "{label}: {text}",
+      "NotWritten": "Nothing written on the sheet",
+      "NoTrigger": "No Playbook was dragged onto the sheet",
+      "MVP": "MVP",
+      "MVPHint": "Gets +1 Tychē Point at the next New session",
+      "MVPNext": "MVP: +1 Tychē Point",
+      "MVPCard": "MVP: {name}, who gets +1 Tychē Point at the next session.",
+      "Nobody": "Nobody",
+      "Confirm": "Confirm",
+      "NobodyYet": "There are no characters yet.",
+      "Gone": "Nobody who played has a sheet now, so nothing was changed.",
+      "Journal": "Session log",
+      "WhoPlayed": "Who played",
+      "Goals": "Goals accomplished",
+      "NoGoals": "None this session.",
+      "GoalNotWritten": "The Goal wasn't written on the sheet.",
+      "Earned": "+{xp} XP, {total} saved.",
+      "Advance": "Enough for an Advance."
+    }
+  }
+}

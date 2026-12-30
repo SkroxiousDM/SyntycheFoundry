@@ -1,0 +1,28 @@
+<div class="syntyche-roll">
+  {{#if again}}<p class="problem">{{localize "SYNTYCHE.Session.Again"}}</p>{{/if}}
+  <p class="hint">{{localize "SYNTYCHE.Session.EndHint"}}</p>
+  {{#each characters}}
+  <fieldset class="played">
+    <legend>{{name}}</legend>
+    <label class="row"><span>{{localize "SYNTYCHE.Session.Played"}} <strong data-xp="{{id}}"></strong></span><input type="checkbox" name="playing-{{id}}" {{#if playing}}checked{{/if}}></label>
+    <div class="questions" data-questions="{{id}}">
+      {{#each questions}}
+      <label class="row"><span>{{label}}{{#each notes}}<small>{{this}}</small>{{/each}}</span>
+        {{#if menu}}
+        <select class="short" name="{{id}}-{{../id}}">
+          <option value="0">{{localize "SYNTYCHE.Session.No"}}</option>
+          <option value="1">{{localize "SYNTYCHE.Session.One"}}</option>
+          <option value="2">{{localize "SYNTYCHE.Session.Two"}}</option>
+        </select>
+        {{else}}
+        <input type="checkbox" name="{{id}}-{{../id}}">
+        {{/if}}
+      </label>
+      {{/each}}
+    </div>
+  </fieldset>
+  {{/each}}
+  <label class="row played"><span>{{localize "SYNTYCHE.Session.MVP"}}<small>{{localize "SYNTYCHE.Session.MVPHint"}}</small></span>
+    <select name="mvp"><option value="">{{localize "SYNTYCHE.Session.Nobody"}}</option>{{#each characters}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+  </label>
+</div>

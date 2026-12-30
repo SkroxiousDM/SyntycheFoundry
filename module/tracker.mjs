@@ -5,13 +5,10 @@ import { MAX_WEAL } from "./roll-rules.mjs";
 import { newDay } from "./new-day.mjs";
 import { resetScarLimit } from "./scars.mjs";
 import { openSceneList } from "./scene-list.mjs";
+import { endSession, newSession } from "./session.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
 
-const { ApplicationV2, DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const { renderTemplate } = foundry.applications.handlebars;
-
-/** The Woe each player character adds at the start of a session (Core Rules §9.2). */
-const WOE_PER_CHARACTER = 2;
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -19,7 +16,7 @@ export class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["syntyche"],
     position: { width: 260, top: 80, left: 120 },
     window: { title: "SYNTYCHE.Tracker.Title" },
-    actions: { endScene, newSession, newDay, openClocks: () => openClocks(), openConflict: () => openConflict(), openSceneList: () => openSceneList() }
+    actions: { endScene, endSession, newSession, newDay, openClocks: () => openClocks(), openConflict: () => openConflict(), openSceneList: () => openSceneList() }
   };
 
   static PARTS = {
@@ -60,30 +57,4 @@ export async function endScene() {
   if (!game.user.isGM) return;
   if (getTotals().weal > 0) await changeTotals({ add: { weal: -1 } });
   await resetScarLimit();
-}
-
-/** Set starting Woe, and raise Tychē Points to Refresh for the characters who are playing (Core Rules §4.1, §9.2). */
-async function newSession() {
-  if (!game.user.isGM) return;
-  const characters = game.actors.filter(actor => actor.type === "character");
-  const content = document.createElement("div");
-  content.innerHTML = await renderTemplate("systems/syntyche-2d12/templates/new-session.hbs", {
-    characters: characters.map(actor => ({ id: actor.id, name: actor.name, playing: actor.hasPlayerOwner }))
-  });
-  const answers = await DialogV2.input({
-    classes: ["syntyche"],
-    window: { title: game.i18n.localize("SYNTYCHE.Session.Title") },
-    position: { width: 360 },
-    content,
-    ok: { label: game.i18n.localize("SYNTYCHE.Session.Button") },
-    rejectClose: false
-  });
-  if (!answers) return;
-
-  const playing = characters.filter(actor => answers[`playing-${actor.id}`]);
-  if (!await changeTotals({ set: { woe: WOE_PER_CHARACTER * playing.length } })) return;
-  for (const actor of playing) {
-    const { value, refresh } = actor.system.tyche;
-    if (value < refresh) await actor.update({ "system.tyche.value": refresh });
-  }
 }

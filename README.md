@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.18.0 has a card for settling tier 6, Scars, the Dying clock, Conditions and Truths for each scene, progress clocks, treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.19.0 has Beliefs, XP and a log of each session, a card for settling tier 6, Scars, the Dying clock, Conditions and Truths for each scene, progress clocks, treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities, statuses, Beliefs, Goal, Instinct and XP. The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -70,7 +70,7 @@ With no active scene, only the everywhere entries apply, so you can play without
 - **Races against** puts two clocks side by side. You decide what it means when one fills first.
 - **Opens when full** locks another clock until this one is full and you click **Open**, which also shows it to the players.
 
-A full clock stays until you reset or delete it. Ending a scene, a new session and a new day don't change clocks. The Dying clock has its own rules, described above, and Woe and Tick can't fill it.
+A full clock stays until you reset or delete it. Ending a scene or session, a new session and a new day don't change clocks. The Dying clock has its own rules, described above, and Woe and Tick can't fill it.
 
 For a versus rolled from an adversary's sheet, the GM types the other side's total on the card before spending its Power.
 
@@ -109,6 +109,17 @@ When the conflict is over, the GM clicks **Settle**. It can be opened at any tim
 3. **Record.** This saves a page in the **Conflict Results** journal, which players can read, and posts a chat card that links to it. Recording again replaces what's on the same page.
 
 **Close Settle** goes back to the conflict. **End conflict** clears the window, and warns you if the result wasn't recorded.
+
+**Beliefs, Goal, Instinct and XP** are on the character sheet. The player and the GM can edit them at any time. The sheet says when there are 6 XP, enough for an Advance. You still make the Advance and subtract its XP yourself.
+
+**End session** on the Weal and Woe tracker is for the GM. One window covers the whole table:
+
+1. **Who played.** Characters with a player start ticked.
+2. **Questions.** Answer the book's five questions for each character, with their Playbook trigger, Goal, Beliefs and Instinct beside them. Each yes is 1 XP. The trigger and the Goal can be 2.
+3. **MVP.** Choose one character or nobody. The MVP gets 1 extra Tychē Point the next time they're ticked in **New session**, up to Refresh + 3.
+4. **Confirm.** Nothing changes before this. It adds the XP, clears each accomplished Goal, and posts a chat card. It can't be undone, so fix a mistake on the sheet.
+
+Each session adds a page to the **Session log** journal, titled with the date on the GM's computer. It lists who played, their XP, the Goals they accomplished and the MVP. Players can read it. You can rename the journal, and earlier pages are never changed. Confirming twice on one day gives a warning first, then adds a second page. End session doesn't take the Weal for ending a scene, so click **End scene** as well.
 
 ## Install it
 
@@ -200,7 +211,10 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/treat.mjs` | Runs the Treat window, its card and the GM's answer |
 | `module/new-day.mjs` | Runs New day |
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
-| `module/tracker.mjs` | Runs the Weal and Woe tracker and the New session window |
+| `module/tracker.mjs` | Runs the Weal and Woe tracker |
+| `module/session-rules.mjs` | Works out XP at the end of a session and Tychē Points at the start |
+| `module/session.mjs` | Runs New session and End session |
+| `module/journal.mjs` | Adds pages to the Conflict Results and Session log journals |
 | `module/track-rules.mjs` | Marks and reduces six-box tracks, and picks which statuses and Conditions count on a roll |
 | `module/lists.mjs` | Adds, edits and removes statuses, Conditions and Truths |
 | `module/scene-rules.mjs` | Works out which scenes a Condition or Truth applies in |
@@ -212,7 +226,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json`, `lang/en-harm.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, the fourth has the words for Resist, armour, rest, treatment and healing, the fifth has the words for clocks, the sixth has the words for linking entries to scenes, and the seventh has the words for tier 6, Scars and Dying |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json`, `lang/en-harm.json`, `lang/en-session.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, the fourth has the words for Resist, armour, rest, treatment and healing, the fifth has the words for clocks, the sixth has the words for linking entries to scenes, the seventh has the words for tier 6, Scars and Dying, and the eighth has the words for Beliefs, XP and sessions |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -227,7 +241,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, clocks, scenes, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, clocks, sessions, scenes, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 

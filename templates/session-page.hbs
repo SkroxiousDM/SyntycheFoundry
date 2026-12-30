@@ -1,0 +1,6 @@
+<h2>{{localize "SYNTYCHE.Session.WhoPlayed"}}</h2>
+<ul>{{#each players}}<li><strong>{{name}}:</strong> {{xp}}</li>{{/each}}</ul>
+<h2>{{localize "SYNTYCHE.Session.Goals"}}</h2>
+{{#if goals}}<ul>{{#each goals}}<li><strong>{{name}}:</strong> {{text}}</li>{{/each}}</ul>{{else}}<p>{{localize "SYNTYCHE.Session.NoGoals"}}</p>{{/if}}
+<h2>{{localize "SYNTYCHE.Session.MVP"}}</h2>
+<p>{{mvp}}</p>

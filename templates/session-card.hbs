@@ -1,0 +1,6 @@
+<div class="syntyche-card">
+  <h3>{{localize "SYNTYCHE.Session.EndTitle"}}</h3>
+  <ul>{{#each lines}}<li><strong>{{name}}:</strong> {{text}}{{#if ready}} {{localize "SYNTYCHE.Session.Advance"}}{{/if}}</li>{{/each}}</ul>
+  {{#if mvp}}<p>{{mvp}}</p>{{/if}}
+  <p>{{link}}</p>
+</div>

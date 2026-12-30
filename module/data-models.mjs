@@ -2,6 +2,7 @@
 import { DYING_SIZE } from "./dying-rules.mjs";
 import { MAX_ARMOUR } from "./resist-rules.mjs";
 import { RESTS } from "./rest-rules.mjs";
+import { BELIEFS } from "./session-rules.mjs";
 import { MAX_DAYS } from "./treatment-rules.mjs";
 
 const { ArrayField, BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
@@ -54,6 +55,8 @@ function tag() {
   return new SchemaField({ name: new StringField(), burned: new BooleanField(), suppressed: new BooleanField() });
 }
 
+const words = () => new StringField({ initial: "" });
+
 /** A status keeps the pool that ran dry, if that is what caused it, and how it recovers (Core Rules §5.1, §6.2, §6.6). */
 export function status() {
   return new SchemaField({
@@ -100,6 +103,12 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       pools: new SchemaField(Object.fromEntries(POOLS.map(id => [id, pool()]))),
       skills: new SchemaField(Object.fromEntries(Object.keys(SKILLS).map(id => [id, skill()]))),
       tags: new SchemaField(Object.fromEntries(TAGS.map(id => [id, tag()]))),
+      // The player's own words (Core Rules §3.5). Ending a session clears an accomplished Goal.
+      beliefs: new SchemaField(Object.fromEntries(BELIEFS.map(id => [id, words()]))),
+      goal: words(),
+      instinct: words(),
+      xp: wholeNumber({ min: 0, initial: 0 }),
+      mvp: new BooleanField(), // Whether the next New session gives an extra Tychē Point.
       abilities: new ArrayField(new StringField()), // The ids of the Playbook and Focus abilities the character has.
       statuses: new ArrayField(status()),
       scars: new ArrayField(scar()),

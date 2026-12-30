@@ -6,6 +6,14 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Beliefs, XP and the Session log (2026-12-30)
+
+- Version 0.19.0. The character sheet has boxes for a World, an Other and a Self Belief, a Goal, an Instinct and XP. It says when there is enough XP for an Advance.
+- **End session** on the Weal and Woe tracker asks the book's five questions about everyone who played, in one window for the GM. Confirming adds the XP and posts a chat card.
+- The **Session log** journal gets a page for each session, with who played, their XP, the Goals they accomplished and the MVP. An accomplished Goal is then cleared from the sheet.
+- The MVP gets 1 extra Tychē Point at their next **New session**, after the reset to Refresh, up to Refresh + 3.
+- You still make Advances and subtract their XP by hand.
+
 ### Added — Tier 6, Scars and Dying (2026-12-30)
 
 - Version 0.18.0. When a character's harmful status reaches tier 6, the GM gets a private chat card. **Settle** chooses Taken Out or one stopped activity, a Scar, and Dying. Taken Out ticks **Out** in the conflict.
