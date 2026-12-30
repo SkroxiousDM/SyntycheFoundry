@@ -1,5 +1,6 @@
 // The rules for buying Effects with Power (Core Rules §5, §10.7). This file doesn't use Foundry, so the tests can check it on its own.
 // A card keeps its Effects in a list. Each one is "waiting" for the GM, "offered" to the player it would harm, "resisting", "applied", "declined" or "cancelled".
+import { LARGEST } from "./clock-rules.mjs";
 import { addMark, levelOf, markEntry, readRecovery, shiftMarks } from "./track-rules.mjs";
 
 /**
@@ -26,7 +27,7 @@ export const EFFECTS = {
   disruptAction: { price: 3, fields: ["note"], actions: ["maneuver"], once: "disrupt" },
   discover: { price: 1, fields: ["note"], actions: ["attack", "defend", "feint", "maneuver"] },
   extraFeat: { price: 1, fields: ["note"], actions: ["attack", "defend", "feint", "maneuver"], once: "extraFeat" },
-  tick: { price: 1, fields: ["name", "level"], actions: ["attack", "maneuver"] }
+  tick: { price: 1, fields: ["clock", "name", "level"], actions: ["attack", "maneuver"] }
 };
 
 /** What Impede takes from a roll, and the bonus dice Gain Position adds (Core Rules §10.7). */
@@ -34,8 +35,8 @@ export const IMPEDE = -3;
 export const POSITION_DICE = 1;
 export const MARKERS = ["impede", "position"];
 
-/** The most tiers or ratings one purchase can have. A clock can have up to 12 segments. */
-export const mostLevels = id => (id === "tick" ? 12 : 6);
+/** The most tiers, ratings or segments one purchase can have. */
+export const mostLevels = id => (id === "tick" ? LARGEST : 6);
 
 const kept = card => (card.effects ?? []).filter(({ status }) => status !== "declined");
 
