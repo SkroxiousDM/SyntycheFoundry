@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.13.0 has a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.14.0 has Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -10,15 +10,25 @@ The **Adversary** sheet follows the book's card. Choose a Rank and Role, then pr
 
 1. **Buy.** Choose the Effect, its target, its name and its tier or rating. The window shows the cost. In a conflict, it lists only what that action can buy. If you have targeted a token, it is already chosen.
 2. **Approve.** A player's Effect holds its Power until the GM clicks **Apply**, **Change** or **Decline**. Declining returns the Power, and the player can take it back until then. Effects the GM buys apply at once.
-3. **Accept.** An Attack on a character waits for its player, who lowers the tier first if they Resist or have armour. The GM can accept it for them.
+3. **Accept.** An Attack on a character waits for its player, who clicks **Accept** to take it all or **Resist** to lower it first. The GM can do either for them, or cancel the harm if an ability stops it.
 
-Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. Discover, Extra Feat, stopping an action and clock ticks are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Applied Effects aren't undone automatically. You still work out Resist, recovery and what happens at tier 6 yourself.
+Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. Discover, Extra Feat, stopping an action and clock ticks are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Applied Effects aren't undone automatically. You still work out what happens at tier 6 yourself.
+
+**Resist** appears on the chat card for harm to a character and for complications. For harm the GM imposes by hand, use **Resist harm** on the character sheet:
+
+1. **Choose.** Pick the pool. The window gives the book's examples, and shows what the harm drops to. Armour is filled in from the sheet, so turn it off if the harm isn't physical. If a complication gives a status, choose **A status** and describe it.
+2. **Roll.** The highest die sets the cost. Nothing is paid yet. Once a Resist starts, no more Power or Woe can be spent on that harm.
+3. **Pay.** Pay from the pool, spend 1 Tychē Point to Resist harder, or name an ability that makes it free. The button warns you if the pool will run dry, and at which tier. A double 12 costs nothing and can clear a tier 1 status.
+
+What's left of the harm is recorded after the payment. Armour that is used against harm of tier 4 or higher is ticked **Damaged**. Heavy armour takes 1 from Mētis Edge for Effort and Resist, so enter your normal Edge. The system can't tell which injuries were accepted as a payment, so it only reminds you that those can't be Resisted.
+
+**Rest** on the character sheet offers the next of the four rests. For the first three, it rolls, then asks you to split the points among pools and running-dry statuses. Nothing changes until you confirm, and closing the window keeps the roll. The Fourth rest fills every pool and clears the running-dry statuses you tick. **New day** on the Weal and Woe tracker starts everyone's rests again. You still handle healing times, treatment and Scars yourself.
 
 For a versus rolled from an adversary's sheet, the GM types the other side's total on the card before spending its Power.
 
 **Conflict** on the Weal and Woe tracker opens the conflict window. The GM starts a conflict, types each side's objective, and drags in characters and adversaries. Setup comes first:
 
-- **Party:** the GM picks the leader, and the leader's player clicks **Roll Disposition**. Everyone else ticked **Backing** adds 1. The GM can roll or type the result instead. Edge comes straight from the sheet, so if heavy armour has lowered it there, type a corrected result.
+- **Party:** the GM picks the leader, and the leader's player clicks **Roll Disposition**. Everyone else ticked **Backing** adds 1. The GM can roll or type the result instead. Heavy armour doesn't lower Edge here.
 - **GM's side:** the highest value counts, and everyone else adds 1. The GM ticks relevant power tags and Ambush, and types a value for anyone without a sheet. If that value is left empty, they only add 1. Suppressed tags can't be ticked.
 - **Both sides:** the GM ticks Superiority and types any other modifiers, or skips the sum by typing the final total.
 
@@ -129,6 +139,11 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/effect-rules.mjs` | Holds the Effects, their prices, and which actions can buy them |
 | `module/effects.mjs` | Runs the window for buying an Effect, and applies it |
 | `module/card.mjs` | Draws the chat card and runs its buttons |
+| `module/resist-rules.mjs` | Works out the cost of a Resist, armour and running dry |
+| `module/resist.mjs` | Runs the Resist window and the buttons that pay for it |
+| `module/resist-pay.mjs` | Rolls a Resist, takes the payment and records the harm that's left |
+| `module/rest-rules.mjs` | Works out what each rest recovers |
+| `module/rest.mjs` | Runs the rest windows and New day |
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
 | `module/tracker.mjs` | Runs the Weal and Woe tracker and the New session window |
 | `module/track-rules.mjs` | Marks and reduces six-box tracks, and picks which statuses and Conditions count on a roll |
@@ -137,7 +152,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, and the third has the words for Effects |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, and the fourth has the words for Resist, armour and rest |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -152,7 +167,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, Effects, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 

@@ -60,6 +60,7 @@ const { DESPERATE_ACTIONS, PHASES, UNLOCKS } = await import("../module/phase-rul
 const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rules.mjs");
 const { EFFECTS, MARKERS } = await import("../module/effect-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
+const { RESTS } = await import("../module/rest-rules.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
 const ASKED = ["against", "commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
 const KINDS = ["status", "condition", "truth"];
@@ -172,7 +173,7 @@ function checkForm(type, text, groups) {
 
 test("every form field on the sheets is saved", () => {
   assert.equal(TAGS.length, 12);
-  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS }), 74);
+  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS }), 77);
   const groups = { ratings: RATINGS, powerTags: POWER_TAGS, weaknessTags: WEAKNESS_TAGS };
   assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 50);
 });
@@ -192,7 +193,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Conflict|Drop|Fill|List|Marker|Paid|Phase|Reserve|Roll|Settle|Setup|Special|Stop|Totals|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Conflict|Drop|Fill|List|Marker|Paid|Phase|Reserve|Resist|Rest|Roll|Settle|Setup|Special|Stop|Totals|Tracker|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -250,11 +251,18 @@ test("every phrase in the templates and code has English text", () => {
     Marker: MARKERS,
     "Buy.Name": Object.keys(EFFECTS),
     "Buy.Hint": Object.keys(EFFECTS),
-    "Buy.Status": ["waiting", "offered", "applied", "declined"],
+    "Buy.Status": ["waiting", "offered", "resisting", "applied", "declined", "cancelled"],
     "Buy.Label": ["status", "truth", "condition", "tag", "clock", "tier", "tierLower", "rating", "ratingLower", "segments", "question", "goal", "action", "note"],
-    "Buy.Stop": ["effect", "once", "target", "name", "level", "ability", "power", "noStatus", "noCondition", "alreadySuppressed", "alreadyWaiting", "conflictOver", "noWoe", "tier"],
+    "Buy.Stop": ["effect", "once", "target", "name", "level", "ability", "power", "noStatus", "noCondition", "alreadySuppressed", "alreadyWaiting", "conflictOver", "noWoe"],
     "Buy.Result": ["noted", "byHand", "now", "gone", "suppressed", "disarmed", "startTag", "scene", "woe", "noHarm"],
     DryStatus: POOLS,
+    "Resist.Use": POOLS,
+    Resist: ["LessResist", "LessArmour", "LessAbility"],
+    Armour: ["None", "Light", "Heavy"],
+    "Rest.Name": RESTS,
+    "Rest.Next": RESTS,
+    "Rest.Text": RESTS,
+    "Rest.Problem": ["number", "full", "tier", "points"],
     Effect: ["harmful", "helpful"],
     Scale: SCALES,
     Sentence: ["descriptor", "playbook", "focus"],

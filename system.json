@@ -2,7 +2,7 @@
   "id": "syntyche-2d12",
   "title": "Syntyche",
   "description": "The core rules of Syntyche, a setting-neutral 2d12 roleplaying game by SkroxiousDM.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371"
@@ -10,11 +10,11 @@
   "authors": [{ "name": "SkroxiousDM", "url": "https://github.com/SkroxiousDM" }],
   "url": "https://github.com/SkroxiousDM/SyntycheFoundry",
   "manifest": "https://github.com/SkroxiousDM/SyntycheFoundry/releases/latest/download/system.json",
-  "download": "https://github.com/SkroxiousDM/SyntycheFoundry/releases/download/v0.13.0/syntyche-2d12.zip",
+  "download": "https://github.com/SkroxiousDM/SyntycheFoundry/releases/download/v0.14.0/syntyche-2d12.zip",
   "license": "NOTICE.md",
   "esmodules": ["syntyche.mjs"],
   "styles": ["styles/syntyche.css"],
-  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }, { "lang": "en", "name": "English", "path": "lang/en-conflict.json" }, { "lang": "en", "name": "English", "path": "lang/en-effects.json" }],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }, { "lang": "en", "name": "English", "path": "lang/en-conflict.json" }, { "lang": "en", "name": "English", "path": "lang/en-effects.json" }, { "lang": "en", "name": "English", "path": "lang/en-recovery.json" }],
   "documentTypes": {
     "Actor": {
       "character": {},

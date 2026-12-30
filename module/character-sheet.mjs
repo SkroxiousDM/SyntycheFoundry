@@ -4,9 +4,13 @@ import { MAX_EDGE, MAX_EFFORT_LEVEL, MAX_REFRESH, MAX_SKILL, POOLS, SKILLS, TAGS
 import { addEntry } from "./drop.mjs";
 import { ITEM_MODELS } from "./item-models.mjs";
 import { LIST_TEMPLATE, changeList, listContext } from "./lists.mjs";
+import { openResist } from "./resist.mjs";
+import { nextRest } from "./rest-rules.mjs";
+import { takeRest } from "./rest.mjs";
 import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
 import { openTracker } from "./tracker.mjs";
+import { say } from "./words.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -22,6 +26,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       changeList: CharacterSheet.#onChangeList,
       chooseAbilities: CharacterSheet.#onChooseAbilities,
       readEntry: CharacterSheet.#onReadEntry,
+      resist: CharacterSheet.#onResist,
+      rest: CharacterSheet.#onRest,
       openTracker: () => openTracker()
     }
   };
@@ -44,6 +50,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       maxEffortLevel: MAX_EFFORT_LEVEL,
       maxRefresh: MAX_REFRESH,
       maxTyche: tycheCap(system.tyche.refresh),
+      armour: ["None", "Light", "Heavy"].map((id, value) => ({ value, label: say(`Armour.${id}`), selected: value === system.armour.value })),
+      rest: system.rest.points ? say("Rest.Pending", { points: system.rest.points }) : say(`Rest.Next.${nextRest(system.rest.taken)}`),
       tags: TAGS.map(id => ({ id, ...system.tags[id] })),
       sentence: Object.fromEntries(Object.entries(held).map(([type, entry]) => [type, Boolean(entry)])),
       abilities: chosenAbilities(this.document),
@@ -88,6 +96,15 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Open the roll window for the skill that was clicked. */
   static #onRollSkill(event, target) {
     return rollSkill(this.document, target.dataset.skill);
+  }
+
+  /** Resist harm that the GM imposes by hand. Harm on a chat card has its own button. */
+  static #onResist() {
+    return this.isEditable && openResist(this.document);
+  }
+
+  static #onRest() {
+    return this.isEditable && takeRest(this.document);
   }
 
   static #onChooseAbilities() {

@@ -35,6 +35,18 @@
     <button type="button" data-action="openTracker">{{localize "SYNTYCHE.Tracker.Title"}}</button>
   </div>
 
+  <div class="points">
+    <label><span>{{localize "SYNTYCHE.Armour.Label"}}</span><select name="system.armour.value" data-dtype="Number">{{#each armour}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label class="wide"><span>{{localize "SYNTYCHE.Armour.Note"}}</span><input type="text" name="system.armour.note" value="{{system.armour.note}}"></label>
+    <label><input type="checkbox" name="system.armour.damaged" {{#if system.armour.damaged}}checked{{/if}}> {{localize "SYNTYCHE.Armour.Damaged"}}</label>
+  </div>
+  <small>{{localize "SYNTYCHE.Armour.Hint"}}</small>
+  <div class="points rest">
+    <button type="button" data-action="resist">{{localize "SYNTYCHE.Resist.SheetButton"}}</button>
+    <button type="button" data-action="rest">{{localize "SYNTYCHE.Rest.Button"}}</button>
+    <span>{{rest}}</span>
+  </div>
+
   <h2>{{localize "SYNTYCHE.Sheet.Skills"}}</h2>
   <div class="skills">
     {{#each pools}}

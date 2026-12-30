@@ -1,0 +1,11 @@
+<div class="syntyche-card">
+  <h3>{{heading}}</h3>
+  <p>{{harm}}</p>
+  <div class="dice">
+    {{#each dice}}<span class="{{#if kept}}kept{{else}}dropped{{/if}}"><strong>{{die}}</strong></span>{{/each}}
+  </div>
+  <p>{{edge}}. <strong>{{cost}}</strong></p>
+  <p>{{change}}{{#if lowered}} ({{lowered}}){{/if}}</p>
+  {{#if open}}<p class="effect waiting">{{localize "SYNTYCHE.Resist.Choose"}}</p>{{/if}}
+  {{#if lines}}<ul>{{#each lines}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+</div>

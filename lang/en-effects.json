@@ -49,10 +49,6 @@
       "EndingScene": "the scene ends",
       "EndingLasting": "its cause is dealt with (it outlasts the scene)",
       "Accept": "Accept {status} ({name})",
-      "AcceptTitle": "Harm to {name}",
-      "AcceptHint": "This is {status}. If you Resist or your armour helps, work that out first, then lower the tier. At 0, nothing is recorded.",
-      "AcceptTier": "Final tier (0 to {most})",
-      "AcceptButton": "Accept",
       "SkipTitle": "Spend Power without an Effect?",
       "SkipHint": "You haven't bought an Effect or committed Power yet. An Effect you don't buy doesn't happen. Carry on anyway?",
       "WaitingFor": "Effects are still waiting for you on the chat card: {sides}.",
@@ -126,7 +122,7 @@
       },
       "Status": {
         "waiting": "Waiting for the GM.",
-        "offered": "Waiting for the player to accept it.",
+        "offered": "Waiting for the player to accept or Resist it.",
         "applied": "Applied.",
         "declined": "Declined. The Power is back.",
         "takenBack": "Taken back. The Power is back."
@@ -162,8 +158,7 @@
         "alreadySuppressed": "{name} is already suppressed.",
         "alreadyWaiting": "That side already has one waiting, and it doesn't stack.",
         "conflictOver": "That conflict is over.",
-        "noWoe": "The GM has no Woe to remove.",
-        "tier": "Choose a tier from 0 to {most}."
+        "noWoe": "The GM has no Woe to remove."
       }
     }
   }

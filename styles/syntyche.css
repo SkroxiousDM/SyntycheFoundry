@@ -122,6 +122,19 @@
   margin-left: auto;
 }
 
+.syntyche-sheet .points select {
+  width: auto;
+}
+
+.syntyche-sheet .rest button {
+  margin-left: 0;
+}
+
+.syntyche-roll .wide {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+
 /* The Weal and Woe tracker, and its New session window */
 .syntyche-tracker,
 .syntyche-session {
@@ -135,6 +148,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.syntyche-tracker .buttons .wide {
+  grid-column: 1 / -1;
 }
 
 .syntyche-tracker .totals > * {

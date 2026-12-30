@@ -1,6 +1,7 @@
 // The small window that shows everyone the party's Weal and the GM's Woe.
 import { openConflict } from "./conflict.mjs";
 import { MAX_WEAL } from "./roll-rules.mjs";
+import { newDay } from "./rest.mjs";
 import { openSceneList } from "./scene-list.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
 
@@ -16,7 +17,7 @@ export class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["syntyche"],
     position: { width: 260, top: 80, left: 120 },
     window: { title: "SYNTYCHE.Tracker.Title" },
-    actions: { endScene, newSession, openConflict: () => openConflict(), openSceneList: () => openSceneList() }
+    actions: { endScene, newSession, newDay, openConflict: () => openConflict(), openSceneList: () => openSceneList() }
   };
 
   static PARTS = {

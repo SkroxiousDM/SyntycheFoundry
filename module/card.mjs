@@ -4,6 +4,8 @@ import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severi
 import { EFFECT_STEPS, askEffect, changeEffects, confirmSkip, effectButtons, effectLines } from "./effects.mjs";
 import { inLine } from "./line.mjs";
 import { addRunningDry, findRunningDry, statusName } from "./lists.mjs";
+import { edgeOf } from "./resist-rules.mjs";
+import { openResist } from "./resist.mjs";
 import { effortCost } from "./roll-rules.mjs";
 import { applyChange, askGM, getTotals, warn } from "./shared-totals.mjs";
 import { say, signed } from "./words.mjs";
@@ -97,13 +99,17 @@ function complicationName(card, index) {
 
 function describe(card, index) {
   const complication = card.complications[index];
-  const { severity, text, boughtOff, reduced } = complication;
+  const { severity, text, boughtOff, reduced, resist } = complication;
   const removed = severityLeft(complication) === 0;
   let note = "";
   if (boughtOff) note = say("Card.BoughtOff");
-  else if (removed) note = say("Card.Removed");
-  else if (reduced) note = say("Card.ReducedFrom", { severity: say(`Severity.${severity}`) });
-  return { label: complicationName(card, index), text, note, gone: boughtOff || removed };
+  else if (removed && !resist) note = say("Card.Removed");
+  else if (!removed && (reduced || resist?.lowered)) note = say("Card.ReducedFrom", { severity: say(`Severity.${severity}`) });
+  if (resist) {
+    const progress = resist.status === "done" ? say(resist.note ? "Resist.Result" : "Resist.Short", { pool: say(`Pool.${resist.pool}`) }) + (resist.note ? ` ${resist.note}` : "") : say("Resist.Started");
+    note = [note, progress].filter(Boolean).join("; ");
+  }
+  return { label: complicationName(card, index), text, note, gone: boughtOff || removed || Boolean(resist?.note) };
 }
 
 /** Say that a character has spent a pool's last points (Core Rules §6.1). */
@@ -164,11 +170,11 @@ function addButtons(message, html) {
     if (steps.effect) button(say("Buy.Button"), () => askEffect(card, actor));
     if (steps.changeDie) button(say("Action.changeDie"), () => askChangeDie(card));
   }
-  effectButtons(card, actor, { button, note: addText });
+  effectButtons(card, actor, { button, note: addText, message });
   if (!card.adversary && owns(game.user, actor)) {
     // Warn before Power is spent with no Effect bought, but allow it.
     const checked = makeRequest => async () => (!skipsEffects(card) || await confirmSkip() ? makeRequest() : null);
-    const { effortLevel, pools } = actor.system;
+    const { effortLevel } = actor.system;
     if (steps.invoke) button(say("Action.invoke"), askInvoke);
     for (const index of steps.buyOff) {
       const cost = SEVERITIES[card.complications[index].severity];
@@ -181,12 +187,18 @@ function addButtons(message, html) {
     }
     if (steps.power) {
       if (card.bonus.effort + card.power.effort < effortLevel) {
-        button(say("Action.powerEffort", { cost: effortCost(pools[card.pool].edge), pool: say(`Pool.${card.pool}`) }), () => ({ step: "powerEffort" }));
+        button(say("Action.powerEffort", { cost: effortCost(edgeOf(actor.system, card.pool)), pool: say(`Pool.${card.pool}`) }), () => ({ step: "powerEffort" }));
       }
       button(say("Action.powerWeal"), () => ({ step: "powerWeal" }));
       if (burnable(card, actor).length) button(say("Action.burn"), () => askBurn(card, actor));
     }
     if (steps.bank) button(say("Action.bank"), checked(() => askBank(card)));
+    for (const index of steps.resist) {
+      const complication = card.complications[index];
+      const severity = Object.keys(SEVERITIES).find(id => SEVERITIES[id] === severityLeft(complication));
+      const harm = { kind: "complication", severity, text: complication.text };
+      button(say("Resist.This", { harm: complicationName(card, index) }), () => openResist(actor, harm, { message: message.id, index }));
+    }
   }
   (card.dryOwed ?? []).forEach((owed, index) => {
     const spender = fromUuidSync(owed.actor);
@@ -330,7 +342,8 @@ async function spend(request, user) {
   if (isHelp && (payer.uuid === roller.uuid || payer.type !== "character" || !POOLS.includes(pool))) return say("Stop.notYours");
 
   const { effortLevel, pools, tags, tyche } = payer.system;
-  const { value: points, edge } = pools[pool];
+  const { value: points } = pools[pool];
+  const edge = edgeOf(payer.system, pool);
   const { problem, ...plan } = planPurchase(card, request, { effortLevel, edge, points, tyche: tyche.value, tags, ...getTotals() });
   const poolName = say(`Pool.${pool}`);
   if (problem) return say(`Stop.${problem}`, { ...plan, pool: poolName });

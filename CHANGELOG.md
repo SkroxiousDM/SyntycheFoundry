@@ -6,6 +6,16 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Resist and rest (2026-12-29)
+
+- Version 0.14.0. **Resist** on the chat card lowers harm by 2 tiers or a complication by one severity. **Resist harm** on the character sheet does the same for harm the GM imposes by hand. The player picks the pool and sees the cost before paying it.
+- The player can spend 1 Tychē Point to Resist harder after seeing the roll. A double 12 costs nothing and can clear a tier 1 status. A cost that empties a pool records the running-dry status at the right tier.
+- The character sheet has armour, a note and **Damaged**. Armour is applied during a Resist, and is ticked Damaged when it's used against harm of tier 4 or higher.
+- Heavy armour now takes 1 from Mētis Edge for Effort and Resist automatically. If you lowered Mētis Edge on the sheet for heavy armour, put it back.
+- **Rest** offers the next of the four rests, rolls, and lets the player split the points. **New day** on the Weal and Woe tracker starts every character's rests again.
+- **Accept** now records harm at its full tier. The GM can cancel harm that an ability stops.
+- Once a player Resists a complication, that roll can't gain more Power. You still handle healing times, treatment, Scars and tier 6 yourself.
+
 ### Added — Buying Effects with Power (2026-12-29)
 
 - Version 0.13.0. **Buy an Effect** on the chat card spends Power on every Effect in the book, inside and outside conflicts. The window shows the price and lists only what the roll can buy.

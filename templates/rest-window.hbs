@@ -1,0 +1,12 @@
+<div class="syntyche-roll">
+  <p class="hint">{{text}}</p>
+  {{#each reminders}}<p class="hint"><strong>{{this}}</strong></p>{{/each}}
+  {{#if isFourth}}
+  {{#if dry}}
+  <p class="hint">{{localize "SYNTYCHE.Rest.EndedHint"}}</p>
+  {{#each dry}}<label class="row"><span>{{label}}</span><input type="checkbox" name="ended-{{id}}"></label>{{/each}}
+  {{/if}}
+  {{else}}
+  <label class="row"><span>{{localize "SYNTYCHE.Rest.Quick"}}</span><input type="checkbox" name="quick"></label>
+  {{/if}}
+</div>

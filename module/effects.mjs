@@ -5,6 +5,7 @@ import { getConflict, saveConflict } from "./conflict-store.mjs";
 import { TAGS } from "./data-models.mjs";
 import { EFFECTS, addTracked, checkEffect, effectCost, effectsFor, findNamed, giveMarker, hasWaiting, lowerTracked, mostLevels, readEffect } from "./effect-rules.mjs";
 import { statusName } from "./lists.mjs";
+import { openResist } from "./resist.mjs";
 import { getScene, saveScene } from "./scene-list.mjs";
 import { applyChange } from "./shared-totals.mjs";
 import { levelOf } from "./track-rules.mjs";
@@ -15,7 +16,7 @@ const { renderTemplate } = foundry.applications.handlebars;
 const { DialogV2 } = foundry.applications.api;
 
 /** The steps card.mjs sends here. */
-export const EFFECT_STEPS = ["buyEffect", "applyEffect", "declineEffect", "acceptEffect"];
+export const EFFECT_STEPS = ["buyEffect", "applyEffect", "declineEffect", "acceptEffect", "cancelEffect"];
 
 const owns = (user, actor) => !!actor && actor.testUserPermission(user, "OWNER");
 const isHelpful = effect => effect === "enhance";
@@ -67,8 +68,8 @@ export function effectLines(card) {
   return (card.effects ?? []).map(effect => ({
     text: say("Buy.Line.cost", { effect: describe(effect), cost: effect.cost }),
     note: effect.result || say(`Buy.Status.${effect.status}`),
-    gone: effect.status === "declined",
-    waiting: ["waiting", "offered"].includes(effect.status)
+    gone: ["declined", "cancelled"].includes(effect.status),
+    waiting: ["waiting", "offered", "resisting"].includes(effect.status)
   }));
 }
 
@@ -90,8 +91,8 @@ function forecast({ effect, target, name, level }) {
   return "";
 }
 
-/** The buttons for each Effect that still needs an answer. "button" and "note" add to the card. */
-export function effectButtons(card, roller, { button, note }) {
+/** The buttons for each Effect that still needs an answer. "button" and "note" add to the card in "message". */
+export function effectButtons(card, roller, { button, note, message }) {
   const { isGM } = game.user;
   for (const effect of card.effects ?? []) {
     const { id, status } = effect;
@@ -106,9 +107,15 @@ export function effectButtons(card, roller, { button, note }) {
         button(say("Buy.Decline"), () => ({ step: "declineEffect", id }));
       } else if (owns(game.user, roller)) button(say("Buy.TakeBack", { effect: label }), () => ({ step: "declineEffect", id }));
     }
-    if (status === "offered" && owns(game.user, sheetOf(effect.target.uuid))) {
-      button(say("Buy.Accept", { status: `${effect.name} ${signed(-effect.level)}`, name: effect.target.name }), () => askAccept(effect));
+    const harm = { status: `${effect.name} ${signed(-effect.level)}`, name: effect.target?.name };
+    const actor = sheetOf(effect.target?.uuid);
+    if (status === "offered" && owns(game.user, actor)) {
+      button(say("Buy.Accept", harm), () => ({ step: "acceptEffect", id }));
+      const { name, level: tier, scope, ending } = effect;
+      button(say("Resist.This", { harm: `${harm.status} (${harm.name})` }), () => openResist(actor, { kind: "status", name, tier, scope, ending }, { message: message.id, effect: id }));
     }
+    // Some abilities send the harm to someone else, or stop it.
+    if (isGM && ["offered", "resisting"].includes(status)) button(say("Buy.Cancel", harm), () => ({ step: "cancelEffect", id }));
   }
 }
 
@@ -263,24 +270,6 @@ function watchEffect(element, { card, choices, targeted, oldTarget, old, most, r
   update();
 }
 
-/** The player sets the tier that's left after Resist and armour, then accepts it. */
-async function askAccept({ id, name, level, target }) {
-  const content = document.createElement("div");
-  content.innerHTML = await renderTemplate(`systems/${SYSTEM}/templates/card-window.hbs`, {
-    hint: say("Buy.AcceptHint", { status: `${name} ${signed(-level)}` }),
-    rows: [{ name: "tier", label: say("Buy.AcceptTier", { most: level }), number: true, most: level, value: level }]
-  });
-  const answers = await DialogV2.input({
-    classes: ["syntyche"],
-    window: { title: say("Buy.AcceptTitle", { name: target.name }) },
-    position: { width: 400 },
-    content,
-    ok: { label: say("Buy.AcceptButton") },
-    rejectClose: false
-  });
-  return answers && { step: "acceptEffect", id, tier: Math.trunc(Number(answers.tier) || 0) };
-}
-
 /** Ask first if Power would go to a complication or to Weal before anything is bought. */
 export function confirmSkip() {
   return DialogV2.confirm({
@@ -304,7 +293,13 @@ export async function changeEffects(card, request, user, roller) {
   next.effects ??= [];
   if (request.step === "buyEffect") return buyEffect(next, request, user, roller);
   const effect = next.effects.find(({ id }) => id === request.id);
-  if (request.step === "acceptEffect") return acceptEffect(next, effect, request, user);
+  if (request.step === "acceptEffect") return acceptEffect(next, effect, user);
+  if (request.step === "cancelEffect") {
+    if (!user.isGM) return { problem: say("Stop.notYours") };
+    if (!["offered", "resisting"].includes(effect?.status)) return { problem: say("Stop.closed") };
+    effect.status = "cancelled";
+    return { card: next };
+  }
   if (effect?.status !== "waiting") return { problem: say("Stop.closed") };
   if (request.step === "declineEffect") {
     if (!user.isGM && !owns(user, roller)) return { problem: say("Stop.notYours") };
@@ -405,7 +400,7 @@ const APPLY = {
   attack({ target, ...details }) {
     const actor = sheetOf(target.uuid);
     if (!actor) return byHand(target);
-    // A player can lower harm before it's recorded.
+    // A player can Resist harm before it's recorded.
     return actor.type === "character" ? { status: "offered" } : giveStatus(actor, details, details.level);
   },
   enhance({ target, ...details }) {
@@ -447,12 +442,11 @@ const APPLY = {
   tick: noted
 };
 
-async function acceptEffect(next, effect, { tier }, user) {
+async function acceptEffect(next, effect, user) {
   if (effect?.status !== "offered") return { problem: say("Stop.closed") };
   const actor = sheetOf(effect.target.uuid);
   if (!owns(user, actor)) return { problem: say("Stop.notYours") };
-  if (!Number.isInteger(tier) || tier < 0 || tier > effect.level) return stop("tier", { most: effect.level });
-  const { result } = tier ? await giveStatus(actor, effect, tier) : { result: say("Buy.Result.noHarm") };
+  const { result } = await giveStatus(actor, effect, effect.level);
   Object.assign(effect, { status: "applied", result });
   return { card: next };
 }
