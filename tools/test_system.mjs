@@ -62,6 +62,7 @@ const { DESPERATE_ACTIONS, PHASES, UNLOCKS } = await import("../module/phase-rul
 const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rules.mjs");
 const { EFFECTS, MARKERS } = await import("../module/effect-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
+const { BELIEFS, QUESTIONS } = await import("../module/session-rules.mjs");
 const { RESTS } = await import("../module/rest-rules.mjs");
 const { RECOVERIES } = await import("../module/track-rules.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
@@ -176,7 +177,7 @@ function checkForm(type, text, groups) {
 
 test("every form field on the sheets is saved", () => {
   assert.equal(TAGS.length, 12);
-  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS }), 77);
+  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS, beliefs: BELIEFS }), 83);
   const groups = { ratings: RATINGS, powerTags: POWER_TAGS, weaknessTags: WEAKNESS_TAGS };
   assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 50);
 });
@@ -196,7 +197,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Settle|Setup|Six|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Stop|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -204,6 +205,8 @@ test("every phrase in the templates and code has English text", () => {
   // Phrases whose last word is filled in while the system runs.
   const groups = {
     Pool: POOLS,
+    Belief: BELIEFS,
+    "Session.Question": Object.keys(QUESTIONS),
     "Conflict.Side": ["party", "gm"],
     "Conflict.Result": ["independent", "versus", "trumped", "lost"],
     "Conflict.Rotation": ["out", "twice", "acted"],
