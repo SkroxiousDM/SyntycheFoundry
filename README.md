@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.17.0 has Conditions and Truths for each scene, progress clocks, treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.18.0 has a card for settling tier 6, Scars, the Dying clock, Conditions and Truths for each scene, progress clocks, treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -12,7 +12,7 @@ The **Adversary** sheet follows the book's card. Choose a Rank and Role, then pr
 2. **Approve.** A player's Effect holds its Power until the GM clicks **Apply**, **Change** or **Decline**. Declining returns the Power, and the player can take it back until then. Effects the GM buys apply at once.
 3. **Accept.** An Attack on a character waits for its player, who clicks **Accept** to take it all or **Resist** to lower it first. The GM can do either for them, or cancel the harm if an ability stops it.
 
-Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. **Tick a clock** fills a clock from the Clocks window, or is noted if you type a name instead. Discover, Extra Feat and stopping an action are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Restore lowers an injury by 1 tier at most, and can't lower Depletion. If an ability makes it cheaper, type the discount and the ability's name. Applied Effects aren't undone automatically. You still work out what happens at tier 6 yourself.
+Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. **Tick a clock** fills a clock from the Clocks window, or is noted if you type a name instead. Discover, Extra Feat and stopping an action are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Restore lowers an injury by 1 tier at most, and can't lower Depletion. If an ability makes it cheaper, type the discount and the ability's name. Applied Effects aren't undone automatically. A status that reaches tier 6 on a character posts the tier 6 card described below. For an adversary, you still work out tier 6 yourself.
 
 **Resist** appears on the chat card for harm to a character and for complications. For harm the GM imposes by hand, use **Resist harm** on the character sheet:
 
@@ -36,7 +36,22 @@ Ordinary treatment lowers an injury by 1 tier, once. The injury is then marked *
 
 **New day** on the Weal and Woe tracker starts everyone's rests again and heals injuries. The GM chooses one night or a number of full days, and ticks who rested safely. Each tier needs its own time: one night at tier 1, 1 full day at tier 2, 3 at tier 3, and 7 at tiers 4 and 5. Days left over are kept. New harm that raises the tier starts the count again.
 
-New day reads Foundry's world clock, so it works with calendar modules that use that clock, such as [Simple Timekeeping](https://foundryvtt.com/packages/simple-timekeeping). It fills in the time since the last New day, or can move the calendar for you. Moving the calendar never heals anyone by itself, and you don't need a calendar module. You still handle tier 6, Scars and other permanent harm yourself.
+New day reads Foundry's world clock, so it works with calendar modules that use that clock, such as [Simple Timekeeping](https://foundryvtt.com/packages/simple-timekeeping). It fills in the time since the last New day, or can move the calendar for you. Moving the calendar never heals anyone by itself, and you don't need a calendar module.
+
+**Tier 6.** When a character's harmful status reaches tier 6, the GM gets a private chat card. **Settle** asks what the status does, whether the character gains a Scar, and whether they're Dying. Nothing changes until the GM confirms. Taken Out ticks **Out** in the conflict window for a character who is in the conflict. A GM must be logged in when the status changes, or no card is posted. Characters who were already at tier 6 before version 0.18.0 get no card.
+
+**Scars** have their own list on the character sheet, each with a pool and wording. A Scar without wording shows **Scar to be named** until someone fills it in. Tier 6 gives one Scar in each scene, and **End scene** resets that limit. The GM can still give another. A fourth Scar posts a notice that the character retires, and locks nothing. Remove a Scar by hand when an Advance or an ability does so. You still handle other permanent harm yourself.
+
+**Dying** starts a clock with 3 segments, which everyone sees in the Clocks window and on the sheet beside the injury. Only the GM can change it. The clock starts from the tier 6 card, or from **Start Dying** on the sheet:
+
+- **In a conflict,** the clock of each participant marks a segment when an exchange ends, except the one Dying began in.
+- **Outside a conflict,** the GM sets an interval and clicks **Interval passes**. This also works for anyone who isn't in the conflict.
+- **Further harm** marks one extra segment by hand, and **Undo a segment** takes one back.
+- **The last segment** asks the GM to confirm the death. The system never decides that a character dies.
+- **Treat** offers **Stabilise (Medicine)** against Hard 18, or an ability or item that stabilises, which the GM approves. A failure never marks a segment. A stable character keeps their segments and stays at tier 6, and the GM can click **Dying again**.
+- **Definitive care,** also in Treat, lowers the injury below tier 6 and clears the clock once the GM approves it.
+
+If a status at tier 6 isn't life-threatening, lower it on the sheet by hand. Lowering a mortal injury by hand doesn't clear its clock, so click **Clear** in the Clocks window.
 
 **Conditions and Truths** on the Weal and Woe tracker opens the list for the active scene. Everyone can see it, and only the GM can change it:
 
@@ -55,7 +70,7 @@ With no active scene, only the everywhere entries apply, so you can play without
 - **Races against** puts two clocks side by side. You decide what it means when one fills first.
 - **Opens when full** locks another clock until this one is full and you click **Open**, which also shows it to the players.
 
-A full clock stays until you reset or delete it. Ending a scene, a new session and a new day don't change clocks. You still handle clocks with their own rules, such as the Dying clock, yourself.
+A full clock stays until you reset or delete it. Ending a scene, a new session and a new day don't change clocks. The Dying clock has its own rules, described above, and Woe and Tick can't fill it.
 
 For a versus rolled from an adversary's sheet, the GM types the other side's total on the card before spending its Power.
 
@@ -178,6 +193,10 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/rest-rules.mjs` | Works out what each rest recovers |
 | `module/rest.mjs` | Runs the rest windows |
 | `module/treatment-rules.mjs` | Works out what treatment and time do to an injury, and reads the time since the last New day |
+| `module/dying-rules.mjs` | Has the rules for tier 6, Scars and the Dying clock |
+| `module/dying.mjs` | Saves and runs the Dying clock |
+| `module/scars.mjs` | Runs the list of Scars |
+| `module/tier-six.mjs` | Posts and settles the tier 6 card |
 | `module/treat.mjs` | Runs the Treat window, its card and the GM's answer |
 | `module/new-day.mjs` | Runs New day |
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
@@ -193,7 +212,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, the fourth has the words for Resist, armour, rest, treatment and healing, the fifth has the words for clocks, and the sixth has the words for linking entries to scenes |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json`, `lang/en-harm.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, the fourth has the words for Resist, armour, rest, treatment and healing, the fifth has the words for clocks, the sixth has the words for linking entries to scenes, and the seventh has the words for tier 6, Scars and Dying |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
