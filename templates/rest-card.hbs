@@ -1,0 +1,6 @@
+<div class="syntyche-card">
+  <h3>{{heading}}</h3>
+  {{#if result}}<p><strong>{{result}}</strong></p>{{/if}}
+  {{#if open}}<p class="effect waiting">{{localize "SYNTYCHE.Rest.Waiting"}}</p>{{/if}}
+  {{#if lines}}<ul>{{#each lines}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+</div>
