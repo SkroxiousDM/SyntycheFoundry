@@ -10,6 +10,7 @@ import { registerCards } from "./module/card.mjs";
 import { watchConflict } from "./module/conflict.mjs";
 import { connectRolls } from "./module/conflict-rolls.mjs";
 import { registerConflict } from "./module/conflict-store.mjs";
+import { registerResist } from "./module/resist-pay.mjs";
 import { registerSceneList } from "./module/scene-list.mjs";
 import { registerSharedTotals } from "./module/shared-totals.mjs";
 import { openTracker, startTracker } from "./module/tracker.mjs";
@@ -39,6 +40,7 @@ Hooks.once("init", () => {
   watchConflict();
   connectRolls();
   registerCards();
+  registerResist();
 });
 
 Hooks.once("ready", startTracker);
