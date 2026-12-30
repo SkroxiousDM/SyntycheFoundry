@@ -126,7 +126,7 @@ async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
       selected: id === SKILLS[skill]
     })),
     sources: Object.entries(BONUS_SOURCES).map(([id, most]) => ({
-      label: say(`Bonus.${id}`), hint: say(`BonusHint.${id}`),
+      id, label: say(`Bonus.${id}`), hint: say(`BonusHint.${id}`),
       boxes: Array.from({ length: most }, (_, index) => `${id}${index + 1}`)
     })),
     ...modifierChoices(actor),
@@ -149,7 +149,7 @@ async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
         pool.value = SKILLS[picker.value];
         pool.dispatchEvent(new Event("change"));
       });
-      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor, dicePlaces(turn)), watchModifiers(dialog.element, actor), watchTags(dialog.element)];
+      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor, dicePlaces(turn)), watchModifiers(dialog.element, actor), watchTags(dialog.element), watchSpecialisations(dialog.element, actor, skill)];
       refresh = () => checks.forEach(check => check());
       refresh();
     }
@@ -215,6 +215,18 @@ export function watchModifiers(element, actor) {
     count();
   };
   for (const input of element.querySelectorAll("[name^=status-]")) input.addEventListener("change", count);
+  return update;
+}
+
+/** Name the character's Specialisations in the chosen skill beside their die. The player decides whether one fits, so the die isn't ticked for them. */
+export function watchSpecialisations(element, actor, fixedSkill) {
+  const line = element.querySelector("[data-names=specialisation]");
+  const picker = element.querySelector("select[name=skill]");
+  const update = () => {
+    const names = (actor.system.specialisations ?? []).filter(({ skill }) => skill === (picker?.value ?? fixedSkill)).map(({ name }) => name);
+    line.textContent = names.length ? say("Specialisation.Yours", { list: names.join(", ") }) : "";
+  };
+  picker?.addEventListener("change", update);
   return update;
 }
 

@@ -1,19 +1,19 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.20.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, and XP with a log of each session.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.21.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session.
 
 The **character sheet** has four tabs, below the name and the character sentence:
 
 - **Play:** pools, Edge, Effort Level, Tychē Points, Refresh, armour, Resist, Treat, Rest and skills
 - **Harm:** statuses, the Dying clock and Scars. The tab shows how many statuses there are, or **Harm: Dying** while the clock runs.
-- **Character:** tags, Beliefs, Goal, Instinct and XP
+- **Character:** tags, Specialisations, Beliefs, Goal, Instinct, XP and Advances
 - **Abilities:** the character's abilities, and the button that adds more
 
 The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
-The **Adversary** sheet follows the book's card. On its **Setup** tab, choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. The **Play** tab has the rest of the card. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. As with PLAYTEST notes, a player who can read Foundry's data can still find the rest of a shared adversary.
+The **Adversary** sheet follows the book's card. On its **Setup** tab, choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. The **Play** tab has the rest of the card. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. A player who can read Foundry's data can still find the rest.
 
 **Buy an Effect** appears on the chat card while a successful roll has Power left:
 
@@ -49,7 +49,7 @@ New day reads Foundry's world clock, so it works with calendar modules that use 
 
 **Tier 6.** When a character's harmful status reaches tier 6, the GM gets a private chat card. **Settle** asks what the status does, whether the character gains a Scar, and whether they're Dying. Nothing changes until the GM confirms. Taken Out ticks **Out** in the conflict window for a character who is in the conflict. A GM must be logged in when the status changes, or no card is posted. Characters who were already at tier 6 before version 0.18.0 get no card.
 
-**Scars** have their own list on the character sheet, each with a pool and wording. A Scar without wording shows **Scar to be named** until someone fills it in. Tier 6 gives one Scar in each scene, and **End scene** resets that limit. The GM can still give another. A fourth Scar posts a notice that the character retires, and locks nothing. Remove a Scar by hand when an Advance or an ability does so. You still handle other permanent harm yourself.
+**Scars** have their own list on the character sheet, each with a pool and wording. A Scar without wording shows **Scar to be named** until someone fills it in. Tier 6 gives one Scar in each scene, and **End scene** resets that limit. A fourth Scar posts a notice that the character retires, and locks nothing. An Advance can remove a Scar. If an ability does so, remove it by hand. You still handle other permanent harm yourself.
 
 **Dying** starts a clock with 3 segments, which everyone sees in the Clocks window and on the sheet beside the injury. Only the GM can change it. The clock starts from the tier 6 card, or from **Start Dying** on the sheet:
 
@@ -119,7 +119,15 @@ When the conflict is over, the GM clicks **Settle**. It can be opened at any tim
 
 **Close Settle** goes back to the conflict. **End conflict** clears the window, and warns you if the result wasn't recorded.
 
-**Beliefs, Goal, Instinct and XP** are on the character sheet. The player and the GM can edit them at any time. The sheet says when there are 6 XP, enough for an Advance. You still make the Advance and subtract its XP yourself.
+**Beliefs, Goal, Instinct and XP** are on the character sheet. The player and the GM can edit them at any time. The sheet says when there are 6 XP, enough for an Advance.
+
+**Take an Advance** on the Character tab turns on at 6 XP, for the character's player and the GM:
+
+1. **Choose.** The window lists the book's 15 options, with a reason beside each one that isn't open. Playbook and Focus abilities need the entry dragged onto the sheet.
+2. **Check.** It shows everything that will change. Nothing is saved until you click **Confirm**.
+3. **Confirm.** It takes 6 XP and any Refresh, makes the change, adds 1 to **Advances taken** and posts a chat card. It can't be undone, so fix a mistake on the sheet.
+
+You can edit **Advances taken**, which decides what is open, and removing a history line changes nothing else. **Specialisations** can also be added by hand, and the roll window names those for the skill. Veteran abilities come from the compendiums of the system and its modules, and stay on the Abilities tab until you remove them. **Quick Recovery** starts its box ticked in the rest window.
 
 **End session** on the Weal and Woe tracker is for the GM. One window covers the whole table:
 
@@ -128,7 +136,7 @@ When the conflict is over, the GM clicks **Settle**. It can be opened at any tim
 3. **MVP.** Choose one character or nobody. The MVP gets 1 extra Tychē Point the next time they're ticked in **New session**, up to Refresh + 3.
 4. **Confirm.** Nothing changes before this. It adds the XP, clears each accomplished Goal, and posts a chat card. It can't be undone, so fix a mistake on the sheet.
 
-Each session adds a page to the **Session log** journal, titled with the date on the GM's computer. It lists who played, their XP, the Goals they accomplished and the MVP. Players can read it. You can rename the journal, and earlier pages are never changed. Confirming twice on one day gives a warning first, then adds a second page. End session doesn't take the Weal for ending a scene, so click **End scene** as well.
+Each session adds a page to the **Session log** journal, titled with the date on the GM's computer. It lists who played, their XP, the Goals they accomplished and the MVP. Players can read it. Earlier pages are never changed. Confirming twice on one day gives a warning first, then adds a second page. End session doesn't take the Weal for ending a scene, so click **End scene** as well.
 
 ## Install it
 
@@ -182,6 +190,9 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/drop-rules.mjs` | Works out what an entry changes on the sheet |
 | `module/drop.mjs` | Asks for the player's choices, then adds the entry |
 | `module/abilities.mjs` | Shows abilities and runs the window for choosing them |
+| `module/advance-rules.mjs` | Works out which Advances are open and what each one changes |
+| `module/advance.mjs` | Runs the Take an Advance window |
+| `module/advance-lists.mjs` | Shows and edits Specialisations and the Advances history |
 | `module/adversary-model.mjs` | Lists what is saved for an adversary |
 | `module/adversary-sheet.mjs` | Runs the adversary sheet and the short view for players |
 | `module/adversary-rules.mjs` | Holds the Rank and Role numbers and the limits on an adversary's dice |
@@ -236,7 +247,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json`, `lang/en-harm.json`, `lang/en-session.json`, `lang/en-sheet.json` | Hold the words shown on screen, one file for each group of features |
+| `lang/` | Holds the words shown on screen, one file for each group of features |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -251,7 +262,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, clocks, sessions, scenes, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, clocks, sessions, Advances, scenes, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 

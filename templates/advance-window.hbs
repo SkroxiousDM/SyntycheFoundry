@@ -1,0 +1,32 @@
+<p class="hint">{{localize "SYNTYCHE.Advance.Timing"}}</p>
+<p class="hint"><strong>{{status}}</strong></p>
+<fieldset class="options">
+  <legend>{{localize "SYNTYCHE.Advance.Choose"}}</legend>
+  {{#each options}}
+  <div class="option">
+    <label class="{{#if reason}}shut{{/if}}">
+      <input type="radio" name="option" value="{{id}}" {{#if reason}}disabled{{/if}} {{#if chosen}}checked{{/if}}>
+      <span><strong>{{label}}</strong> <small>{{gain}} {{opens}}</small>{{#if reason}} <span class="reason">{{reason}}</span>{{/if}}</span>
+    </label>
+    {{#if chosen}}
+    <div class="choices">
+      {{#if choices}}
+      <label class="row"><span>{{choiceLabel}}</span>
+        <select name="choice">
+          <option value="">{{localize "SYNTYCHE.Drop.Choose"}}</option>
+          {{#each choices}}
+          {{#if label}}<optgroup label="{{label}}">{{/if}}
+          {{#each rows}}<option value="{{id}}" {{#unless open}}disabled{{/unless}} {{#if chosen}}selected{{/if}}>{{label}}</option>{{/each}}
+          {{#if label}}</optgroup>{{/if}}
+          {{/each}}
+        </select>
+      </label>
+      {{/if}}
+      {{#if wordsLabel}}<label class="row"><span>{{wordsLabel}}</span><input type="text" name="words" value="{{words}}" autocomplete="off"></label>{{/if}}
+      {{#if reminder}}<p class="hint">{{reminder}}</p>{{/if}}
+      {{{ability}}}
+    </div>
+    {{/if}}
+  </div>
+  {{/each}}
+</fieldset>

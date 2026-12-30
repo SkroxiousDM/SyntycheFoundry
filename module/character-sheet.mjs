@@ -1,5 +1,7 @@
 // The character sheet window. Its layout is in templates/character-sheet.hbs.
 import { ABILITY_TEMPLATE, chooseAbilities, chosenAbilities, heldEntries } from "./abilities.mjs";
+import { takeAdvance } from "./advance.mjs";
+import { changeRecords, historyRows, specialisationContext } from "./advance-lists.mjs";
 import { MAX_EDGE, MAX_EFFORT_LEVEL, MAX_REFRESH, MAX_SKILL, POOLS, SKILLS, TAGS } from "./data-models.mjs";
 import { addEntry } from "./drop.mjs";
 import { DYING_TEMPLATE, mortalInjuries, showDying, startDying } from "./dying.mjs";
@@ -34,6 +36,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       resist: CharacterSheet.#onResist,
       rest: CharacterSheet.#onRest,
       treat: CharacterSheet.#onTreat,
+      takeAdvance: CharacterSheet.#onTakeAdvance,
       startDying: CharacterSheet.#onStartDying,
       openTracker: () => openTracker()
     }
@@ -71,6 +74,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       tags: TAGS.map(id => ({ id, ...system.tags[id] })),
       beliefs: BELIEFS.map(id => ({ id, label: say(`Belief.${id}`), text: system.beliefs?.[id] ?? "" })),
       canAdvance: system.xp >= ADVANCE_COST,
+      history: historyRows(system.advances?.history),
+      specialisations: specialisationContext(system.specialisations, this.isEditable),
+      canEdit: this.isEditable,
       sentence: Object.fromEntries(Object.entries(held).map(([type, entry]) => [type, Boolean(entry)])),
       abilities: chosenAbilities(this.document),
       statuses,
@@ -137,6 +143,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.isEditable && openTreat(this.document);
   }
 
+  /** Open the window that spends 6 XP on an Advance. */
+  static #onTakeAdvance() {
+    return this.isEditable && takeAdvance(this.document);
+  }
+
   static #onStartDying() {
     return startDying(this.document);
   }
@@ -150,11 +161,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return heldEntries(this.document)[target.dataset.type]?.sheet.render(true);
   }
 
-  /** Add, change or remove a status or a Scar. */
+  /** Add, change or remove a status, a Scar, a Specialisation, a line of the history or a Veteran ability. */
   static #onChangeList(event, target) {
     if (!this.isEditable) return;
     const actor = this.document;
     if (target.dataset.kind === "scar") return changeScars(actor, target.dataset);
+    if (target.dataset.kind !== "status") return changeRecords(actor, target.dataset);
     return changeList(target.dataset, () => actor._source.system.statuses, statuses => actor.update({ "system.statuses": statuses }));
   }
 }

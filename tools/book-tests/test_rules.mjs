@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { OPTIONS, POOL_STEP } from "../../module/advance-rules.mjs";
 import { ACTION_SKILLS, DISPOSITION_SKILLS, interact } from "../../module/conflict-rules.mjs";
 import { thresholdsFor } from "../../module/phase-rules.mjs";
 import { CALL_COST } from "../../module/reserve-rules.mjs";
@@ -77,4 +78,19 @@ test("the XP questions and the cost of an Advance match the book", () => {
   });
   assert.match(book, new RegExp(`${ADVANCE_COST} XP = 1 Advance`));
   assert.match(book, /that player gets \+1 Tychē Point at the next session \(above Refresh, within the cap\)/);
+});
+
+test("the Advances and when they open match the book's table", () => {
+  const book = read("book/docs/2d12System/chapter-2.12-advancement.typ").split("<core-spending-xp>")[1].split("<core-reviewing-beliefs-instincts>")[0];
+  const rows = [...book.matchAll(/^ {2}\[#strong\[(.+?)\]\], \[(.+)\], \[(Any|\d+)\w*\], \[(.+)\],$/gm)];
+  const advances = JSON.parse(read("lang/en-advances.json")).SYNTYCHE.Advance;
+  const names = { ...advances.Option, scar: "Scar" };
+  assert.deepEqual(rows.map(([, name]) => name), Object.keys(OPTIONS).map(id => names[id]));
+  assert.deepEqual(rows.map(([, , , opens]) => (opens === "Any" ? 1 : Number(opens))), Object.values(OPTIONS));
+  const costs = Object.fromEntries(rows.map(([, name, , , cost]) => [name, cost]));
+  for (const id of ["playbook", "focus2", "focus3"]) assert.equal(costs[names[id]], "★: 1 Refresh");
+  assert.equal(costs["Veteran ability"], "1 Refresh (★: 2)");
+  assert.match(book, new RegExp(`\\+${POOL_STEP} to one pool's maximum`));
+  assert.match(book, /at least 4 abilities from that playbook\. One per character/);
+  assert.match(book, /a purchase can't take it below 1/);
 });

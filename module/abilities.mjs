@@ -23,12 +23,14 @@ export function abilityView(ability, type) {
   };
 }
 
-/** The abilities the character has, in the book's order. */
+/** The abilities the character has, in the book's order, then any Veteran abilities. */
 export function chosenAbilities(actor) {
   const { playbook, focus } = heldEntries(actor);
-  return [playbook, focus].filter(Boolean).flatMap(entry =>
+  const own = [playbook, focus].filter(Boolean).flatMap(entry =>
     entry.system.abilities.filter(ability => actor.system.abilities.includes(ability.id))
       .map(ability => ({ ...abilityView(ability, entry.type), from: entry.name })));
+  const veterans = (actor.system.veterans ?? []).map(ability => ({ ...abilityView(ability, "playbook"), from: say("Advance.VeteranFrom", { playbook: ability.from }), veteran: true }));
+  return [...own, ...veterans];
 }
 
 /** Let the player tick the abilities the character has. */

@@ -63,6 +63,7 @@ const { GRADES, OUTCOMES: SETTLED, TERMS } = await import("../module/settle-rule
 const { EFFECTS, MARKERS } = await import("../module/effect-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { BELIEFS, QUESTIONS } = await import("../module/session-rules.mjs");
+const { OPTIONS } = await import("../module/advance-rules.mjs");
 const { RESTS } = await import("../module/rest-rules.mjs");
 const { RECOVERIES } = await import("../module/track-rules.mjs");
 const { ADVERSARY_TABS, CHARACTER_TABS } = await import("../module/tabs.mjs");
@@ -176,9 +177,15 @@ function checkForm(type, text, groups) {
   return paths.length;
 }
 
+test("the formatted text in a character's Veteran abilities is listed in the manifest", () => {
+  const { element } = CONFIG.Actor.dataModels.character.defineSchema().veterans;
+  const formatted = Object.entries(element.fields).filter(([, field]) => field instanceof HTMLField).map(([name]) => `veterans.*.${name}`);
+  assert.deepEqual(manifest.documentTypes.Actor.character.htmlFields, formatted);
+});
+
 test("every form field on the sheets is saved", () => {
   assert.equal(TAGS.length, 12);
-  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS, beliefs: BELIEFS }), 83);
+  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS, beliefs: BELIEFS }), 85);
   const groups = { ratings: RATINGS, powerTags: POWER_TAGS, weaknessTags: WEAKNESS_TAGS };
   assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 50);
 });
@@ -198,7 +205,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -206,6 +213,12 @@ test("every phrase in the templates and code has English text", () => {
   // Phrases whose last word is filled in while the system runs.
   const groups = {
     Pool: POOLS,
+    "Advance.Option": Object.keys(OPTIONS),
+    "Advance.Gain": Object.keys(OPTIONS),
+    "Advance.Pick": ["skill", "specialisation", "pool", "edge", "tag", "scar", "playbook", "focus2", "focus3", "veteran", "capstone"],
+    "Advance.Words": ["specialisation", "tag"],
+    "Advance.Reminder": ["pool", "scar", "refresh"],
+    "Advance.Reason": ["xp", "option", "choice", "words", "sameTag", "opens", "skillsFull", "pyramid", "noSkill", "edgeFull", "noScar", "quickTaken", "refreshFull", "effortHeld", "effortFirst", "capstoneHeld", "capstoneNeeds", "noFocus", "noPlaybook", "noOthers", "noneLeft", "refreshLow"],
     Belief: BELIEFS,
     Tab: [...CHARACTER_TABS, ...ADVERSARY_TABS],
     "Session.Question": Object.keys(QUESTIONS),

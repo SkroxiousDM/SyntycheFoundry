@@ -37,7 +37,7 @@ test("each tab holds what was agreed", () => {
   const holds = [
     [tabs.play, ["system.pools", "system.effortLevel", "system.tyche.value", "system.armour.value", "system.skills", 'data-action="resist"', 'data-action="treat"', 'data-action="rest"']],
     [tabs.harm, ["list.hbs\" statuses", "list.hbs\" scars", "dying.hbs", "startDying"]],
-    [tabs.character, ["system.tags", "system.beliefs", "system.goal", "system.instinct", "system.xp"]],
+    [tabs.character, ["system.tags", "system.beliefs", "system.goal", "system.instinct", "system.xp", "list.hbs\" specialisations", "system.advances.taken", "system.quickRecovery", "takeAdvance"]],
     [tabs.abilities, ["chooseAbilities"]],
     [card.play, ["system.threat", "system.shrugs", "system.bodies", "system.ratings", "system.harm", "system.powerTags", "system.weaknessTags", "useSpecial", "system.tell", "list.hbs\" statuses"]],
     [card.setup, ["system.kind\"", "system.rank", "system.role\"", "system.boss", "system.desperate", "system.strong\"", "system.poor", "fillCard"]]
