@@ -1,4 +1,4 @@
-// The Rest button: the roll, the window that splits the recovered points, the Fourth rest, and the GM's New day.
+// The Rest button: the roll, the window that splits the recovered points, and the Fourth rest.
 import { getConflict } from "./conflict-store.mjs";
 import { SIDES } from "./conflict-rules.mjs";
 import { POOLS } from "./data-models.mjs";
@@ -172,23 +172,4 @@ async function finishFourth(actor, ended) {
   const lines = [say("Rest.Full"), ...describeChanges(actor, { ...plan, pools: {} }), say("Rest.CycleOver")];
   await save(actor, plan, 0);
   await post(actor, { name: actor.name, rest: RESTS.at(-1), result: "", lines, open: false });
-}
-
-/* ---- New day ---- */
-
-/** Start every character's rest cycle again. The GM decides when a new day begins. */
-export async function newDay() {
-  if (!game.user.isGM) return;
-  const sure = await DialogV2.confirm({
-    classes: ["syntyche"],
-    window: { title: say("Tracker.NewDay") },
-    content: `<p>${say("Rest.NewDayHint")}</p>`,
-    rejectClose: false
-  });
-  if (!sure) return;
-  for (const actor of game.actors.filter(({ type }) => type === "character")) {
-    const { taken, points } = actor.system.rest;
-    if (taken || points) await actor.update({ "system.rest.taken": 0, "system.rest.points": 0, "system.rest.message": "" });
-  }
-  ui.notifications.info(say("Rest.NewDayDone"));
 }
