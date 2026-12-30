@@ -14,6 +14,22 @@ export function addMark(marks, tier) {
   return box ? [...marks, box].sort((a, b) => a - b) : marks;
 }
 
+/** Mark an entry's track. Harm that raises an injury's tier also loses the days it has spent healing (Core Rules §6.6). */
+export function markEntry(entry, tier) {
+  const marks = addMark(entry.marks, tier);
+  return { ...entry, marks, ...(entry.days && levelOf(marks) > levelOf(entry.marks) && { days: 0 }) };
+}
+
+/** The ways a harmful status can recover (Core Rules §6.5). The sheet calls this its kind. */
+export const RECOVERIES = ["temporary", "depletion", "injury", "affliction"];
+
+export const readRecovery = value => (RECOVERIES.includes(value) ? value : "");
+
+/** How a status recovers, or "" if nobody has said. A running-dry status is Depletion unless someone says otherwise. */
+export function recoveryOf({ helpful, recovery, pool }) {
+  return helpful ? "" : readRecovery(recovery) || (pool ? "depletion" : "");
+}
+
 /** Reduce a track: move every mark left, and drop the marks that go below box 1. */
 export function shiftMarks(marks, tiers) {
   return marks.map(box => box - tiers).filter(box => box >= 1);
