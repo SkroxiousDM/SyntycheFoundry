@@ -1,6 +1,7 @@
 // The Settle part of the conflict window, and the journal page and chat card it makes. The layouts are in templates/settle*.hbs.
 import { SIDES } from "./conflict-rules.mjs";
 import { getConflict, requestChange } from "./conflict-store.mjs";
+import { addPage, today } from "./journal.mjs";
 import { GRADES, OUTCOMES, TERMS, recordState, resultOf, withTerms } from "./settle-rules.mjs";
 import { hasWaiting } from "./volley-rules.mjs";
 import { say } from "./words.mjs";
@@ -42,21 +43,6 @@ export function settleContext(conflict, isGM, typed) {
   };
 }
 
-/** The date on the GM's computer, such as 2026-12-28. */
-function today() {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(part => String(part).padStart(2, "0")).join("-");
-}
-
-/** The journal that holds every result. A flag marks it, so the GM can rename it. */
-async function findJournal() {
-  return game.journal.find(({ flags }) => flags?.[SYSTEM]?.results) ?? getDocumentClass("JournalEntry").create({
-    name: say("Settle.Journal"),
-    ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER },
-    flags: { [SYSTEM]: { results: true } }
-  });
-}
-
 /** Update the page from last time, or add one. A page the GM deleted is made again. */
 async function savePage(conflict, content) {
   const { page: last } = conflict.settle;
@@ -65,18 +51,7 @@ async function savePage(conflict, content) {
     await old.update({ "text.content": content });
     return old;
   }
-  const journal = await findJournal();
-  if (!journal) return null;
-  const pages = [...journal.pages];
-  const base = `${conflict.type.trim() || say("Conflict.Title")}, ${today()}`;
-  let name = base;
-  for (let copy = 2; pages.some(page => page.name === name); copy++) name = `${base} (${copy})`;
-  const [page] = await journal.createEmbeddedDocuments("JournalEntryPage", [{
-    name, type: "text",
-    text: { content, format: CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML },
-    sort: Math.max(0, ...pages.map(({ sort }) => sort)) + CONST.SORT_INTEGER_DENSITY
-  }]);
-  return page;
+  return addPage("results", say("Settle.Journal"), { name: `${conflict.type.trim() || say("Conflict.Title")}, ${today()}`, content });
 }
 
 /** Update the card from last time, or post one that everyone can see. */
