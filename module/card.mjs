@@ -1,7 +1,7 @@
 // The chat card for a roll, and the buttons that spend points on it.
 import { POOLS, TAGS } from "./data-models.mjs";
 import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severityLeft, skipsEffects } from "./card-rules.mjs";
-import { EFFECT_STEPS, askEffect, changeEffects, confirmSkip, effectButtons, effectLines } from "./effects.mjs";
+import { EFFECT_STEPS, askEffect, changeEffects, confirmSkip, effectButtons, effectLines, watchSceneHints } from "./effects.mjs";
 import { inLine } from "./line.mjs";
 import { addRunningDry, findRunningDry, recoveryChoices, statusName } from "./lists.mjs";
 import { edgeOf } from "./resist-rules.mjs";
@@ -19,6 +19,7 @@ const { renderTemplate } = foundry.applications.handlebars;
 export function registerCards() {
   CONFIG.queries[REQUEST] = (request, { user } = {}) => inLine(() => spend(request, user));
   Hooks.on("renderChatMessageHTML", addButtons);
+  watchSceneHints();
 }
 
 /** Set by conflict-rolls.mjs: runs after someone changes a card from a conflict. */
@@ -172,6 +173,7 @@ function addButtons(message, html) {
     const note = document.createElement("small");
     note.textContent = text;
     row.append(note);
+    return note;
   };
   const addNote = key => addText(say(`Card.${key}`));
 
