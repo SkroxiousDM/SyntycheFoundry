@@ -194,7 +194,7 @@
       "Stop": {
         "nothing": "This character has no harmful statuses.",
         "kind": "Choose the status's kind first.",
-        "six": "Tier 6 needs special care. Work it out with the GM, then change the sheet by hand.",
+        "six": "Tier 6 needs special care. Work it out with the GM, who can change the sheet by hand or start the Dying clock.",
         "treated": "Ordinary treatment has already lowered this injury. It needs time to heal.",
         "limit": "Ordinary treatment lowers an injury by 1 tier at most.",
         "depletion": "Depletion recovers through rest. Only an ability or item that says so can lower it, through Treat.",
