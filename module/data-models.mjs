@@ -5,7 +5,7 @@ import { RESTS } from "./rest-rules.mjs";
 import { BELIEFS } from "./session-rules.mjs";
 import { MAX_DAYS } from "./treatment-rules.mjs";
 
-const { ArrayField, BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
+const { ArrayField, BooleanField, HTMLField, NumberField, SchemaField, StringField } = foundry.data.fields;
 
 /** The four pools, in the order the character sheet lists them. */
 export const POOLS = ["soma", "metis", "psyche", "pneuma"];
@@ -78,6 +78,22 @@ export function status() {
 /** A Scar without a name is waiting for the player and GM to agree on the words (Core Rules §6.3). */
 const scar = () => new SchemaField({ id: new StringField(), name: new StringField(), pool: new StringField() });
 
+/** One line of the Advances history, in the words the chat card used. The number is the count when it was taken. */
+const advance = () => new SchemaField({ id: words(), number: wholeNumber({ min: 0, initial: 0 }), text: words() });
+
+const specialisation = () => new SchemaField({ id: words(), skill: words(), name: words() });
+
+/** A copy of an ability from another Playbook. "from" is that Playbook's name. The other fields match the abilities in item-models.mjs. */
+function veteran() {
+  const html = () => new HTMLField({ initial: "" });
+  return new SchemaField({
+    id: words(), name: words(), tier: words(), from: words(),
+    major: new BooleanField(), capstone: new BooleanField(),
+    trigger: html(), cost: html(), benefit: html(), limit: html(),
+    modules: new ArrayField(words()), gmNotes: new ArrayField(words())
+  });
+}
+
 /** One Dying clock. See dying-rules.mjs for what each field means. */
 function dying() {
   return new SchemaField({
@@ -108,8 +124,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       goal: words(),
       instinct: words(),
       xp: wholeNumber({ min: 0, initial: 0 }),
+      // Advances taken decides which options are open. The history is only a record, so the two can differ (Core Rules §12.2).
+      advances: new SchemaField({ taken: wholeNumber({ min: 0, initial: 0 }), history: new ArrayField(advance()) }),
+      specialisations: new ArrayField(specialisation()), // Core Rules §3.3.
+      quickRecovery: new BooleanField(),
       mvp: new BooleanField(), // Whether the next New session gives an extra Tychē Point.
       abilities: new ArrayField(new StringField()), // The ids of the Playbook and Focus abilities the character has.
+      veterans: new ArrayField(veteran()), // Kept apart from "abilities", which holds only ids from the character's own Playbook and Focus.
       statuses: new ArrayField(status()),
       scars: new ArrayField(scar()),
       scarred: new BooleanField(), // Whether tier 6 has already given a Scar in this scene.
