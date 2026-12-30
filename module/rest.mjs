@@ -44,7 +44,7 @@ async function startRest(actor) {
   const isFourth = rest === "fourth";
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate(`${TEMPLATES}/rest-window.hbs`, {
-    text: say(`Rest.Text.${rest}`), isFourth, reminders: reminders(actor, rest),
+    text: say(`Rest.Text.${rest}`), isFourth, quick: actor.system.quickRecovery, reminders: reminders(actor, rest),
     dry: isFourth ? actor.system.statuses.filter(isDry).map(status => ({ id: status.id, label: statusName(status) })) : []
   });
   const answers = await DialogV2.input({
