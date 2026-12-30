@@ -1,4 +1,7 @@
 // What Foundry saves for a character. Adversaries use some of the same fields; see adversary-model.mjs.
+import { MAX_ARMOUR } from "./resist-rules.mjs";
+import { RESTS } from "./rest-rules.mjs";
+
 const { ArrayField, BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
 
 /** The four pools, in the order the character sheet lists them. */
@@ -77,7 +80,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       skills: new SchemaField(Object.fromEntries(Object.keys(SKILLS).map(id => [id, skill()]))),
       tags: new SchemaField(Object.fromEntries(TAGS.map(id => [id, tag()]))),
       abilities: new ArrayField(new StringField()), // The ids of the Playbook and Focus abilities the character has.
-      statuses: new ArrayField(status())
+      statuses: new ArrayField(status()),
+      armour: new SchemaField({ value: wholeNumber({ min: 0, max: MAX_ARMOUR, initial: 0 }), note: new StringField(), damaged: new BooleanField() }),
+      // How many rests the character has had in this cycle, and a recovery roll whose points haven't been split yet.
+      rest: new SchemaField({ taken: wholeNumber({ min: 0, max: RESTS.length - 1, initial: 0 }), points: wholeNumber({ min: 0, initial: 0 }), message: new StringField() })
     };
   }
 }
