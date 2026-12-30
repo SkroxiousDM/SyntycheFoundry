@@ -1,0 +1,14 @@
+{
+  "SYNTYCHE": {
+    "Tab": {
+      "Label": "Sheet tabs",
+      "play": "Play",
+      "harm": "Harm",
+      "harmCount": "Harm ({count})",
+      "harmDying": "Harm: Dying",
+      "character": "Character",
+      "abilities": "Abilities",
+      "setup": "Setup"
+    }
+  }
+}
