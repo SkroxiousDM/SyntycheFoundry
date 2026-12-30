@@ -1,6 +1,6 @@
 // The rules for buying Effects with Power (Core Rules §5, §10.7). This file doesn't use Foundry, so the tests can check it on its own.
 // A card keeps its Effects in a list. Each one is "waiting" for the GM, "offered" to the player it would harm, "resisting", "applied", "declined" or "cancelled".
-import { addMark, levelOf, shiftMarks } from "./track-rules.mjs";
+import { addMark, levelOf, markEntry, readRecovery, shiftMarks } from "./track-rules.mjs";
 
 /**
  * Every Effect a card can buy.
@@ -11,9 +11,9 @@ import { addMark, levelOf, shiftMarks } from "./track-rules.mjs";
  * ability: In a conflict, an ability has to allow it.
  */
 export const EFFECTS = {
-  attack: { price: 1, fields: ["target", "name", "level", "scope", "ending"], actions: [] },
+  attack: { price: 1, fields: ["target", "name", "level", "recovery", "scope", "ending"], actions: [] },
   enhance: { price: 1, fields: ["target", "name", "level", "scope", "ending"], actions: ["defend", "maneuver"] },
-  restore: { price: 1, fields: ["target", "name", "level"], actions: ["defend"] },
+  restore: { price: 1, fields: ["target", "name", "level", "discount", "ability"], actions: ["defend"] },
   weakenStatus: { price: 1, fields: ["target", "name", "level", "ability"], actions: ["attack", "defend", "feint", "maneuver"], ability: true },
   weakenCondition: { price: 2, fields: ["name", "level", "ability"], actions: ["attack", "defend", "feint", "maneuver"], ability: true },
   suppress: { price: 1, fields: ["target", "name", "ability"], actions: ["attack", "defend", "feint", "maneuver"], ability: true },
@@ -55,7 +55,7 @@ export function effectsFor(card) {
   });
 }
 
-/** Create costs 1 more to outlast the scene. A discount can't take it below 1 (Core Rules §5). */
+/** Create costs 1 more to outlast the scene. A discount on Create or Restore can't take it below 1 (Core Rules §5). */
 export function effectCost({ effect, level = 1, lasting, discount = 0 }) {
   const { price, fields } = EFFECTS[effect];
   const full = price * (fields.includes("level") ? level : 1) + (lasting ? 1 : 0);
@@ -74,7 +74,8 @@ export function readEffect(answers) {
     target: () => ({ uuid: trimmed(answers.target?.uuid), name: trimmed(answers.target?.name) }),
     level: () => whole(answers.level),
     discount: () => Math.max(0, whole(answers.discount)),
-    lasting: () => Boolean(answers.lasting)
+    lasting: () => Boolean(answers.lasting),
+    recovery: () => readRecovery(answers.recovery)
   };
   return { effect, ...Object.fromEntries(fields.map(field => [field, read[field]?.() ?? trimmed(answers[field])])) };
 }
@@ -109,7 +110,9 @@ export const findNamed = (entries, name, test = () => true) => entries.find(entr
 /** Add a tracked entry, or mark the track of the one with the same name (Core Rules §5.1, §5.2). */
 export function addTracked(entries, incoming, level, test) {
   const old = findNamed(entries, incoming.name, test);
-  const entry = old ? { ...old, marks: addMark(old.marks, level) } : { ...incoming, marks: addMark([], level) };
+  const entry = old ? markEntry(old, level) : { ...incoming, marks: addMark([], level) };
+  // New harm can say how an old status recovers, but only if nothing has said so yet.
+  if (old && incoming.recovery && !old.recovery && !old.pool) entry.recovery = incoming.recovery;
   return { entry, entries: old ? entries.map(other => (other === old ? entry : other)) : [...entries, entry] };
 }
 
