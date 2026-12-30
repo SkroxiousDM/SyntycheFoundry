@@ -1,0 +1,15 @@
+<div class="syntyche-roll">
+  <p class="counted">{{points}}</p>
+  <p class="hint">{{localize "SYNTYCHE.Rest.SplitHint"}}</p>
+  {{#each pools}}
+  <label class="row"><span>{{label}}</span><input type="number" name="pool-{{id}}" value="0" min="0" max="{{most}}" step="1"></label>
+  {{/each}}
+  {{#if dry}}
+  <p class="hint">{{localize "SYNTYCHE.Rest.DryHint"}}</p>
+  {{#each dry}}
+  <label class="row"><span>{{label}}</span><input type="number" name="dry-{{id}}" value="0" min="0" max="{{most}}" step="1"></label>
+  {{/each}}
+  {{/if}}
+  <p class="cost" role="status"></p>
+  <p class="problem" role="alert" hidden></p>
+</div>
