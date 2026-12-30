@@ -21,6 +21,7 @@
   {{#if tagNames}}<p>{{localize "SYNTYCHE.Card.Tags"}} {{tagNames}}</p>{{/if}}
   {{#if powerSpent}}<p>{{powerLabel}} {{powerLeft}}</p>{{/if}}
   {{#if commit}}<p><strong>{{commit}}</strong></p>{{/if}}
+  {{#if treat}}<p class="effect">{{treat}}</p>{{/if}}
   {{#each effects}}<p class="effect {{#if gone}}gone{{/if}} {{#if waiting}}waiting{{/if}}"><strong>{{text}}</strong> {{note}}</p>{{/each}}
   {{#if risk}}<p>{{risk}}</p>{{/if}}
   {{#each complications}}<p class="consequence {{#if gone}}gone{{/if}}"><strong>{{label}}</strong>{{#if text}}: {{text}}{{/if}}{{#if note}} ({{note}}){{/if}}</p>{{/each}}
