@@ -7,6 +7,9 @@
   </label>
   <label class="row" data-for="status"><span>{{localize "SYNTYCHE.Ask.Status"}}</span><input type="text" name="name"></label>
   <label class="row" data-for="status"><span>{{localize "SYNTYCHE.Resist.Tier"}}</span><input type="number" name="tier" value="1" min="1" max="6" step="1"></label>
+  <label class="row" data-for="status"><span>{{localize "SYNTYCHE.Kind.Label"}}</span>
+    <select name="recovery">{{#each recoveries}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
   <label class="row" data-for="status"><span>{{localize "SYNTYCHE.List.Scope"}}</span><input type="text" name="scope"></label>
   <label class="row" data-for="status"><span>{{localize "SYNTYCHE.List.Ending"}}</span><input type="text" name="ending"></label>
   {{/if}}
