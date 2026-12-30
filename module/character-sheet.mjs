@@ -11,6 +11,7 @@ import { takeRest } from "./rest.mjs";
 import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
 import { changeScars, scarContext } from "./scars.mjs";
+import { ADVANCE_COST, BELIEFS } from "./session-rules.mjs";
 import { openTreat } from "./treat.mjs";
 import { openTracker } from "./tracker.mjs";
 import { say } from "./words.mjs";
@@ -63,6 +64,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       armour: ["None", "Light", "Heavy"].map((id, value) => ({ value, label: say(`Armour.${id}`), selected: value === system.armour.value })),
       rest: system.rest.points ? say("Rest.Pending", { points: system.rest.points }) : say(`Rest.Next.${nextRest(system.rest.taken)}`),
       tags: TAGS.map(id => ({ id, ...system.tags[id] })),
+      beliefs: BELIEFS.map(id => ({ id, label: say(`Belief.${id}`), text: system.beliefs?.[id] ?? "" })),
+      canAdvance: system.xp >= ADVANCE_COST,
       sentence: Object.fromEntries(Object.entries(held).map(([type, entry]) => [type, Boolean(entry)])),
       abilities: chosenAbilities(this.document),
       statuses,
