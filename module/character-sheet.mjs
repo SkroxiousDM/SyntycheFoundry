@@ -2,6 +2,7 @@
 import { ABILITY_TEMPLATE, chooseAbilities, chosenAbilities, heldEntries } from "./abilities.mjs";
 import { MAX_EDGE, MAX_EFFORT_LEVEL, MAX_REFRESH, MAX_SKILL, POOLS, SKILLS, TAGS } from "./data-models.mjs";
 import { addEntry } from "./drop.mjs";
+import { DYING_TEMPLATE, mortalInjuries, showDying, startDying } from "./dying.mjs";
 import { ITEM_MODELS } from "./item-models.mjs";
 import { LIST_TEMPLATE, changeList, listContext } from "./lists.mjs";
 import { openResist } from "./resist.mjs";
@@ -9,6 +10,7 @@ import { nextRest } from "./rest-rules.mjs";
 import { takeRest } from "./rest.mjs";
 import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
+import { changeScars, scarContext } from "./scars.mjs";
 import { openTreat } from "./treat.mjs";
 import { openTracker } from "./tracker.mjs";
 import { say } from "./words.mjs";
@@ -30,12 +32,13 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       resist: CharacterSheet.#onResist,
       rest: CharacterSheet.#onRest,
       treat: CharacterSheet.#onTreat,
+      startDying: CharacterSheet.#onStartDying,
       openTracker: () => openTracker()
     }
   };
 
   static PARTS = {
-    sheet: { template: "systems/syntyche-2d12/templates/character-sheet.hbs", templates: [LIST_TEMPLATE, ABILITY_TEMPLATE], scrollable: [""] }
+    sheet: { template: "systems/syntyche-2d12/templates/character-sheet.hbs", templates: [LIST_TEMPLATE, ABILITY_TEMPLATE, DYING_TEMPLATE], scrollable: [""] }
   };
 
   /** Gather what the template shows. */
@@ -44,6 +47,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // _source holds the saved values, so the form never saves a calculated one by mistake.
     const { name, system } = this.document._source;
     const held = heldEntries(this.document);
+    const statuses = listContext("status", system.statuses, this.isEditable);
+    // The Dying clock sits beside its injury, or below the list if that injury is gone.
+    const dying = showDying(this.document);
+    const injury = dying && statuses.rows.find(({ id }) => id === dying.status);
+    if (injury) injury.dying = dying;
     return Object.assign(context, {
       name,
       system,
@@ -57,7 +65,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       tags: TAGS.map(id => ({ id, ...system.tags[id] })),
       sentence: Object.fromEntries(Object.entries(held).map(([type, entry]) => [type, Boolean(entry)])),
       abilities: chosenAbilities(this.document),
-      statuses: listContext("status", system.statuses, this.isEditable),
+      statuses,
+      dying: injury ? null : dying,
+      canStartDying: game.user.isGM && !dying && mortalInjuries(system).length > 0,
+      scars: scarContext(system.scars, this.isEditable),
       pools: POOLS.map(pool => ({
         id: pool,
         label: `SYNTYCHE.Pool.${pool}`,
@@ -113,6 +124,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.isEditable && openTreat(this.document);
   }
 
+  static #onStartDying() {
+    return startDying(this.document);
+  }
+
   static #onChooseAbilities() {
     return this.isEditable && chooseAbilities(this.document);
   }
@@ -122,10 +137,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return heldEntries(this.document)[target.dataset.type]?.sheet.render(true);
   }
 
-  /** Add, change or remove a status. */
+  /** Add, change or remove a status or a Scar. */
   static #onChangeList(event, target) {
     if (!this.isEditable) return;
     const actor = this.document;
+    if (target.dataset.kind === "scar") return changeScars(actor, target.dataset);
     return changeList(target.dataset, () => actor._source.system.statuses, statuses => actor.update({ "system.statuses": statuses }));
   }
 }
