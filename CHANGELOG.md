@@ -6,6 +6,15 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Conditions and Truths by scene (2026-12-29)
+
+- Version 0.17.0. Each Condition and Truth applies to one or more scenes, or everywhere. Choose with **Where it applies** when you add or edit one. Existing entries apply everywhere.
+- New entries start on the scene whose list is open. Region and Campaign Truths start as everywhere.
+- The GM's window has a menu for any scene's list, or **All entries**, and each entry says where it applies. Players see only what applies in the active scene, without scene names.
+- Roll windows offer only the Conditions that apply in the active scene, and update when it changes.
+- A Condition or Truth bought with Power links to the scene that is active when the GM clicks **Apply**. Stacking and Weaken use only the Conditions that apply there.
+- With no active scene, only the everywhere entries apply. Deleting a scene keeps its entries, marked **No scene** if they have no other.
+
 ### Added — Progress clocks (2026-12-29)
 
 - Version 0.16.0. **Clocks** on the Weal and Woe tracker opens a window of round clocks with 2 to 16 segments. Player clocks are blue, Danger clocks are red and locked clocks are grey. Everyone sees changes straight away, and only the GM can make them.
