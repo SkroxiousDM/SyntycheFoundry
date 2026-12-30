@@ -6,6 +6,15 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Advances (2026-12-30)
+
+- Version 0.21.0. **Take an Advance** on the Character tab spends 6 XP on any of the book's 15 options, including removing a Scar. The player and the GM can use it once there are 6 XP.
+- The window gives a reason for each option that isn't open and lists what will change. Nothing is saved until **Confirm**, which also posts a chat card for everyone.
+- The Character tab has **Advances taken**, a history of Advances, and a **Quick Recovery** box that starts the one in the rest window ticked. Removing a history line changes nothing else.
+- Specialisations have their own list, which you can also edit by hand. The roll window names those for the chosen skill beside the Specialisation die.
+- Veteran abilities come from the Playbooks in the system's compendiums and those of any module that is turned on. The Abilities tab shows each with its Playbook's name.
+- Existing characters start with 0 Advances taken. Type in the right number, because it decides which options are open.
+
 ### Added — Tabs on the sheets (2026-12-30)
 
 - Version 0.20.0. The character sheet has four tabs: Play, Harm, Character and Abilities. The name and the character sentence stay above them.
