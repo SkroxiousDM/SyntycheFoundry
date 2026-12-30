@@ -572,6 +572,48 @@
   gap: 4px;
 }
 
+/* The tabs on both sheets. Only the open tab scrolls, so the name and the tabs stay in view. */
+.syntyche-sheet .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+}
+
+.syntyche-sheet .tabs button {
+  flex: 1 1 100px;
+  width: auto;
+  margin: 0;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.syntyche-sheet .tabs .active {
+  background: #1f5c3a;
+  color: #fff;
+  font-weight: bold;
+}
+
+.syntyche-sheet > .tab {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 160px;
+  overflow-y: auto;
+}
+
+.syntyche-sheet > .tab:not(.active) {
+  display: none;
+}
+
+.syntyche-sheet > .tab > * {
+  flex: 0 0 auto;
+}
+
 /* The adversary sheet */
 .syntyche-sheet .card-grid {
   display: grid;
@@ -624,7 +666,8 @@
 }
 
 .syntyche-sheet > p,
-.syntyche-sheet > ul {
+.syntyche-sheet > ul,
+.syntyche-sheet > .tab > p {
   margin: 0;
 }
 
