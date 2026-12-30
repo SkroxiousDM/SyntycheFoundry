@@ -91,6 +91,10 @@
       {{/each}}
     </div>
 
+    <h2>{{localize "SYNTYCHE.Specialisation.Heading"}}</h2>
+    <small>{{localize "SYNTYCHE.Specialisation.SheetHint"}}</small>
+    {{> "systems/syntyche-2d12/templates/list.hbs" specialisations}}
+
     <h2>{{localize "SYNTYCHE.Belief.Heading"}}</h2>
     <div class="beliefs">
       {{#each beliefs}}
@@ -104,6 +108,20 @@
       {{#if canAdvance}}<strong>{{localize "SYNTYCHE.Belief.Advance"}}</strong>{{/if}}
       {{#if system.mvp}}<span>{{localize "SYNTYCHE.Belief.MVP"}}</span>{{/if}}
     </div>
+
+    <h2>{{localize "SYNTYCHE.Advance.Heading"}}</h2>
+    <div class="points">
+      <label><span>{{localize "SYNTYCHE.Advance.Taken"}}</span><input type="number" name="system.advances.taken" value="{{system.advances.taken}}" min="0" step="1"></label>
+      <label><input type="checkbox" name="system.quickRecovery" {{#if system.quickRecovery}}checked{{/if}}> {{localize "SYNTYCHE.Advance.Option.quick"}}</label>
+      <button type="button" data-action="takeAdvance" {{#unless canAdvance}}disabled{{/unless}}>{{localize "SYNTYCHE.Advance.Button"}}</button>
+    </div>
+    <ul class="history">
+      {{#each history}}
+      <li><span>{{text}}</span>{{#if @root.canEdit}}<button type="button" data-action="changeList" data-change="remove" data-kind="advance" data-id="{{id}}" aria-label="{{label}}">{{localize "SYNTYCHE.List.Remove"}}</button>{{/if}}</li>
+      {{else}}
+      <li>{{localize "SYNTYCHE.Advance.NoHistory"}}</li>
+      {{/each}}
+    </ul>
   </section>
 
   <section class="tab {{#if tabs.open.abilities}}active{{/if}}" data-group="main" data-tab="abilities">
@@ -113,6 +131,7 @@
       <details data-id="{{id}}">
         <summary>{{title}} <small>{{from}}</small></summary>
         {{> "systems/syntyche-2d12/templates/ability.hbs" this}}
+        {{#if veteran}}{{#if @root.canEdit}}<button type="button" data-action="changeList" data-change="remove" data-kind="veteran" data-id="{{id}}">{{localize "SYNTYCHE.List.Remove"}}</button>{{/if}}{{/if}}
       </details>
       {{else}}
       <p>{{localize "SYNTYCHE.Ability.None"}}</p>
