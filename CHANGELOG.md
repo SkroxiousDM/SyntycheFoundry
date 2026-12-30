@@ -6,6 +6,15 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Progress clocks (2026-12-29)
+
+- Version 0.16.0. **Clocks** on the Weal and Woe tracker opens a window of round clocks with 2 to 16 segments. Player clocks are blue, Danger clocks are red and locked clocks are grey. Everyone sees changes straight away, and only the GM can make them.
+- New clocks start hidden. The GM shows or hides each one, and can write a note that players never see on screen.
+- The GM fills a Danger clock with **Spend 1 Woe** or **Tick free**. Removing a segment that Woe paid for gives the Woe back.
+- **Tick a clock** now fills the clock the buyer picks. A player's purchase waits for the GM's **Apply**. One purchase can fill up to 16 segments, instead of 12. A typed name is still only noted.
+- Two clocks can race side by side. A clock can also open another: the second stays locked until the first is full and the GM clicks **Open**.
+- A chat card appears when a visible clock fills, and when the GM shows or opens a clock.
+
 ### Added — Treatment and healing (2026-12-29)
 
 - Version 0.15.0. **Treat** on the character sheet offers a roll, routine care, or an ability or item. A player's routine care and abilities wait for the GM's answer. A successful roll counts as care and can buy Restore.
