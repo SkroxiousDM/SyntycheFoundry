@@ -1,4 +1,4 @@
-<div class="syntyche-sheet">
+<div class="syntyche-sheet tabbed">
   <label class="name">
     <span>{{localize "SYNTYCHE.Sheet.Name"}}</span>
     <input type="text" name="name" value="{{name}}" required>
@@ -16,98 +16,108 @@
   </div>
   <small>{{localize "SYNTYCHE.Sheet.DropHint"}}</small>
 
-  <h2>{{localize "SYNTYCHE.Sheet.PoolsAndEdge"}}</h2>
-  <div class="pools">
-    {{#each pools}}
-    <fieldset>
-      <legend>{{localize label}}</legend>
-      <label><span>{{localize "SYNTYCHE.Pool.Current"}}</span><input type="number" name="system.pools.{{id}}.value" value="{{value}}" min="0" step="1"></label>
-      <label><span>{{localize "SYNTYCHE.Pool.Max"}}</span><input type="number" name="system.pools.{{id}}.max" value="{{max}}" min="0" step="1"></label>
-      <label><span>{{localize "SYNTYCHE.Pool.Edge"}}</span><input type="number" name="system.pools.{{id}}.edge" value="{{edge}}" max="{{@root.maxEdge}}" step="1"></label>
-    </fieldset>
-    {{/each}}
-  </div>
+  {{> "systems/syntyche-2d12/templates/tabs.hbs" tabs}}
 
-  <div class="points">
-    <label><span>{{localize "SYNTYCHE.Sheet.EffortLevel"}}</span><input type="number" name="system.effortLevel" value="{{system.effortLevel}}" min="1" max="{{maxEffortLevel}}" step="1"></label>
-    <label><span>{{localize "SYNTYCHE.Sheet.TychePoints"}}</span><input type="number" name="system.tyche.value" value="{{system.tyche.value}}" min="0" max="{{maxTyche}}" step="1"></label>
-    <label><span>{{localize "SYNTYCHE.Sheet.Refresh"}}</span><input type="number" name="system.tyche.refresh" value="{{system.tyche.refresh}}" min="1" max="{{maxRefresh}}" step="1"></label>
-    <button type="button" data-action="openTracker">{{localize "SYNTYCHE.Tracker.Title"}}</button>
-  </div>
+  <section class="tab {{#if tabs.open.play}}active{{/if}}" data-group="main" data-tab="play">
+    <h2>{{localize "SYNTYCHE.Sheet.PoolsAndEdge"}}</h2>
+    <div class="pools">
+      {{#each pools}}
+      <fieldset>
+        <legend>{{localize label}}</legend>
+        <label><span>{{localize "SYNTYCHE.Pool.Current"}}</span><input type="number" name="system.pools.{{id}}.value" value="{{value}}" min="0" step="1"></label>
+        <label><span>{{localize "SYNTYCHE.Pool.Max"}}</span><input type="number" name="system.pools.{{id}}.max" value="{{max}}" min="0" step="1"></label>
+        <label><span>{{localize "SYNTYCHE.Pool.Edge"}}</span><input type="number" name="system.pools.{{id}}.edge" value="{{edge}}" max="{{@root.maxEdge}}" step="1"></label>
+      </fieldset>
+      {{/each}}
+    </div>
 
-  <div class="points">
-    <label><span>{{localize "SYNTYCHE.Armour.Label"}}</span><select name="system.armour.value" data-dtype="Number">{{#each armour}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-    <label class="wide"><span>{{localize "SYNTYCHE.Armour.Note"}}</span><input type="text" name="system.armour.note" value="{{system.armour.note}}"></label>
-    <label><input type="checkbox" name="system.armour.damaged" {{#if system.armour.damaged}}checked{{/if}}> {{localize "SYNTYCHE.Armour.Damaged"}}</label>
-  </div>
-  <small>{{localize "SYNTYCHE.Armour.Hint"}}</small>
-  <div class="points rest">
-    <button type="button" data-action="resist">{{localize "SYNTYCHE.Resist.SheetButton"}}</button>
-    <button type="button" data-action="treat">{{localize "SYNTYCHE.Treat.Button"}}</button>
-    <button type="button" data-action="rest">{{localize "SYNTYCHE.Rest.Button"}}</button>
-    <span>{{rest}}</span>
-  </div>
+    <div class="points">
+      <label><span>{{localize "SYNTYCHE.Sheet.EffortLevel"}}</span><input type="number" name="system.effortLevel" value="{{system.effortLevel}}" min="1" max="{{maxEffortLevel}}" step="1"></label>
+      <label><span>{{localize "SYNTYCHE.Sheet.TychePoints"}}</span><input type="number" name="system.tyche.value" value="{{system.tyche.value}}" min="0" max="{{maxTyche}}" step="1"></label>
+      <label><span>{{localize "SYNTYCHE.Sheet.Refresh"}}</span><input type="number" name="system.tyche.refresh" value="{{system.tyche.refresh}}" min="1" max="{{maxRefresh}}" step="1"></label>
+      <button type="button" data-action="openTracker">{{localize "SYNTYCHE.Tracker.Title"}}</button>
+    </div>
 
-  <h2>{{localize "SYNTYCHE.Sheet.Skills"}}</h2>
-  <div class="skills">
-    {{#each pools}}
-    <fieldset>
-      <legend>{{localize label}}</legend>
-      {{#each skills}}
-      <div class="skill">
-        <button type="button" data-action="rollSkill" data-skill="{{id}}">{{localize label}}</button>
-        <input type="number" name="system.skills.{{id}}" value="{{rating}}" min="0" max="{{@root.maxSkill}}" step="1" aria-label="{{localize label}}">
+    <div class="points">
+      <label><span>{{localize "SYNTYCHE.Armour.Label"}}</span><select name="system.armour.value" data-dtype="Number">{{#each armour}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label class="wide"><span>{{localize "SYNTYCHE.Armour.Note"}}</span><input type="text" name="system.armour.note" value="{{system.armour.note}}"></label>
+      <label><input type="checkbox" name="system.armour.damaged" {{#if system.armour.damaged}}checked{{/if}}> {{localize "SYNTYCHE.Armour.Damaged"}}</label>
+    </div>
+    <small>{{localize "SYNTYCHE.Armour.Hint"}}</small>
+    <div class="points rest">
+      <button type="button" data-action="resist">{{localize "SYNTYCHE.Resist.SheetButton"}}</button>
+      <button type="button" data-action="treat">{{localize "SYNTYCHE.Treat.Button"}}</button>
+      <button type="button" data-action="rest">{{localize "SYNTYCHE.Rest.Button"}}</button>
+      <span>{{rest}}</span>
+    </div>
+
+    <h2>{{localize "SYNTYCHE.Sheet.Skills"}}</h2>
+    <div class="skills">
+      {{#each pools}}
+      <fieldset>
+        <legend>{{localize label}}</legend>
+        {{#each skills}}
+        <div class="skill">
+          <button type="button" data-action="rollSkill" data-skill="{{id}}">{{localize label}}</button>
+          <input type="number" name="system.skills.{{id}}" value="{{rating}}" min="0" max="{{@root.maxSkill}}" step="1" aria-label="{{localize label}}">
+        </div>
+        {{/each}}
+      </fieldset>
+      {{/each}}
+    </div>
+  </section>
+
+  <section class="tab {{#if tabs.open.harm}}active{{/if}}" data-group="main" data-tab="harm">
+    <h2>{{localize "SYNTYCHE.Sheet.Statuses"}}</h2>
+    <small>{{localize "SYNTYCHE.List.TrackHint"}}</small>
+    {{> "systems/syntyche-2d12/templates/list.hbs" statuses}}
+    {{#if dying}}{{> "systems/syntyche-2d12/templates/dying.hbs" dying}}{{/if}}
+    {{#if canStartDying}}<button type="button" class="start-dying" data-action="startDying">{{localize "SYNTYCHE.Dying.Start"}}</button>{{/if}}
+
+    <h2>{{localize "SYNTYCHE.Scar.Heading"}}</h2>
+    <small>{{localize "SYNTYCHE.Scar.SheetHint"}}</small>
+    {{> "systems/syntyche-2d12/templates/list.hbs" scars}}
+  </section>
+
+  <section class="tab {{#if tabs.open.character}}active{{/if}}" data-group="main" data-tab="character">
+    <h2>{{localize "SYNTYCHE.Sheet.Tags"}}</h2>
+    <div class="tags">
+      {{#each tags}}
+      <div class="tag">
+        <input type="text" name="system.tags.{{id}}.name" value="{{name}}" aria-label="{{localize "SYNTYCHE.Sheet.Tag"}}">
+        <label><input type="checkbox" name="system.tags.{{id}}.burned" {{#if burned}}checked{{/if}}> {{localize "SYNTYCHE.Sheet.Burned"}}</label>
+        {{#if suppressed}}<label><input type="checkbox" name="system.tags.{{id}}.suppressed" checked> {{localize "SYNTYCHE.Adversary.Suppressed"}}</label>{{/if}}
       </div>
       {{/each}}
-    </fieldset>
-    {{/each}}
-  </div>
-
-  <h2>{{localize "SYNTYCHE.Sheet.Tags"}}</h2>
-  <div class="tags">
-    {{#each tags}}
-    <div class="tag">
-      <input type="text" name="system.tags.{{id}}.name" value="{{name}}" aria-label="{{localize "SYNTYCHE.Sheet.Tag"}}">
-      <label><input type="checkbox" name="system.tags.{{id}}.burned" {{#if burned}}checked{{/if}}> {{localize "SYNTYCHE.Sheet.Burned"}}</label>
-      {{#if suppressed}}<label><input type="checkbox" name="system.tags.{{id}}.suppressed" checked> {{localize "SYNTYCHE.Adversary.Suppressed"}}</label>{{/if}}
     </div>
-    {{/each}}
-  </div>
 
-  <h2>{{localize "SYNTYCHE.Belief.Heading"}}</h2>
-  <div class="beliefs">
-    {{#each beliefs}}
-    <label><span>{{label}}</span><textarea name="system.beliefs.{{id}}" rows="2">{{text}}</textarea></label>
-    {{/each}}
-    <label><span>{{localize "SYNTYCHE.Belief.Goal"}}</span><textarea name="system.goal" rows="2">{{system.goal}}</textarea></label>
-    <label><span>{{localize "SYNTYCHE.Belief.Instinct"}}</span><textarea name="system.instinct" rows="2">{{system.instinct}}</textarea></label>
-  </div>
-  <div class="points">
-    <label><span>{{localize "SYNTYCHE.Belief.XP"}}</span><input type="number" name="system.xp" value="{{system.xp}}" min="0" step="1"></label>
-    {{#if canAdvance}}<strong>{{localize "SYNTYCHE.Belief.Advance"}}</strong>{{/if}}
-    {{#if system.mvp}}<span>{{localize "SYNTYCHE.Belief.MVP"}}</span>{{/if}}
-  </div>
+    <h2>{{localize "SYNTYCHE.Belief.Heading"}}</h2>
+    <div class="beliefs">
+      {{#each beliefs}}
+      <label><span>{{label}}</span><textarea name="system.beliefs.{{id}}" rows="2">{{text}}</textarea></label>
+      {{/each}}
+      <label><span>{{localize "SYNTYCHE.Belief.Goal"}}</span><textarea name="system.goal" rows="2">{{system.goal}}</textarea></label>
+      <label><span>{{localize "SYNTYCHE.Belief.Instinct"}}</span><textarea name="system.instinct" rows="2">{{system.instinct}}</textarea></label>
+    </div>
+    <div class="points">
+      <label><span>{{localize "SYNTYCHE.Belief.XP"}}</span><input type="number" name="system.xp" value="{{system.xp}}" min="0" step="1"></label>
+      {{#if canAdvance}}<strong>{{localize "SYNTYCHE.Belief.Advance"}}</strong>{{/if}}
+      {{#if system.mvp}}<span>{{localize "SYNTYCHE.Belief.MVP"}}</span>{{/if}}
+    </div>
+  </section>
 
-  <h2>{{localize "SYNTYCHE.Ability.Heading"}}</h2>
-  <div class="abilities">
-    {{#each abilities}}
-    <details data-id="{{id}}">
-      <summary>{{title}} <small>{{from}}</small></summary>
-      {{> "systems/syntyche-2d12/templates/ability.hbs" this}}
-    </details>
-    {{else}}
-    <p>{{localize "SYNTYCHE.Ability.None"}}</p>
-    {{/each}}
-    <button type="button" data-action="chooseAbilities">{{localize "SYNTYCHE.Ability.Add"}}</button>
-  </div>
-
-  <h2>{{localize "SYNTYCHE.Sheet.Statuses"}}</h2>
-  <small>{{localize "SYNTYCHE.List.TrackHint"}}</small>
-  {{> "systems/syntyche-2d12/templates/list.hbs" statuses}}
-  {{#if dying}}{{> "systems/syntyche-2d12/templates/dying.hbs" dying}}{{/if}}
-  {{#if canStartDying}}<button type="button" class="start-dying" data-action="startDying">{{localize "SYNTYCHE.Dying.Start"}}</button>{{/if}}
-
-  <h2>{{localize "SYNTYCHE.Scar.Heading"}}</h2>
-  <small>{{localize "SYNTYCHE.Scar.SheetHint"}}</small>
-  {{> "systems/syntyche-2d12/templates/list.hbs" scars}}
+  <section class="tab {{#if tabs.open.abilities}}active{{/if}}" data-group="main" data-tab="abilities">
+    <h2>{{localize "SYNTYCHE.Ability.Heading"}}</h2>
+    <div class="abilities">
+      {{#each abilities}}
+      <details data-id="{{id}}">
+        <summary>{{title}} <small>{{from}}</small></summary>
+        {{> "systems/syntyche-2d12/templates/ability.hbs" this}}
+      </details>
+      {{else}}
+      <p>{{localize "SYNTYCHE.Ability.None"}}</p>
+      {{/each}}
+      <button type="button" data-action="chooseAbilities">{{localize "SYNTYCHE.Ability.Add"}}</button>
+    </div>
+  </section>
 </div>

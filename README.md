@@ -1,10 +1,19 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.19.0 has Beliefs, XP and a log of each session, a card for settling tier 6, Scars, the Dying clock, Conditions and Truths for each scene, progress clocks, treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities, statuses, Beliefs, Goal, Instinct and XP. The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.20.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, and XP with a log of each session.
+
+The **character sheet** has four tabs, below the name and the character sentence:
+
+- **Play:** pools, Edge, Effort Level, Tychē Points, Refresh, armour, Resist, Treat, Rest and skills
+- **Harm:** statuses, the Dying clock and Scars. The tab shows how many statuses there are, or **Harm: Dying** while the clock runs.
+- **Character:** tags, Beliefs, Goal, Instinct and XP
+- **Abilities:** the character's abilities, and the button that adds more
+
+The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
-The **Adversary** sheet follows the book's card. Choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. As with PLAYTEST notes, a player who can read Foundry's data can still find the rest of a shared adversary.
+The **Adversary** sheet follows the book's card. On its **Setup** tab, choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. The **Play** tab has the rest of the card. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. As with PLAYTEST notes, a player who can read Foundry's data can still find the rest of a shared adversary.
 
 **Buy an Effect** appears on the chat card while a successful roll has Power left:
 
@@ -168,6 +177,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/data-models.mjs` | Lists what is saved for a character |
 | `module/item-models.mjs` | Lists what is saved for a Descriptor, Playbook or Focus |
 | `module/character-sheet.mjs` | Runs the character sheet window |
+| `module/tabs.mjs` | Prepares the tabs on both sheets |
 | `module/entry-sheet.mjs` | Runs the reading window for an entry |
 | `module/drop-rules.mjs` | Works out what an entry changes on the sheet |
 | `module/drop.mjs` | Asks for the player's choices, then adds the entry |
@@ -226,7 +236,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json`, `lang/en-harm.json`, `lang/en-session.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, the fourth has the words for Resist, armour, rest, treatment and healing, the fifth has the words for clocks, the sixth has the words for linking entries to scenes, the seventh has the words for tier 6, Scars and Dying, and the eighth has the words for Beliefs, XP and sessions |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json`, `lang/en-clocks.json`, `lang/en-scenes.json`, `lang/en-harm.json`, `lang/en-session.json`, `lang/en-sheet.json` | Hold the words shown on screen, one file for each group of features |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
