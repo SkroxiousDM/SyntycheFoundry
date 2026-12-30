@@ -12,6 +12,7 @@ import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
 import { changeScars, scarContext } from "./scars.mjs";
 import { ADVANCE_COST, BELIEFS } from "./session-rules.mjs";
+import { CHARACTER_TABS, TABS_TEMPLATE, harmLabel, pressTabs, scrollAreas, tabContext } from "./tabs.mjs";
 import { openTreat } from "./treat.mjs";
 import { openTracker } from "./tracker.mjs";
 import { say } from "./words.mjs";
@@ -39,8 +40,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   };
 
   static PARTS = {
-    sheet: { template: "systems/syntyche-2d12/templates/character-sheet.hbs", templates: [LIST_TEMPLATE, ABILITY_TEMPLATE, DYING_TEMPLATE], scrollable: [""] }
+    sheet: { template: "systems/syntyche-2d12/templates/character-sheet.hbs", templates: [LIST_TEMPLATE, ABILITY_TEMPLATE, DYING_TEMPLATE, TABS_TEMPLATE], scrollable: scrollAreas(CHARACTER_TABS) }
   };
+
+  /** The tab each person has open is their own, and stays open when the sheet redraws. */
+  tabGroups = { main: "play" };
 
   /** Gather what the template shows. */
   async _prepareContext(options) {
@@ -56,6 +60,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return Object.assign(context, {
       name,
       system,
+      tabs: tabContext(CHARACTER_TABS, this.tabGroups.main, { harm: harmLabel(system) }),
       maxEdge: MAX_EDGE,
       maxSkill: MAX_SKILL,
       maxEffortLevel: MAX_EFFORT_LEVEL,
@@ -80,6 +85,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           .map(id => ({ id, label: `SYNTYCHE.Skill.${id}`, rating: system.skills[id] }))
       }))
     });
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    pressTabs(this);
   }
 
   /** Keep abilities the player opened open when the sheet redraws. */
