@@ -6,6 +6,14 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Tabs on the sheets (2026-12-30)
+
+- Version 0.20.0. The character sheet has four tabs: Play, Harm, Character and Abilities. The name and the character sentence stay above them.
+- The Harm tab counts the character's statuses, such as **Harm (2)**, and says **Harm: Dying** while a Dying clock runs.
+- The adversary sheet has two tabs, Play and Setup. The short view that players see has none.
+- A sheet opens on Play, and stays on the open tab when something on it changes.
+- Nothing saved has changed, so existing characters and adversaries need no conversion.
+
 ### Added — Beliefs, XP and the Session log (2026-12-30)
 
 - Version 0.19.0. The character sheet has boxes for a World, an Other and a Self Belief, a Goal, an Instinct and XP. It says when there is enough XP for an Advance.
