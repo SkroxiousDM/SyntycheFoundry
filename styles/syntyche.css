@@ -398,6 +398,32 @@
   flex: 0 0 auto;
 }
 
+.syntyche-scene .view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.syntyche-scene .view select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A world can have many scenes, so their list scrolls on its own. */
+.syntyche-roll .places .scenes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.syntyche-roll .conditions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .syntyche-scene h2,
 .syntyche-list p {
   margin: 0;
