@@ -31,6 +31,16 @@
   {{/if}}
   <label class="row"><span>{{localize "SYNTYCHE.List.Scope"}}</span><input type="text" name="scope" value="{{scope}}"></label>
   <label class="row"><span>{{localize "SYNTYCHE.List.Ending"}}</span><input type="text" name="ending" value="{{ending}}"></label>
+  {{#if where}}
+  <fieldset class="places">
+    <legend>{{localize "SYNTYCHE.Scene.Applies"}}</legend>
+    <label class="row"><span>{{localize "SYNTYCHE.Scene.Everywhere"}}</span><input type="checkbox" name="everywhere" {{#if where.everywhere}}checked{{/if}}></label>
+    <div class="scenes">
+      {{#each where.scenes}}<label class="row"><span>{{name}}</span><input type="checkbox" name="place-{{id}}" {{#if ticked}}checked{{/if}}></label>{{/each}}
+    </div>
+    <p class="problem" role="alert" hidden></p>
+  </fieldset>
+  {{/if}}
   {{#if pools}}
   <label class="row"><span>{{localize "SYNTYCHE.List.Pool"}}</span>
     <select name="pool"><option value="">{{localize "SYNTYCHE.List.NoPool"}}</option>{{#each pools}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
