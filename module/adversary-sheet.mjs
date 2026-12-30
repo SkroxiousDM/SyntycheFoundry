@@ -7,6 +7,7 @@ import { LIST_TEMPLATE, changeList, listContext } from "./lists.mjs";
 import { isDefeatSpecial } from "./phase-rules.mjs";
 import { actionChoices } from "./phases.mjs";
 import { changeSpecials, costLabel, useSpecial } from "./specials.mjs";
+import { ADVERSARY_TABS, TABS_TEMPLATE, pressTabs, scrollAreas, tabContext } from "./tabs.mjs";
 import { say } from "./words.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -28,8 +29,11 @@ export class AdversarySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   };
 
   static PARTS = {
-    sheet: { template: "systems/syntyche-2d12/templates/adversary-sheet.hbs", templates: [LIST_TEMPLATE], scrollable: [""] }
+    sheet: { template: "systems/syntyche-2d12/templates/adversary-sheet.hbs", templates: [LIST_TEMPLATE, TABS_TEMPLATE], scrollable: scrollAreas(ADVERSARY_TABS) }
   };
+
+  /** The tab each person has open is their own, and stays open when the sheet redraws. */
+  tabGroups = { main: "play" };
 
   /** Only the GM and the adversary's owners see the whole card. Anyone else it is shared with sees the short view. */
   get seesAll() {
@@ -50,6 +54,7 @@ export class AdversarySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return Object.assign(context, {
       name, system, isGroup, weaknesses,
       seesAll: true,
+      tabs: tabContext(ADVERSARY_TABS, this.tabGroups.main),
       editable: this.isEditable,
       listId: `syntyche-${this.document.id}`,
       kinds: KINDS,
@@ -74,6 +79,11 @@ export class AdversarySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       statuses: listContext("status", system.statuses, this.isEditable),
       gmNotes: game.user.isGM ? system.gmNotes : []
     });
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    pressTabs(this);
   }
 
   /** Keep the Role trait's text open when the sheet redraws. */
