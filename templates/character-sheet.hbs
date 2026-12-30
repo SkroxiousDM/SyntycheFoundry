@@ -74,6 +74,20 @@
     {{/each}}
   </div>
 
+  <h2>{{localize "SYNTYCHE.Belief.Heading"}}</h2>
+  <div class="beliefs">
+    {{#each beliefs}}
+    <label><span>{{label}}</span><textarea name="system.beliefs.{{id}}" rows="2">{{text}}</textarea></label>
+    {{/each}}
+    <label><span>{{localize "SYNTYCHE.Belief.Goal"}}</span><textarea name="system.goal" rows="2">{{system.goal}}</textarea></label>
+    <label><span>{{localize "SYNTYCHE.Belief.Instinct"}}</span><textarea name="system.instinct" rows="2">{{system.instinct}}</textarea></label>
+  </div>
+  <div class="points">
+    <label><span>{{localize "SYNTYCHE.Belief.XP"}}</span><input type="number" name="system.xp" value="{{system.xp}}" min="0" step="1"></label>
+    {{#if canAdvance}}<strong>{{localize "SYNTYCHE.Belief.Advance"}}</strong>{{/if}}
+    {{#if system.mvp}}<span>{{localize "SYNTYCHE.Belief.MVP"}}</span>{{/if}}
+  </div>
+
   <h2>{{localize "SYNTYCHE.Ability.Heading"}}</h2>
   <div class="abilities">
     {{#each abilities}}
