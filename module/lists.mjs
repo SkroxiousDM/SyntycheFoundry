@@ -119,12 +119,12 @@ export function readEntry(kind, answers, entry) {
 }
 
 /**
- * Add a tier 1 running-dry status. Each pool has one, so a second time marks the same track (Core Rules §6.2).
+ * Add a running-dry status, at tier 1 unless the cost overran. Each pool has one, so a second time marks the same track (Core Rules §6.2).
  * @returns {object} The new list, and the status that changed.
  */
-export function addRunningDry(statuses, pool, answers) {
+export function addRunningDry(statuses, pool, answers, tier = 1) {
   const old = findRunningDry(statuses, pool);
-  const status = old ? { ...old, marks: addMark(old.marks, 1) } : readEntry("status", { ...answers, pool, level: 1, effect: "harmful" });
+  const status = old ? { ...old, marks: addMark(old.marks, tier) } : readEntry("status", { ...answers, pool, level: tier, effect: "harmful" });
   return { status, statuses: old ? statuses.map(entry => (entry === old ? status : entry)) : [...statuses, status] };
 }
 
