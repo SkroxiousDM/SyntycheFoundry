@@ -29,7 +29,7 @@
     <legend>{{localize "SYNTYCHE.Roll.BonusDice"}}</legend>
     {{#each sources}}
     <div class="row">
-      <span>{{label}} <small>{{hint}}</small></span>
+      <span>{{label}} <small>{{hint}}</small> <strong data-names="{{id}}"></strong></span>
       <span class="boxes">{{#each boxes}}<input type="checkbox" name="{{this}}" aria-label="{{../label}}">{{/each}}</span>
     </div>
     {{/each}}
