@@ -1,4 +1,25 @@
 <div class="syntyche-clocks">
+  {{#if dying}}
+  <div class="group">
+    <h2>{{localize "SYNTYCHE.Dying.Heading"}}</h2>
+    {{#each dying}}
+    <section class="clock">
+      <h3>{{name}}</h3>
+      {{{face}}}
+      <p class="count"><strong>{{count}}</strong> {{localize "SYNTYCHE.Dying.Clock"}}</p>
+      <p class="states"><span>{{state}}</span></p>
+      {{#if injury}}<small>{{injury}}</small>{{/if}}
+      {{#if pace}}<small>{{pace}}</small>{{/if}}
+      {{#if healed}}<p class="gm-note">{{healed}}</p>{{/if}}
+      {{#if buttons}}
+      <div class="buttons">
+        {{#each buttons}}<button type="button" id="syntyche-dying-{{../id}}-{{change}}" data-action="changeDying" data-change="{{change}}" data-id="{{../id}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}
+      </div>
+      {{/if}}
+    </section>
+    {{/each}}
+  </div>
+  {{/if}}
   {{#each groups}}
   <div class="group{{#if race}} race{{/if}}">
     {{#if race}}<h2>{{localize "SYNTYCHE.Clock.Race"}}</h2>{{/if}}
@@ -19,7 +40,7 @@
     {{/each}}
   </div>
   {{else}}
-  <p class="empty">{{empty}}</p>
+  {{#unless dying}}<p class="empty">{{empty}}</p>{{/unless}}
   {{/each}}
   {{#if isGM}}<button type="button" class="add" data-action="addClock">{{localize "SYNTYCHE.Clock.Add"}}</button>{{/if}}
 </div>
