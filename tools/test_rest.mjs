@@ -16,7 +16,8 @@ globalThis.ui = { notifications: { warn: text => warnings.push(text), info: () =
 globalThis.game = {
   i18n: { format, localize: key => (key.startsWith("SYNTYCHE.") ? format(key) : key) }, user: { id: "gm", isGM: true },
   messages: { get: id => messages[id] },
-  settings: { register: () => {}, get: (system, name) => (name === "messageMode" ? "public" : { now: null }) }
+  settings: { register: () => {}, get: (system, name) => (name === "messageMode" ? "public" : { now: null, time: null }), set: async () => {} },
+  time: { worldTime: 0, calendar: null }
 };
 globalThis.getDocumentClass = () => ({ getSpeaker: () => ({}), create: async data => {
   const id = `m${Object.keys(messages).length + 1}`;
@@ -35,7 +36,8 @@ globalThis.foundry = {
 };
 
 const { RESTS, nextRest, planFourth, planSplit, restPoints } = await import("../module/rest-rules.mjs");
-const { newDay, takeRest } = await import("../module/rest.mjs");
+const { takeRest } = await import("../module/rest.mjs");
+const { newDay } = await import("../module/new-day.mjs");
 
 const dry = (id, level, pool = "soma") => ({ id, name: id, helpful: false, marks: [level], scope: "", ending: "", pool });
 beforeEach(() => {
@@ -75,6 +77,13 @@ test("a split can't pass a pool's maximum, a status's tier or the points rolled"
   assert.equal(plan({}, { spent: 3 }).problem, "tier");
   assert.equal(plan({}, { injured: 1 }).problem, "tier"); // Injuries don't recover through rest.
   assert.deepEqual(plan({ soma: 2 }, { spent: 2 }), { pools: { soma: 7 }, statuses: [system.statuses[1]] });
+});
+
+test("only Depletion recovers through rest, whatever caused it", () => {
+  const { system } = kade;
+  system.statuses = [{ ...dry("worn", 1, ""), recovery: "depletion" }, { ...dry("torn", 1), recovery: "injury" }];
+  assert.deepEqual(planFourth(system, ["worn", "torn"]).statuses.map(({ id }) => id), ["torn"]);
+  assert.equal(planSplit(system, { pools: {}, tiers: { torn: 1 } }, 6).problem, "tier");
 });
 
 test("the Fourth rest fills pools without lowering any, and clears only the chosen running-dry statuses", () => {
@@ -121,7 +130,7 @@ test("a double click opens one window", async () => {
 });
 
 test("New day resets the cycle, and an old split window can't be confirmed", async () => {
-  answers = [{}, async () => { answers = [true]; await newDay(); return { "pool-soma": 4 }; }];
+  answers = [{}, async () => { answers = [{ time: "night" }]; await newDay(); return { "pool-soma": 4 }; }];
   await takeRest(kade);
   assert.equal(kade.system.pools.soma.value, 5);
   assert.deepEqual(kade.system.rest, { taken: 0, points: 0, message: "" });

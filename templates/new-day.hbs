@@ -1,0 +1,19 @@
+<div class="syntyche-roll">
+  <p class="hint">{{localize "SYNTYCHE.NewDay.Hint"}}</p>
+  <p class="hint"><strong>{{clock}}</strong></p>
+  <label class="row"><span>{{localize "SYNTYCHE.NewDay.Time"}}</span>
+    <select name="time" autofocus>
+      <option value="night">{{localize "SYNTYCHE.NewDay.Night"}}</option>
+      <option value="days" {{#if isDays}}selected{{/if}}>{{localize "SYNTYCHE.NewDay.FullDays"}}</option>
+    </select>
+  </label>
+  <label class="row" data-for="days"><span>{{localize "SYNTYCHE.NewDay.HowMany"}}</span><input type="number" name="days" value="{{days}}" min="1" max="{{most}}" step="1"></label>
+  {{#if canMove}}<label class="row"><span>{{localize "SYNTYCHE.NewDay.Move"}}</span><input type="checkbox" name="move" {{#if move}}checked{{/if}}></label>{{/if}}
+  {{#if characters}}
+  <fieldset>
+    <legend>{{localize "SYNTYCHE.NewDay.Safe"}}</legend>
+    {{#each characters}}<label class="row"><span>{{name}} {{#if injuries}}<small>{{injuries}}</small>{{/if}}</span><input type="checkbox" name="safe-{{id}}" {{#if safe}}checked{{/if}}></label>{{/each}}
+    <small>{{localize "SYNTYCHE.NewDay.SafeHint"}}</small>
+  </fieldset>
+  {{/if}}
+</div>

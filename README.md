@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.14.0 has Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.15.0 has treatment and healing, Resist and the four rests, a conflict tracker that runs from setup to the agreed terms, with boss phases and reinforcements, an adversary sheet, and a character sheet with the character sentence, pools, Edge, Effort Level, Tychē Points, Refresh, skills, armour, tags, abilities and statuses. The Weal and Woe tracker opens a list of the scene's Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
 Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
@@ -12,7 +12,7 @@ The **Adversary** sheet follows the book's card. Choose a Rank and Role, then pr
 2. **Approve.** A player's Effect holds its Power until the GM clicks **Apply**, **Change** or **Decline**. Declining returns the Power, and the player can take it back until then. Effects the GM buys apply at once.
 3. **Accept.** An Attack on a character waits for its player, who clicks **Accept** to take it all or **Resist** to lower it first. The GM can do either for them, or cancel the harm if an ability stops it.
 
-Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. Discover, Extra Feat, stopping an action and clock ticks are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Applied Effects aren't undone automatically. You still work out what happens at tier 6 yourself.
+Applied Effects update statuses, tags, the scene list and Woe. A status or Condition with the same name stacks on its track. Discover, Extra Feat, stopping an action and clock ticks are only noted on the card, along with anything aimed at someone without a sheet. For a Create discount, or for Weaken in a conflict, name the ability that allows it, and the GM checks it. Restore lowers an injury by 1 tier at most, and can't lower Depletion. If an ability makes it cheaper, type the discount and the ability's name. Applied Effects aren't undone automatically. You still work out what happens at tier 6 yourself.
 
 **Resist** appears on the chat card for harm to a character and for complications. For harm the GM imposes by hand, use **Resist harm** on the character sheet:
 
@@ -22,7 +22,21 @@ Applied Effects update statuses, tags, the scene list and Woe. A status or Condi
 
 What's left of the harm is recorded after the payment. Armour that is used against harm of tier 4 or higher is ticked **Damaged**. Heavy armour takes 1 from Mētis Edge for Effort and Resist, so enter your normal Edge. The system can't tell which injuries were accepted as a payment, so it only reminds you that those can't be Resisted.
 
-**Rest** on the character sheet offers the next of the four rests. For the first three, it rolls, then asks you to split the points among pools and running-dry statuses. Nothing changes until you confirm, and closing the window keeps the roll. The Fourth rest fills every pool and clears the running-dry statuses you tick. **New day** on the Weal and Woe tracker starts everyone's rests again. You still handle healing times, treatment and Scars yourself.
+**Rest** on the character sheet offers the next of the four rests. For the first three, it rolls, then asks you to split the points among pools and Depletion statuses. Nothing changes until you confirm, and closing the window keeps the roll. The Fourth rest fills every pool and clears the Depletion statuses you tick.
+
+Each harmful status has a **Kind**: Temporary, Depletion, Injury, Affliction or Not set. Choose it when you record the harm, or click **Edit** later. A status from running dry starts as Depletion.
+
+**Treat** on the healer's character sheet works on the healer, any character a player owns, and any other character whose sheet you can open. Choose the patient, the status and one of three ways:
+
+- **Roll** opens the normal roll window. A success counts as care, and **Buy an Effect** then offers Restore with the patient and status filled in.
+- **Routine care** asks the GM, who clicks **Remove 1 tier**, **Care only** or **Needs a roll**.
+- **Ability or item** asks the GM to check its text, then click **Apply** or **Don't apply**. The system doesn't count how often an ability is used.
+
+Ordinary treatment lowers an injury by 1 tier, once. The injury is then marked **Treated** until time heals a tier. An injury that has had care is **Ready to heal**. If its cause hasn't stopped, untick that in **Edit**. The GM's own treatment applies at once.
+
+**New day** on the Weal and Woe tracker starts everyone's rests again and heals injuries. The GM chooses one night or a number of full days, and ticks who rested safely. Each tier needs its own time: one night at tier 1, 1 full day at tier 2, 3 at tier 3, and 7 at tiers 4 and 5. Days left over are kept. New harm that raises the tier starts the count again.
+
+New day reads Foundry's world clock, so it works with calendar modules that use that clock, such as [Simple Timekeeping](https://foundryvtt.com/packages/simple-timekeeping). It fills in the time since the last New day, or can move the calendar for you. Moving the calendar never heals anyone by itself, and you don't need a calendar module. You still handle tier 6, Scars and other permanent harm yourself.
 
 For a versus rolled from an adversary's sheet, the GM types the other side's total on the card before spending its Power.
 
@@ -143,7 +157,10 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/resist.mjs` | Runs the Resist window and the buttons that pay for it |
 | `module/resist-pay.mjs` | Rolls a Resist, takes the payment and records the harm that's left |
 | `module/rest-rules.mjs` | Works out what each rest recovers |
-| `module/rest.mjs` | Runs the rest windows and New day |
+| `module/rest.mjs` | Runs the rest windows |
+| `module/treatment-rules.mjs` | Works out what treatment and time do to an injury, and reads the time since the last New day |
+| `module/treat.mjs` | Runs the Treat window, its card and the GM's answer |
+| `module/new-day.mjs` | Runs New day |
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
 | `module/tracker.mjs` | Runs the Weal and Woe tracker and the New session window |
 | `module/track-rules.mjs` | Marks and reduces six-box tracks, and picks which statuses and Conditions count on a roll |
@@ -152,7 +169,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, and the fourth has the words for Resist, armour and rest |
+| `lang/en.json`, `lang/en-conflict.json`, `lang/en-effects.json`, `lang/en-recovery.json` | Hold the words shown on screen. The second has the words for conflict rolls, Settle, boss phases and reserves, the third has the words for Effects, and the fourth has the words for Resist, armour, rest, treatment and healing |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -167,7 +184,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 

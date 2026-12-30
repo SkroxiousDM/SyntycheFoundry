@@ -4,11 +4,12 @@ import { SIDES, freeName } from "./conflict-rules.mjs";
 import { getConflict, saveConflict } from "./conflict-store.mjs";
 import { TAGS } from "./data-models.mjs";
 import { EFFECTS, addTracked, checkEffect, effectCost, effectsFor, findNamed, giveMarker, hasWaiting, lowerTracked, mostLevels, readEffect } from "./effect-rules.mjs";
-import { statusName } from "./lists.mjs";
+import { recoveryChoices, statusName } from "./lists.mjs";
 import { openResist } from "./resist.mjs";
 import { getScene, saveScene } from "./scene-list.mjs";
 import { applyChange } from "./shared-totals.mjs";
-import { levelOf } from "./track-rules.mjs";
+import { levelOf, recoveryOf } from "./track-rules.mjs";
+import { treat, treatProblem } from "./treatment-rules.mjs";
 import { say, signed } from "./words.mjs";
 
 const SYSTEM = "syntyche-2d12";
@@ -41,6 +42,13 @@ function tagsOf(actor) {
 
 /** Restore works on harmful statuses only. */
 const canLower = effect => status => effect !== "restore" || !status.helpful;
+
+/** Say why Restore can't lower this status that far, or return null. */
+function restoreProblem({ effect, target, name, level }) {
+  const status = effect === "restore" && findNamed(sheetOf(target.uuid)?.system.statuses ?? [], name, canLower(effect));
+  const problem = status && treatProblem(status, level);
+  return problem ? say(`Treat.Stop.${problem}`) : null;
+}
 
 /* ---- What the card shows ---- */
 
@@ -82,6 +90,7 @@ function forecast({ effect, target, name, level }) {
     return old ? say("Buy.Forecast.stacks", { status: statusName(old) }) : say("Buy.Forecast.new", { name: target.name });
   }
   if (["restore", "weakenStatus"].includes(effect) && !findNamed(actor.system.statuses, name, canLower(effect))) return say("Buy.Stop.noStatus", { name, target: target.name });
+  if (effect === "restore") return restoreProblem({ effect, target, name, level }) ?? (recoveryOf(findNamed(actor.system.statuses, name, canLower(effect))) ? "" : say("Kind.Unknown"));
   if (["suppress", "disarm"].includes(effect) && !findNamed(tagsOf(actor), name)) return say("Buy.Forecast.noTag", { name, target: target.name });
   if (effect === "weakenCondition" && !findNamed(getScene().conditions, name)) return say("Buy.Stop.noCondition", { name });
   if (effect === "condition") {
@@ -111,8 +120,8 @@ export function effectButtons(card, roller, { button, note, message }) {
     const actor = sheetOf(effect.target?.uuid);
     if (status === "offered" && owns(game.user, actor)) {
       button(say("Buy.Accept", harm), () => ({ step: "acceptEffect", id }));
-      const { name, level: tier, scope, ending } = effect;
-      button(say("Resist.This", { harm: `${harm.status} (${harm.name})` }), () => openResist(actor, { kind: "status", name, tier, scope, ending }, { message: message.id, effect: id }));
+      const { name, level: tier, recovery, scope, ending } = effect;
+      button(say("Resist.This", { harm: `${harm.status} (${harm.name})` }), () => openResist(actor, { kind: "status", name, tier, recovery, scope, ending }, { message: message.id, effect: id }));
     }
     // Some abilities send the harm to someone else, or stop it.
     if (isGM && ["offered", "resisting"].includes(status)) button(say("Buy.Cancel", harm), () => ({ step: "cancelEffect", id }));
@@ -183,14 +192,18 @@ export async function askEffect(card, roller, old = null) {
   const { powerLeft } = resolveCard(card);
   const most = powerLeft + (old?.cost ?? 0);
   const choices = targetChoices(roller);
+  // After treatment, the window starts on Restore for that patient.
+  const plan = !old && card.treat && effectsFor(card).includes("restore") ? { effect: "restore", target: { uuid: card.treat.patient, name: card.treat.patientName }, name: card.treat.name } : null;
+  if (plan && !choices.some(({ uuid }) => uuid === plan.target.uuid)) choices.push({ ...plan.target, side: "" });
   const targeted = targetedChoice(choices);
+  const planned = plan && choices.findIndex(({ uuid }) => uuid === plan.target.uuid);
   const oldTarget = old?.target ? choices.findIndex(({ uuid, name }) => (old.target.uuid ? uuid === old.target.uuid : name === old.target.name)) : -1;
   const ids = old ? [old.effect] : effectsFor(card);
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate(`systems/${SYSTEM}/templates/effect-window.hbs`, {
-    ...old, discount: old?.discount ?? 0, level: old?.level ?? 1,
+    ...(old ?? plan), recoveries: recoveryChoices(old?.recovery), discount: old?.discount ?? 0, level: old?.level ?? 1,
     otherTarget: old?.target && oldTarget < 0 ? old.target.name : "",
-    effects: ids.map(id => ({ id, label: say(EFFECTS[id].fields.includes("level") ? "Buy.PriceEach" : "Buy.Price", { name: say(`Buy.Name.${id}`), cost: EFFECTS[id].price }) })),
+    effects: ids.map(id => ({ id, label: say(EFFECTS[id].fields.includes("level") ? "Buy.PriceEach" : "Buy.Price", { name: say(`Buy.Name.${id}`), cost: EFFECTS[id].price }), selected: id === plan?.effect })),
     targets: choices.map(({ name }, index) => ({ index, name }))
   });
   const readAnswers = values => {
@@ -204,7 +217,7 @@ export async function askEffect(card, roller, old = null) {
     content,
     ok: { action: "ok", label: say(old ? "Buy.ApplyChanged" : "Buy.Confirm") },
     rejectClose: false,
-    render: (event, dialog) => watchEffect(dialog.element, { card, choices, targeted, oldTarget, old, most, readAnswers })
+    render: (event, dialog) => watchEffect(dialog.element, { card, choices, targeted: planned ?? targeted, plan, oldTarget, old, most, readAnswers })
   });
   if (!answers) return null;
   // Foundry leaves hidden, locked boxes out of the answers.
@@ -212,7 +225,7 @@ export async function askEffect(card, roller, old = null) {
 }
 
 /** Show only the boxes the chosen Effect uses, keep the price up to date, and lock the button while something is missing. */
-function watchEffect(element, { card, choices, targeted, oldTarget, old, most, readAnswers }) {
+function watchEffect(element, { card, choices, targeted, plan, oldTarget, old, most, readAnswers }) {
   const box = name => element.querySelector(`[name=${name}]`);
   const [effect, target, name] = ["effect", "target", "name"].map(box);
   const names = element.querySelector("datalist");
@@ -257,10 +270,12 @@ function watchEffect(element, { card, choices, targeted, oldTarget, old, most, r
     const details = readAnswers(values());
     const { problem, ...facts } = checkEffect(card, details, most, old?.id);
     element.querySelector(".cost").textContent = say("Buy.Cost", { cost: effectCost(details), most });
+    // Only people who can read the target's sheet see its limits here. The GM's computer checks them again.
+    const text = problem ? say(`Buy.Stop.${problem}`, facts) : known.length ? restoreProblem(details) : null;
     const words = element.querySelector(".problem");
-    words.textContent = problem ? say(`Buy.Stop.${problem}`, facts) : "";
-    words.hidden = !problem;
-    if (button) button.disabled = Boolean(problem);
+    words.textContent = text ?? "";
+    words.hidden = !text;
+    if (button) button.disabled = Boolean(text);
   };
   target.value = oldTarget >= 0 ? String(oldTarget) : "";
   target.addEventListener("change", () => { picked = true; });
@@ -268,6 +283,7 @@ function watchEffect(element, { card, choices, targeted, oldTarget, old, most, r
   for (const input of element.querySelectorAll("[name]")) input.addEventListener(input.type === "text" || input.type === "number" ? "input" : "change", update);
   chooseTarget();
   update();
+  if (plan) filled = plan.name;
 }
 
 /** Ask first if Power would go to a complication or to Weal before anything is bought. */
@@ -326,6 +342,8 @@ async function buyEffect(next, { details: answers }, user, roller) {
   const details = readEffect(answers ?? {});
   const { problem, ...facts } = checkEffect(next, details, powerLeft);
   if (problem) return stop(problem, facts);
+  const limit = restoreProblem(details);
+  if (limit) return { problem: limit };
   if (["impede", "position"].includes(details.effect)) {
     const check = giveMarker(structuredClone(getConflict()), next.conflict, details.effect);
     if (check.problem) return stop(check.problem);
@@ -348,9 +366,9 @@ const byHand = target => ({ result: say("Buy.Result.byHand", { name: target.name
 const saveStatuses = (actor, statuses) => actor.update({ "system.statuses": statuses });
 const six = (kind, entry) => (levelOf(entry.marks) === 6 && !entry.helpful ? ` ${say(`List.six.${kind}`)}` : "");
 
-async function giveStatus(actor, { effect, name, scope, ending }, tier) {
+async function giveStatus(actor, { effect, name, recovery = "", scope, ending }, tier) {
   const helpful = isHelpful(effect);
-  const incoming = { id: foundry.utils.randomID(), name, helpful, scope, ending, pool: "" };
+  const incoming = { id: foundry.utils.randomID(), name, helpful, recovery, scope, ending, pool: "" };
   const { entry, entries } = addTracked(actor._source.system.statuses, incoming, tier, status => status.helpful === helpful);
   await saveStatuses(actor, entries);
   return { result: say("Buy.Result.now", { name: statusName(entry) }) + six("status", entry) };
@@ -362,9 +380,11 @@ async function lowerStatus({ effect, target, name, level }) {
   const statuses = actor._source.system.statuses;
   const old = findNamed(statuses, name, canLower(effect));
   if (!old) return stop("noStatus", { name, target: target.name });
-  const { entry, entries } = lowerTracked(statuses, old, level);
+  const limit = restoreProblem({ effect, target, name, level });
+  if (limit) return { problem: limit };
+  const { entry, entries, healed } = effect === "restore" ? treat(statuses, old, level) : lowerTracked(statuses, old, level);
   await saveStatuses(actor, entries);
-  return { result: entry ? say("Buy.Result.now", { name: statusName(entry) }) : say("Buy.Result.gone", { name }) };
+  return { result: (entry ? say("Buy.Result.now", { name: statusName(entry) }) : say("Buy.Result.gone", { name })) + (healed ? ` ${say("Treat.Healed")}` : "") };
 }
 
 /** Suppress a tag. Disarm's ends with the conflict, and Weaken's is unticked on the sheet when the scene ends. */

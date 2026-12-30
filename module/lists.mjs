@@ -1,6 +1,7 @@
 // The lists of statuses, Situational Conditions and Truths: how their rows look, and what their buttons do.
 import { POOLS } from "./data-models.mjs";
-import { BOXES, addMark, levelOf, shiftMarks } from "./track-rules.mjs";
+import { BOXES, RECOVERIES, addMark, levelOf, markEntry, readRecovery, recoveryOf, shiftMarks } from "./track-rules.mjs";
+import { MAX_DAYS, daysNeeded, isInjury } from "./treatment-rules.mjs";
 import { say, signed } from "./words.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -20,6 +21,24 @@ export function statusName(status) {
   return `${status.name} ${signed(statusValue(status))}`;
 }
 
+/** The choices for a harmful status's kind. */
+export const recoveryChoices = (chosen = "") => ["", ...RECOVERIES].map(id => ({ value: id, label: say(`Kind.${id || "none"}`), selected: id === chosen }));
+
+/** How far an injury's healing has got, such as "Healing: 1 of 3 days". */
+export function healingNote(status) {
+  const needed = daysNeeded(status);
+  if (!needed) return "";
+  if (!status.ready) return say("Heal.NotReady");
+  return levelOf(status.marks) === 1 ? say("Heal.Night") : say("Heal.Days", { days: status.days ?? 0, needed });
+}
+
+/** A harmful status's kind, and for an injury how it's healing. */
+function recoveryNotes(status) {
+  if (status.helpful) return [];
+  const kind = say("Kind.Line", { kind: say(`Kind.${recoveryOf(status) || "none"}`) });
+  return isInjury(status) ? [kind, [status.treated && say("Heal.Treated"), healingNote(status)].filter(Boolean).join(" ")] : [kind];
+}
+
 /** What templates/list.hbs shows. The kind is "status", "condition" or "truth". */
 export function listContext(kind, entries, editable) {
   return {
@@ -28,7 +47,7 @@ export function listContext(kind, entries, editable) {
     empty: say(`List.empty.${kind}`),
     rows: entries.map(entry => {
       const level = levelOf(entry.marks ?? []);
-      const notes = [entry.scope, entry.ending && say("List.Ends", { ending: entry.ending }), entry.pool && say("List.FromPool", { pool: say(`Pool.${entry.pool}`) })];
+      const notes = [entry.scope, entry.ending && say("List.Ends", { ending: entry.ending }), entry.pool && say("List.FromPool", { pool: say(`Pool.${entry.pool}`) }), ...(kind === "status" ? recoveryNotes(entry) : [])];
       return {
         id: entry.id,
         title: { status: () => statusName(entry), condition: () => `${entry.name} ${level}`, truth: () => `${entry.name} (${say(`Scale.${entry.scale}`)})` }[kind](),
@@ -56,7 +75,7 @@ export async function changeList({ change, kind, id, box }, read, save) {
   }
   const entry = find();
   if (!entry) return;
-  if (change === "mark") return replace({ ...entry, marks: addMark(entry.marks, Number(box)) });
+  if (change === "mark") return replace(markEntry(entry, Number(box)));
   if (change === "reduce") {
     const marks = shiftMarks(entry.marks, 1);
     return marks.length ? replace({ ...entry, marks }) : remove();
@@ -86,6 +105,7 @@ async function askEntry(kind, entry) {
     hint: say(`List.hint.${kind}`),
     effects: kind === "status" && choices(["harmful", "helpful"], "Effect", entry?.helpful ? "helpful" : "harmful"),
     pools: kind === "status" && choices(POOLS, "Pool", entry?.pool),
+    recoveries: kind === "status" && recoveryChoices(entry && recoveryOf(entry)),
     scales: kind === "truth" && choices(SCALES, "Scale", entry?.scale ?? "scene"),
     levels: tracked && !entry && BOXES,
     levelLabel: say(kind === "status" ? "List.Tier" : "List.Rating"),
@@ -97,9 +117,25 @@ async function askEntry(kind, entry) {
     position: { width: 440 },
     content,
     ok: { label: say("List.Save") },
-    rejectClose: false
+    rejectClose: false,
+    render: (event, { element }) => watchKind(element)
   });
   return answers && readEntry(kind, answers, entry);
+}
+
+/** Show the kind only for harm, and the healing boxes only for an injury. */
+function watchKind(element) {
+  const [effect, recovery] = ["effect", "recovery"].map(name => element.querySelector(`[name=${name}]`));
+  if (!recovery) return;
+  const update = () => {
+    const harmful = effect.value !== "helpful";
+    for (const row of element.querySelectorAll("[data-for]")) {
+      row.hidden = !harmful || (row.dataset.for === "injury" && recovery.value !== "injury");
+      for (const input of row.querySelectorAll("input, select")) input.disabled = row.hidden;
+    }
+  };
+  for (const input of [effect, recovery]) input.addEventListener("change", update);
+  update();
 }
 
 const trimmed = text => String(text ?? "").trim();
@@ -115,7 +151,15 @@ export function readEntry(kind, answers, entry) {
   if (kind === "truth") return { ...next, scale: SCALES.includes(answers.scale) ? answers.scale : "scene" };
   const ticked = BOXES.filter(box => answers[`box${box}`]);
   next.marks = entry ? (ticked.length ? ticked : entry.marks) : addMark([], Number(answers.level) || 1);
-  return kind === "status" ? { ...next, helpful: answers.effect === "helpful", pool: POOLS.includes(answers.pool) ? answers.pool : "" } : next;
+  if (kind !== "status") return next;
+  const helpful = answers.effect === "helpful";
+  const recovery = helpful ? "" : readRecovery(answers.recovery);
+  const injury = recovery === "injury";
+  return {
+    ...next, helpful, pool: POOLS.includes(answers.pool) ? answers.pool : "", recovery,
+    treated: injury && Boolean(answers.treated), ready: injury && Boolean(answers.ready),
+    days: injury ? Math.min(MAX_DAYS, Math.max(0, Math.trunc(Number(answers.days) || 0))) : 0
+  };
 }
 
 /**
@@ -124,7 +168,7 @@ export function readEntry(kind, answers, entry) {
  */
 export function addRunningDry(statuses, pool, answers, tier = 1) {
   const old = findRunningDry(statuses, pool);
-  const status = old ? { ...old, marks: addMark(old.marks, tier) } : readEntry("status", { ...answers, pool, level: tier, effect: "harmful" });
+  const status = old ? markEntry(old, tier) : readEntry("status", { ...answers, pool, level: tier, effect: "harmful" });
   return { status, statuses: old ? statuses.map(entry => (entry === old ? status : entry)) : [...statuses, status] };
 }
 

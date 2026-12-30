@@ -1,0 +1,25 @@
+<div class="syntyche-roll">
+  <p class="hint">{{localize "SYNTYCHE.Treat.Supplies"}}</p>
+  {{#if conflict}}<p class="hint"><strong>{{conflict}}</strong></p>{{/if}}
+  <label class="row"><span>{{localize "SYNTYCHE.Treat.Patient"}}</span>
+    <select name="patient" autofocus>{{#each patients}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </label>
+  <label class="row"><span>{{localize "SYNTYCHE.Ask.Status"}}</span><select name="status"></select></label>
+  <label class="row" data-for="kind"><span>{{localize "SYNTYCHE.Kind.Label"}}</span>
+    <select name="kind">{{#each kinds}}<option value="{{value}}">{{label}}</option>{{/each}}</select>
+  </label>
+  <p class="hint" data-hint="kind"></p>
+  <label class="row"><span>{{localize "SYNTYCHE.Treat.How"}}</span>
+    <select name="way">{{#each ways}}<option value="{{value}}">{{label}}</option>{{/each}}</select>
+  </label>
+  <p class="hint" data-hint="way"></p>
+  <label class="row" data-for="skill"><span>{{localize "SYNTYCHE.Roll.Skill"}}</span>
+    <select name="skill">{{#each skills}}<option value="{{value}}">{{label}}</option>{{/each}}</select>
+  </label>
+  <label class="row" data-for="careOnly"><span>{{localize "SYNTYCHE.Treat.CareOnlyBox"}}</span><input type="checkbox" name="careOnly"></label>
+  <label class="row" data-for="ability"><span>{{localize "SYNTYCHE.Resist.Ability"}}</span><input type="text" name="ability"></label>
+  <label class="row" data-for="ability"><span>{{localize "SYNTYCHE.Treat.Tiers"}}</span><input type="number" name="tiers" value="1" min="1" max="{{most}}" step="1"></label>
+  <label class="row" data-for="pastLimit"><span>{{localize "SYNTYCHE.Treat.PastLimitBox"}} <small>{{localize "SYNTYCHE.Treat.PastLimitHint"}}</small></span><input type="checkbox" name="pastLimit"></label>
+  <p class="cost" role="status"></p>
+  <p class="problem" role="alert" hidden></p>
+</div>

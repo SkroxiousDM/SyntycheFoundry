@@ -1,7 +1,7 @@
 // The Resist window, and the buttons on a Resist chat card that pay for it.
 import { SEVERITIES } from "./card-rules.mjs";
 import { POOLS } from "./data-models.mjs";
-import { findRunningDry, statusName } from "./lists.mjs";
+import { findRunningDry, recoveryChoices, statusName } from "./lists.mjs";
 import { armourTiers, clearable, edgeOf, harmLeft, payCost, readHarm, resistDice } from "./resist-rules.mjs";
 import { askGM, warn } from "./shared-totals.mjs";
 import { say, signed } from "./words.mjs";
@@ -31,6 +31,7 @@ export function dryRows(actor, pool, tier = 1) {
   const old = findRunningDry(actor.system.statuses, pool);
   return old ? [{ name: "old", label: say("Resist.Worsens", { tier, status: statusName(old) }) }] : [
     { name: "name", label: say("Ask.Status"), text: true, value: say(`DryStatus.${pool}`) },
+    { name: "recovery", label: say("Kind.Label"), options: recoveryChoices("depletion") },
     { name: "scope", label: say("List.Scope"), text: true },
     { name: "ending", label: say("List.Ending"), text: true, value: say("Ask.DryEnding") }
   ];
@@ -76,6 +77,7 @@ async function askResist(actor, harm, source) {
   content.innerHTML = await renderTemplate(`${TEMPLATES}/resist-window.hbs`, {
     harm: harm && harmName(harm),
     kinds: kindChoices(harm),
+    recoveries: recoveryChoices(),
     pools: POOLS.map(id => ({ id, label: say("Resist.PoolChoice", { pool: say(`Pool.${id}`), use: say(`Resist.Use.${id}`) }) })),
     armour: armour && say("Resist.Armour", { armour })
   });
@@ -94,7 +96,7 @@ async function askResist(actor, harm, source) {
         const isStatus = harm?.kind === "status" || values.kind === "status";
         for (const row of element.querySelectorAll("[data-for=status]")) {
           row.hidden = !isStatus;
-          for (const input of row.querySelectorAll("input")) input.disabled = row.hidden;
+          for (const input of row.querySelectorAll("input, select")) input.disabled = row.hidden;
         }
         const edge = edgeOf(actor.system, request.pool) + request.edgeChange;
         const heavy = edgeOf(actor.system, request.pool) !== pools[request.pool].edge;
@@ -128,7 +130,7 @@ async function askPool(actor, { pool, cost }) {
   if (!dry) return { method: "pool" };
   const name = say(`Pool.${pool}`);
   const answers = await ask(say("Resist.DryTitle", { pool: name }), say("Resist.DryHint", { pool: name, tier: dry }), dryRows(actor, pool, dry), say("Resist.DryButton"));
-  return answers && { method: "pool", dry: { name: answers.name, scope: answers.scope, ending: answers.ending } };
+  return answers && { method: "pool", dry: { name: answers.name, recovery: answers.recovery, scope: answers.scope, ending: answers.ending } };
 }
 
 async function askAbility() {

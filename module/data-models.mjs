@@ -1,6 +1,7 @@
 // What Foundry saves for a character. Adversaries use some of the same fields; see adversary-model.mjs.
 import { MAX_ARMOUR } from "./resist-rules.mjs";
 import { RESTS } from "./rest-rules.mjs";
+import { MAX_DAYS } from "./treatment-rules.mjs";
 
 const { ArrayField, BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
 
@@ -52,7 +53,7 @@ function tag() {
   return new SchemaField({ name: new StringField(), burned: new BooleanField(), suppressed: new BooleanField() });
 }
 
-/** A status keeps the pool that ran dry, if that is what caused it (Core Rules §5.1, §6.2). */
+/** A status keeps the pool that ran dry, if that is what caused it, and how it recovers (Core Rules §5.1, §6.2, §6.6). */
 export function status() {
   return new SchemaField({
     id: new StringField(),
@@ -61,7 +62,12 @@ export function status() {
     marks: new ArrayField(wholeNumber({ min: 1, max: 6 })),
     scope: new StringField(),
     ending: new StringField(),
-    pool: new StringField()
+    pool: new StringField(),
+    recovery: new StringField(), // Its kind: see RECOVERIES in track-rules.mjs.
+    // For injuries only: whether ordinary treatment has lowered it, whether it can heal, and the full days it has spent healing.
+    treated: new BooleanField(),
+    ready: new BooleanField(),
+    days: wholeNumber({ min: 0, max: MAX_DAYS, initial: 0 })
   });
 }
 

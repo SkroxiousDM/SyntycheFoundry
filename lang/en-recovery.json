@@ -120,7 +120,7 @@
       "Points": "Points to split: {points}",
       "SplitHint": "Nothing changes until you confirm. If you close this window, click Rest to come back to it.",
       "PoolRow": "{pool} ({value} of {max})",
-      "DryHint": "Tiers to remove, at 2 points each. This is only for running dry. Injuries and afflictions don't recover this way.",
+      "DryHint": "Tiers to remove, at 2 points each. This is only for Depletion. Injuries and afflictions don't recover this way.",
       "Left": "{points} left. Points you don't use are lost.",
       "AllUsed": "All points used.",
       "Problem": {
@@ -136,9 +136,114 @@
       "Lost": "Points not used: {points}.",
       "Full": "Every pool is full.",
       "CycleOver": "The next rest is a First rest.",
-      "Changed": "This character's rests changed while the window was open. Click Rest to try again.",
-      "NewDayHint": "Every character's next rest becomes a First rest. Recovered points that haven't been split are lost.",
-      "NewDayDone": "A new day has begun. Every character's next rest is a First rest."
+      "Changed": "This character's rests changed while the window was open. Click Rest to try again."
+    },
+    "Kind": {
+      "Label": "Kind",
+      "Line": "Kind: {kind}",
+      "none": "Not set",
+      "temporary": "Temporary",
+      "depletion": "Depletion",
+      "injury": "Injury",
+      "affliction": "Affliction",
+      "Unknown": "This status's kind isn't set. If it's an injury, choose Injury on the sheet first, so the 1-tier limit applies."
+    },
+    "Heal": {
+      "Ready": "Ready to heal",
+      "ReadyHint": "It has had care and its cause has stopped",
+      "TreatedBox": "Treated",
+      "TreatedHint": "Ordinary treatment can't lower it again yet",
+      "DaysBox": "Days spent healing",
+      "Treated": "Treated.",
+      "NotReady": "Not ready to heal: it needs care, and its cause must stop.",
+      "Night": "Ready to heal: one night of safe rest removes it.",
+      "Days": "Ready to heal: {days} of {needed} full days."
+    },
+    "Treat": {
+      "Button": "Treat",
+      "Title": "{name} treats someone",
+      "Next": "Continue",
+      "Nobody": "Nobody you can treat has a harmful status.",
+      "Supplies": "A skill doesn't replace the tools, supplies or knowledge the treatment needs.",
+      "InConflict": "In a conflict, treatment uses your side's action.",
+      "Patient": "Patient",
+      "Self": "{name} (yourself)",
+      "How": "How",
+      "Way": {
+        "roll": "Roll",
+        "routine": "Routine care",
+        "ability": "Ability or item"
+      },
+      "WayHint": {
+        "roll": "Use this when the result is uncertain. The usual Difficulty is Standard 15. A success counts as care, and its Power can buy Restore.",
+        "routine": "Use this when it's safe and failure would add nothing. The GM decides what it does. It never gives Power.",
+        "routineGM": "Use this when it's safe and failure would add nothing. It's applied at once, and never gives Power.",
+        "ability": "Use this when an ability or item heals by itself. The GM checks its text and how often it can be used."
+      },
+      "Hint": {
+        "temporary": "A temporary status ends when its cause ends. Treatment has to deal with that cause.",
+        "depletion": "Depletion recovers through rest. Only an ability or item that says so can lower it here.",
+        "injury": "Ordinary treatment lowers an injury by 1 tier, once. After that, it heals with time.",
+        "affliction": "An affliction follows its source. Check with the GM what can treat it."
+      },
+      "CareOnlyBox": "Care only, without lowering the tier",
+      "CareOnlyNote": "This counts as care, but can't lower the tier now.",
+      "Tiers": "Tiers to lower",
+      "PastLimitBox": "Its text heals past the limit",
+      "PastLimitHint": "More than 1 tier, or an injury already treated",
+      "Stop": {
+        "nothing": "This character has no harmful statuses.",
+        "kind": "Choose the status's kind first.",
+        "six": "Tier 6 needs special care. Work it out with the GM, then change the sheet by hand.",
+        "treated": "Ordinary treatment has already lowered this injury. It needs time to heal.",
+        "limit": "Ordinary treatment lowers an injury by 1 tier at most.",
+        "depletion": "Depletion recovers through rest. Only an ability or item that says so can lower it, through Treat.",
+        "ability": "Name the ability or item."
+      },
+      "Gone": "That status has changed or is gone.",
+      "Rolling": "Treating {patient}: {status} ({kind}).",
+      "CardTitle": "{healer} treats {patient}",
+      "CardSelf": "{healer}: self-treatment",
+      "WithSkill": "Routine care with {skill}",
+      "WithAbility": "{ability}: tiers to lower: {tiers}",
+      "PastLimit": "The healer says its text heals past the usual limit.",
+      "Waiting": "Waiting for the GM.",
+      "Lower": "Remove 1 tier",
+      "CareOnly": "Care only",
+      "NeedsRoll": "Needs a roll",
+      "Apply": "Apply",
+      "Refuse": "Don't apply",
+      "RollNow": "Roll {skill}",
+      "RollAsked": "The GM asks for a roll.",
+      "Rolled": "Rolled. See the new card.",
+      "Refused": "Not applied.",
+      "Cared": "It has had care, so it can start to heal.",
+      "CaredOther": "It has had care.",
+      "Healed": "The days already spent healing removed 1 more tier."
+    },
+    "NewDay": {
+      "Hint": "Everyone's next rest becomes a First rest, and points that haven't been split are lost. Injuries that are ready to heal use the time below.",
+      "Clock": {
+        "first": "This is the first New day, so choose the time yourself.",
+        "back": "The calendar has moved back since the last New day, so choose the time yourself.",
+        "passed": "Since the last New day, the calendar shows: days {days}, hours {hours}."
+      },
+      "Time": "Time that has passed",
+      "Night": "One night",
+      "FullDays": "Full days",
+      "HowMany": "How many full days",
+      "Move": "Move the calendar to match",
+      "Safe": "Rested safely",
+      "SafeHint": "Tick everyone who had shelter, food, care and only light activity.",
+      "Confirm": "Start the new day",
+      "OneDay": "1 full day",
+      "Days": "{days} full days",
+      "Healed": "{name}: {status} has healed.",
+      "Lower": "{name}: {status} is now {to}. {note}",
+      "Progress": "{name}: {status}. {note}",
+      "NeedsCare": "{name}: {status} needs care before it can heal.",
+      "NotSafe": "{name} didn't rest safely, so injuries didn't heal.",
+      "Rests": "Everyone's next rest is a First rest."
     }
   }
 }

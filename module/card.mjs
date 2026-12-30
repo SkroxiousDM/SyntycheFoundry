@@ -3,7 +3,7 @@ import { POOLS, TAGS } from "./data-models.mjs";
 import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severityLeft, skipsEffects } from "./card-rules.mjs";
 import { EFFECT_STEPS, askEffect, changeEffects, confirmSkip, effectButtons, effectLines } from "./effects.mjs";
 import { inLine } from "./line.mjs";
-import { addRunningDry, findRunningDry, statusName } from "./lists.mjs";
+import { addRunningDry, findRunningDry, recoveryChoices, statusName } from "./lists.mjs";
 import { edgeOf } from "./resist-rules.mjs";
 import { openResist } from "./resist.mjs";
 import { effortCost } from "./roll-rules.mjs";
@@ -25,6 +25,18 @@ export function registerCards() {
 let afterChange = async () => {};
 export function onConflictCard(run) {
   afterChange = run;
+}
+
+/** Set by treat.mjs: gives care once a treatment roll succeeds, and changes the card to say so. */
+let afterTreatment = async () => {};
+export function onTreatmentCard(run) {
+  afterTreatment = run;
+}
+
+/** Save a changed card. A purchase can turn a failed treatment into a success. */
+async function saveCard(message, card, changes = {}) {
+  if (card.treat) await afterTreatment(card);
+  await message.update({ ...changes, ...await cardData(card) });
 }
 
 /** Roll the action dice, and the Risk die if there is one. An automatic success has no action dice. */
@@ -56,6 +68,7 @@ export async function cardData(card) {
     against: conflict || card.against ? againstNote(card) : null,
     compare: card.versus && !card.against ? card.compare : null,
     effects: effectLines(card),
+    treat: card.treat?.note,
     commit: conflict ? commitNote(card, result) : null,
     heading: card.heading,
     tagNames: card.tagNames,
@@ -306,10 +319,11 @@ async function askDry(actor, pool, index) {
   const old = findRunningDry(actor.system.statuses, pool);
   const answers = await ask("dry", old ? [{ name: "old", label: say("Ask.Worsens", { status: statusName(old) }) }] : [
     { name: "name", label: say("Ask.Status"), text: true, value: say(`DryStatus.${pool}`) },
+    { name: "recovery", label: say("Kind.Label"), options: recoveryChoices("depletion") },
     { name: "scope", label: say("List.Scope"), text: true },
     { name: "ending", label: say("List.Ending"), text: true, value: say("Ask.DryEnding") }
   ]);
-  return answers && { step: "dry", index, name: answers.name, scope: answers.scope, ending: answers.ending };
+  return answers && { step: "dry", index, name: answers.name, recovery: answers.recovery, scope: answers.scope, ending: answers.ending };
 }
 
 /* ---- Everything below runs on the GM's computer. ---- */
@@ -370,7 +384,7 @@ async function spend(request, user) {
     next.dice = dice;
     changes.rolls = rolls.map(roll => JSON.stringify(roll));
   }
-  await message.update({ ...changes, ...await cardData(next) });
+  await saveCard(message, next, changes);
   if (card.conflict) await afterChange();
   return null;
 }
@@ -385,7 +399,7 @@ async function changeForFree(message, card, request, user, roller) {
     const from = isComplication ? card.dice.complication : resolveCard(card).other;
     next.costs.push(say("Paid.changeDie", { die: say(isComplication ? "Card.ComplicationDie" : "Card.OtherDie"), from, to: request.value }));
   }
-  await message.update(await cardData(next));
+  await saveCard(message, next);
   if (card.conflict) await afterChange();
   return null;
 }

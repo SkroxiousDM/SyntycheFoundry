@@ -1,6 +1,6 @@
 // The rules for the four rests (Core Rules §6.5). This file doesn't use Foundry, so the tests can check it on its own.
 import { lowerTracked } from "./effect-rules.mjs";
-import { levelOf } from "./track-rules.mjs";
+import { levelOf, recoveryOf } from "./track-rules.mjs";
 
 /** The rests in a cycle, in order. The last one fills every pool. */
 export const RESTS = ["first", "second", "third", "fourth"];
@@ -16,7 +16,8 @@ export const restPoints = (die, rest, quick = false) => Math.ceil(die / 2) + RES
 /** The points a pool can still recover. */
 export const missing = ({ value, max }) => Math.max(0, max - value);
 
-export const isDry = ({ helpful, pool }) => Boolean(pool) && !helpful;
+/** Rest only removes Depletion. Injuries and afflictions recover in other ways. */
+export const isDry = status => recoveryOf(status) === "depletion";
 
 /** What a split costs. Every number has to be whole, and 0 or more. */
 export function splitCost({ pools = {}, tiers = {} }) {

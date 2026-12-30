@@ -9,6 +9,7 @@ import { nextRest } from "./rest-rules.mjs";
 import { takeRest } from "./rest.mjs";
 import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
+import { openTreat } from "./treat.mjs";
 import { openTracker } from "./tracker.mjs";
 import { say } from "./words.mjs";
 
@@ -28,6 +29,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       readEntry: CharacterSheet.#onReadEntry,
       resist: CharacterSheet.#onResist,
       rest: CharacterSheet.#onRest,
+      treat: CharacterSheet.#onTreat,
       openTracker: () => openTracker()
     }
   };
@@ -105,6 +107,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #onRest() {
     return this.isEditable && takeRest(this.document);
+  }
+
+  static #onTreat() {
+    return this.isEditable && openTreat(this.document);
   }
 
   static #onChooseAbilities() {

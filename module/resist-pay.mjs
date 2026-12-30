@@ -33,7 +33,7 @@ function findHarm({ source, harm }, actor) {
   if (source.effect) {
     const part = card.effects?.find(({ id }) => id === source.effect);
     if (part?.status !== "offered" || part.target.uuid !== actor.uuid) return {};
-    return { message, card, part, harm: { kind: "status", name: part.name, tier: part.level, scope: part.scope, ending: part.ending } };
+    return { message, card, part, harm: { kind: "status", name: part.name, tier: part.level, recovery: part.recovery ?? "", scope: part.scope, ending: part.ending } };
   }
   const part = card.complications[source.index];
   if (card.actor !== actor.uuid || !openSteps(card).resist.includes(source.index)) return {};
@@ -45,8 +45,8 @@ function findHarm({ source, harm }, actor) {
 /** The window has already turned a complication typed on the sheet into its saved form. */
 const readSaved = harm => (harm?.kind === "complication" ? readHarm({ kind: harm.severity, name: harm.text }) : null);
 
-/** Who can see the Resist card. It is as private as the card the harm came from. */
-function audience(message, mode, user) {
+/** Who can see the Resist card. It is as private as the card the harm came from. The Treat card uses this too. */
+export function audience(message, mode, user) {
   if (message) return message.whisper?.length ? [...new Set([...message.whisper, message.author?.id, user.id].filter(Boolean))] : [];
   if (mode === "self") return [user.id];
   return ["gm", "blind"].includes(mode) ? [...new Set([...game.users.filter(({ isGM }) => isGM).map(({ id }) => id), user.id])] : [];
@@ -177,7 +177,7 @@ async function settle(state, actor, { method, ability, dry, clear }) {
   if (harm.kind === "complication") outcome = changeName(harm, left);
   else if (!left.tier) outcome = say("Buy.Result.noHarm");
   else {
-    const incoming = { id: foundry.utils.randomID(), name: harm.name, helpful: false, scope: harm.scope, ending: harm.ending, pool: "" };
+    const incoming = { id: foundry.utils.randomID(), name: harm.name, helpful: false, recovery: harm.recovery ?? "", scope: harm.scope, ending: harm.ending, pool: "" };
     const result = addTracked(statuses, incoming, left.tier, status => !status.helpful);
     statuses = result.entries;
     outcome = say("Buy.Result.now", { name: statusName(result.entry) }) + six(result.entry);

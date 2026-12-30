@@ -1,0 +1,9 @@
+<div class="syntyche-card">
+  <h3>{{heading}}</h3>
+  <p><strong>{{about}}</strong></p>
+  <p>{{method}}</p>
+  {{#if pastLimit}}<p>{{pastLimit}}</p>{{/if}}
+  {{#if hint}}<p>{{hint}}</p>{{/if}}
+  {{#if waiting}}<p class="effect waiting">{{waiting}}</p>{{/if}}
+  {{#if lines}}<ul>{{#each lines}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+</div>

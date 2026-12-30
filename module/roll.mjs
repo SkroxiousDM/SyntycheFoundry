@@ -22,9 +22,10 @@ export const whole = (value, min, max) => Math.min(max, Math.max(min, Math.trunc
 /**
  * Ask for the roll's details, pay for its bonus dice, then roll. Nothing happens if the player closes the window.
  * For a roll in the conflict window, "turn" says which action it is for, and the player picks the skill in the roll window.
+ * For a roll that treats someone, "treat" is what its card saves about the patient. See treat.mjs.
  * @returns {Promise<object|undefined>} The chat message, if there was a roll.
  */
-export async function rollSkill(actor, fixedSkill, turn = null) {
+export async function rollSkill(actor, fixedSkill, turn = null, treat = null) {
   const answers = await askForRoll(actor, fixedSkill, turn);
   if (!answers) return;
   const skill = turn ? answers.skill : fixedSkill;
@@ -36,7 +37,7 @@ export async function rollSkill(actor, fixedSkill, turn = null) {
   const bonus = countBonusDice(answers, dicePlaces(turn));
   const problem = findProblem(actor, bonus, answers);
   if (problem) return void ui.notifications.warn(problem);
-  if (await payForBonusDice(actor, bonus, answers)) return makeRoll(actor, skill, answers, bonus, turn);
+  if (await payForBonusDice(actor, bonus, answers)) return makeRoll(actor, skill, answers, bonus, turn, treat);
 }
 
 /** Say why the roll can't go ahead, or return null. */
@@ -230,7 +231,7 @@ export async function postCard(actor, data) {
   return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), ...data }, { messageMode: mode === "ic" ? "public" : mode });
 }
 
-async function makeRoll(actor, skill, answers, bonus, turn) {
+async function makeRoll(actor, skill, answers, bonus, turn, treat) {
   const extra = turn && readTurn(answers);
   const auto = (extra?.auto ?? null) !== null;
   const modifiers = [
@@ -267,6 +268,7 @@ async function makeRoll(actor, skill, answers, bonus, turn) {
     effects: [], // Effects bought with Power. See effect-rules.mjs.
     power: { effort: 0, weal: 0, burned: 0 }, // Power bought after the roll, or gained by burning tags.
     banked: null, // Power turned into Weal. Any number here means the card is finished.
+    ...(treat && { treat }),
     ...(turn && { ...extra, conflict: turn.place, against: null, committed: null, over: false })
   };
 

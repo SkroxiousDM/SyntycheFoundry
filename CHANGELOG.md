@@ -6,6 +6,16 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Treatment and healing (2026-12-29)
+
+- Version 0.15.0. **Treat** on the character sheet offers a roll, routine care, or an ability or item. A player's routine care and abilities wait for the GM's answer. A successful roll counts as care and can buy Restore.
+- Harmful statuses now have a **Kind**: Temporary, Depletion, Injury, Affliction or Not set. Existing statuses tied to a pool become Depletion. Set the others with **Edit**.
+- Ordinary treatment, including Restore, lowers an injury by 1 tier, once. It can be treated again after time has healed a tier. Restore no longer lowers Depletion, and takes a discount from a named ability.
+- **New day** asks how much time has passed and who rested safely, then heals injuries that have had care. The character sheet shows each injury's progress.
+- New day reads Foundry's world clock, which calendar modules can share, and can move it. No calendar module is needed, and moving the calendar never heals anyone by itself.
+- Resting now recovers any status marked Depletion, not only one from running dry.
+- You still handle tier 6, Scars and other permanent harm yourself.
+
 ### Added — Resist and rest (2026-12-29)
 
 - Version 0.14.0. **Resist** on the chat card lowers harm by 2 tiers or a complication by one severity. **Resist harm** on the character sheet does the same for harm the GM imposes by hand. The player picks the pool and sees the cost before paying it.
