@@ -1,7 +1,7 @@
 // The rules for Resist, armour and running dry (Core Rules §6, §6.1; Generic Playbooks §2.3). This file doesn't use Foundry, so the
 // tests can check it on its own.
 import { SEVERITIES } from "./card-rules.mjs";
-import { levelOf } from "./track-rules.mjs";
+import { levelOf, readRecovery } from "./track-rules.mjs";
 
 /** How far one Resist lowers a status. It lowers a complication by one severity. */
 export const RESIST_TIERS = 2;
@@ -57,8 +57,8 @@ const trimmed = text => String(text ?? "").trim();
 const whole = value => Math.trunc(Number(value) || 0);
 
 /** Turn the window's answers into harm, or return null if something is missing. */
-export function readHarm({ kind, name, tier, scope, ending }) {
+export function readHarm({ kind, name, tier, recovery, scope, ending }) {
   if (kind in SEVERITIES) return { kind: "complication", severity: kind, text: trimmed(name) };
   if (kind !== "status" || !trimmed(name) || whole(tier) < 1 || whole(tier) > MAX_TIER) return null;
-  return { kind, name: trimmed(name), tier: whole(tier), scope: trimmed(scope), ending: trimmed(ending) };
+  return { kind, name: trimmed(name), tier: whole(tier), recovery: readRecovery(recovery), scope: trimmed(scope), ending: trimmed(ending) };
 }
