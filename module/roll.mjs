@@ -6,7 +6,7 @@ import { IMPEDE, POSITION_DICE } from "./effect-rules.mjs";
 import { BONUS_SOURCES, DIFFICULTIES, MAX_BONUS_DICE, effortCost, findShortage, sharedCost } from "./roll-rules.mjs";
 import { edgeOf } from "./resist-rules.mjs";
 import { skillsFor } from "./conflict-rules.mjs";
-import { SCENE_CHANGED, getScene } from "./scene-list.mjs";
+import { SCENE_CHANGED, activeConditions } from "./scene-list.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
 import { levelOf, pickModifiers } from "./track-rules.mjs";
 import { say, signed } from "./words.mjs";
@@ -183,17 +183,51 @@ function watchBonusDice(element, actor, most) {
   return update;
 }
 
-/** Show which statuses and Conditions count. Returns the function that works them out again. */
+/**
+ * List the Conditions that apply, and show what counts on the roll. Returns the function that does both again. A Condition's row is kept
+ * while its scene isn't active, so its answer is still there if the scene comes back.
+ */
 export function watchModifiers(element, actor) {
-  const inputs = [...element.querySelectorAll("[name^=status-], [name^=condition-]")];
+  const place = element.querySelector(".conditions");
   const line = element.querySelector(".counted");
-  const update = () => {
+  const rows = new Map();
+  let shown = null;
+  const count = () => {
+    const inputs = [...element.querySelectorAll("[name^=status-], [name^=condition-]")];
     const answers = Object.fromEntries(inputs.map(input => [input.name, input.type === "checkbox" ? input.checked : input.value]));
     const counted = countModifiers(actor, answers).map(({ name, value }) => `${name} ${signed(value)}`);
     line.textContent = counted.length ? say("Roll.Counted", { list: counted.join(", ") }) : "";
   };
-  for (const input of inputs) input.addEventListener("change", update);
+  const update = () => {
+    const conditions = activeConditions();
+    const now = JSON.stringify(conditions);
+    // Moving a row takes the keyboard away from it, so leave the rows alone unless something changed.
+    if (now !== shown) {
+      shown = now;
+      place.replaceChildren(...conditions.map(condition => {
+        if (!rows.has(condition.id)) rows.set(condition.id, conditionRow(condition.id, count));
+        const row = rows.get(condition.id);
+        row.querySelector("span").replaceChildren(`${condition.name} ${levelOf(condition.marks)} `, make("small", condition.scope));
+        return row;
+      }));
+      if (!conditions.length) place.append(make("small", say("Roll.NoConditions")));
+    }
+    count();
+  };
+  for (const input of element.querySelectorAll("[name^=status-]")) input.addEventListener("change", count);
   return update;
+}
+
+const make = (tag, text = "") => Object.assign(document.createElement(tag), { textContent: text });
+
+/** One Condition's row, with the menu that says whether it helps or hinders. */
+function conditionRow(id, onChange) {
+  const row = Object.assign(make("label"), { className: "row" });
+  const menu = Object.assign(make("select"), { className: "short", name: `condition-${id}` });
+  for (const [value, label] of [["", "Roll.NoEffect"], ["helps", "Roll.Helps"], ["hinders", "Roll.Hinders"]]) menu.append(Object.assign(make("option", say(label)), { value }));
+  menu.addEventListener("change", onChange);
+  row.append(make("span"), menu);
+  return row;
 }
 
 /** Once two tags count, lock the boxes that are left. Burned tags are always locked. An adversary has no box for other tags. */
@@ -212,15 +246,14 @@ export function watchTags(element) {
 export function countModifiers(actor, answers) {
   const statuses = actor.system.statuses.filter(({ id }) => answers[`status-${id}`]).map(status => ({ name: status.name, value: statusValue(status) }));
   const signs = { helps: 1, hinders: -1 };
-  const conditions = getScene().conditions.map(({ id, name, marks }) => ({ name, value: levelOf(marks) * (signs[answers[`condition-${id}`]] ?? 0) }));
+  const conditions = activeConditions().map(({ id, name, marks }) => ({ name, value: levelOf(marks) * (signs[answers[`condition-${id}`]] ?? 0) }));
   return [...pickModifiers(statuses), ...pickModifiers(conditions)];
 }
 
-/** The statuses and Conditions a roll window lists. */
+/** The statuses a roll window lists. watchModifiers adds the Conditions, because they change with the scene. */
 export function modifierChoices(actor) {
   return {
-    statuses: actor.system.statuses.map(status => ({ id: status.id, label: statusName(status), scope: status.scope })),
-    conditions: getScene().conditions.map(({ id, name, marks, scope }) => ({ id, label: `${name} ${levelOf(marks)}`, scope }))
+    statuses: actor.system.statuses.map(status => ({ id: status.id, label: statusName(status), scope: status.scope }))
   };
 }
 
