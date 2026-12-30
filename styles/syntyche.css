@@ -135,7 +135,7 @@
   min-width: 0;
 }
 
-/* The Weal and Woe tracker, and its New session window */
+/* The Weal and Woe tracker, and the New session window */
 .syntyche-tracker,
 .syntyche-session {
   display: flex;
@@ -148,10 +148,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-}
-
-.syntyche-tracker .buttons .wide {
-  grid-column: 1 / -1;
 }
 
 .syntyche-tracker .totals > * {
@@ -1032,4 +1028,41 @@
 .syntyche-sheet .start-dying {
   align-self: flex-start;
   width: auto;
+}
+
+/* Beliefs, Goal and Instinct on the character sheet, and the End session window */
+.syntyche-sheet .beliefs {
+  display: grid;
+  gap: 6px;
+}
+
+.syntyche-sheet .beliefs label {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.syntyche-sheet .beliefs textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.syntyche-roll .questions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.syntyche-roll .questions[hidden] {
+  display: none;
+}
+
+.syntyche-roll .played .row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.syntyche-roll .played small {
+  display: block;
 }
