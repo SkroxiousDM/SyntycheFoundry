@@ -26,7 +26,7 @@ export const whole = (value, min, max) => Math.min(max, Math.max(min, Math.trunc
  * @returns {Promise<object|undefined>} The chat message, if there was a roll.
  */
 export async function rollSkill(actor, fixedSkill, turn = null, treat = null) {
-  const answers = await askForRoll(actor, fixedSkill, turn);
+  const answers = await askForRoll(actor, fixedSkill, turn, treat?.difficulty);
   if (!answers) return;
   const skill = turn ? answers.skill : fixedSkill;
   if (turn && !(skill in SKILLS)) return;
@@ -110,7 +110,7 @@ export function watchAuto(element) {
 
 const turnTitle = (actor, { place }) => `${actor.name}: ${say(`Rating.${place.action}`)}`;
 
-async function askForRoll(actor, fixedSkill, turn) {
+async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
   const choices = turn && skillChoices(actor, turn);
   const skill = choices?.first ?? fixedSkill;
   const content = document.createElement("div");
@@ -118,7 +118,7 @@ async function askForRoll(actor, fixedSkill, turn) {
     turn: turnContext(turn),
     skills: choices?.groups,
     difficulties: Object.entries(DIFFICULTIES).map(([id, target]) => ({
-      target, label: `${say(`Difficulty.${id}`)} ${target}`, selected: id === "standard"
+      target, label: `${say(`Difficulty.${id}`)} ${target}`, selected: id === difficulty
     })),
     pools: POOLS.map(id => ({
       id,
