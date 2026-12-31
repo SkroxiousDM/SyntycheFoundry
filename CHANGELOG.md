@@ -6,6 +6,16 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Load, gear and notes (2026-12-31)
+
+- Version 0.23.0. The character sheet has two new tabs, Gear and Notes, and its last missing fields. [Load, gear and notes](docs/gear-and-notes.md) explains them.
+- The **Gear** tab has the character's load, a list of what they have now, and a box for what they always carry. It adds up the items, armour and shield, and warns you when they are over the load.
+- The roll window lists each item, and ticking one counts as a tag. Tags and gear share the limit of two. The chat card names what was used.
+- Under a heavy load, each Mētis Effort die costs 1 more, and a Stealth roll shows a reminder about its Difficulty.
+- The **Notes** tab has Knowledge Skills, a social circle, contacts, favours, a Focus link and notes. The GM can add the circle or a contact as a Truth.
+- The Character tab has the player, the setting and the anchor skill, which is marked on the Play tab. **Shield** is a tick beside the armour.
+- Existing characters keep everything they had, and start with a normal load.
+
 ### Added — The Oracle, an optional module (2026-12-30)
 
 - Version 0.22.0. The book's optional modules are now switches in the game settings, all off at first. The Oracle (Module I) is the first one. [Optional modules](docs/optional-modules.md) explains it.
