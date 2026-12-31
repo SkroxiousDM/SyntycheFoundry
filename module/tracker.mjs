@@ -3,6 +3,7 @@ import { openClocks } from "./clocks.mjs";
 import { openConflict } from "./conflict.mjs";
 import { MAX_WEAL } from "./roll-rules.mjs";
 import { newDay } from "./new-day.mjs";
+import { ORACLE_CHANGED, openOracle, oracleOn } from "./oracle.mjs";
 import { resetScarLimit } from "./scars.mjs";
 import { openSceneList } from "./scene-list.mjs";
 import { endSession, newSession } from "./session.mjs";
@@ -16,7 +17,7 @@ export class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["syntyche"],
     position: { width: 260, top: 80, left: 120 },
     window: { title: "SYNTYCHE.Tracker.Title" },
-    actions: { endScene, endSession, newSession, newDay, openClocks: () => openClocks(), openConflict: () => openConflict(), openSceneList: () => openSceneList() }
+    actions: { endScene, endSession, newSession, newDay, openClocks: () => openClocks(), openConflict: () => openConflict(), openOracle: () => openOracle(), openSceneList: () => openSceneList() }
   };
 
   static PARTS = {
@@ -25,7 +26,7 @@ export class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    return Object.assign(context, getTotals(), { maxWeal: MAX_WEAL, isGM: game.user.isGM });
+    return Object.assign(context, getTotals(), { maxWeal: MAX_WEAL, isGM: game.user.isGM, oracle: oracleOn() });
   }
 
   async _onRender(context, options) {
@@ -48,7 +49,7 @@ export function openTracker() {
 
 /** Start showing the tracker, and keep it up to date. */
 export function startTracker() {
-  Hooks.on(TOTALS_CHANGED, () => { if (tracker?.rendered) tracker.render(); });
+  for (const hook of [TOTALS_CHANGED, ORACLE_CHANGED]) Hooks.on(hook, () => { if (tracker?.rendered) tracker.render(); });
   openTracker();
 }
 
