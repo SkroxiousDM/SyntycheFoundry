@@ -122,7 +122,7 @@ export function skipsEffects(card) {
  * Work out what a purchase costs and how it changes the card. The card that is passed in stays as it was.
  * @param {object} card
  * @param {object} request          What was clicked, with the choices made. Its step is a name from openSteps.
- * @param {object} purse            What can be spent: { effortLevel, edge, points, tyche, tags, weal, woe }.
+ * @param {object} purse            What can be spent: { effortLevel, edge, points, tyche, tags, weal, woe }. The Edge is the one that sets what Effort costs.
  * @returns {object} Either { problem, ... }, or { card, points, tyche, weal, woe } with the amounts to add to each.
  */
 export function planPurchase(card, request, purse) {
