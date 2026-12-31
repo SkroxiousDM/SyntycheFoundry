@@ -103,7 +103,7 @@
       "Hinders": "Hinders",
       "Counted": "On this roll: {list}",
       "Burned": "burned",
-      "OtherTags": "Other tags, such as gear"
+      "OtherTags": "Other tags"
     },
     "Bonus": {
       "effort": "Effort",
