@@ -112,6 +112,18 @@ export class SceneList extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
+/** Ask the GM for a new Truth with some of it filled in. Returns whether it was saved. */
+export async function addTruth(filled) {
+  if (!game.user.isGM) return false;
+  let saved = false;
+  const save = async truths => {
+    await saveScene({ truths });
+    saved = true;
+  };
+  await changeList({ change: "add", kind: "truth", filled }, () => getScene().truths, save, { scenes: allScenes(), open: activeId() });
+  return saved;
+}
+
 let sceneList;
 
 /** Open the window on the active scene. If it's already open, keep the GM's choice. */
