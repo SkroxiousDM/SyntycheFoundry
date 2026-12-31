@@ -1,0 +1,71 @@
+{
+  "SYNTYCHE": {
+    "Oracle": {
+      "Setting": "The Oracle (Module I)",
+      "SettingHint": "Adds an Oracle button to the Weal and Woe tracker. Anyone can ask a yes/no question about something nobody has decided, and 2d12 answers it. The book marks this module as a playtest, so its numbers and limits may change.",
+      "Title": "Oracle",
+      "When": "Ask only if nobody has decided the fact yet, it matters, and more than one answer is plausible.",
+      "Limits": "The Oracle can't overturn what's established, replace an action roll, decide what a player's character does, give a clue, or set a faction's numbers.",
+      "Judge": "Agree the likelihood before you roll. Truths and Conditions can change the likelihood, but they add nothing to the roll. If players disagree, use the less extreme choice.",
+      "Question": "Yes/no question",
+      "Likelihood": "How likely is a yes?",
+      "Likelihoods": {
+        "veryLikely": "Very likely",
+        "likely": "Likely",
+        "even": "Even",
+        "unlikely": "Unlikely",
+        "veryUnlikely": "Very unlikely"
+      },
+      "Choice": "{name}: {target} or more ({chance}%)",
+      "Asker": "Who is asking?",
+      "Roll": "Ask the Oracle",
+      "GM": "GM",
+      "Needs": "{name}: a yes needs {target} or more.",
+      "Answer": {
+        "criticalSuccess": "Yes, and",
+        "cleanSuccess": "Yes",
+        "successWithComplication": "Yes, but",
+        "failureWithBenefit": "No, but",
+        "failureWithComplication": "No, and",
+        "criticalFailure": "No, and"
+      },
+      "Meaning": {
+        "criticalSuccess": "Yes, with a fitting flourish.",
+        "cleanSuccess": "Plainly yes.",
+        "successWithComplication": "Yes, with a catch: a cost, delay or condition.",
+        "failureWithBenefit": "No, though an opening or alternative appears.",
+        "failureWithComplication": "No, and it is worse: a further obstacle or turn.",
+        "criticalFailure": "No, with a serious turn that fits the established fiction."
+      },
+      "Waiting": {
+        "and": "The \"and\" still has to be written.",
+        "but": "The \"but\" still has to be written."
+      },
+      "Write": {
+        "and": "Write the \"and\"",
+        "but": "Write the \"but\""
+      },
+      "Edit": {
+        "and": "Edit the \"and\"",
+        "but": "Edit the \"but\""
+      },
+      "Clause": {
+        "and": "And…",
+        "but": "But…"
+      },
+      "ClauseHint": "It's a fact, not a complication. It gives no points, bonus or status, and it can't hurt anyone until a roll or danger does. It can't contradict a Truth, cancel an Effect or undo a result. The table agrees on it, and the GM rules if you can't.",
+      "SeriousHint": "A serious turn can't bring in a death, a permanent injury or an unrelated catastrophe that nothing has set up.",
+      "ClosesInvoke": "Saving this closes Invoke for the question.",
+      "InvokeHint": "This costs {name} 1 Tychē Point of {points}. Each question allows one Invoke.",
+      "Reroll": "Reroll both dice",
+      "Bonus": "Add +2: total {total}, {answer}",
+      "Reason": "Which tag, Truth or Belief bears on the question?",
+      "PaidReroll": "{name} paid 1 Tychē Point to reroll {complication} and {other} ({answer}). Reason: {reason}",
+      "PaidBonus": "{name} paid 1 Tychē Point to add +2. Reason: {reason}",
+      "SaveTruth": "Save as a Truth",
+      "Saved": "Saved as a Truth.",
+      "Closed": "The answer changed while that was open. Check the card and try again.",
+      "Off": "The Oracle is switched off."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.21.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session.
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.22.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session. The book's optional modules are switches in the game settings, all off at first. The Oracle is the first: see [Optional modules](docs/optional-modules.md).
 
 The **character sheet** has four tabs, below the name and the character sentence:
 
@@ -232,6 +232,8 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/treat.mjs` | Runs the Treat window, its card and the GM's answer |
 | `module/new-day.mjs` | Runs New day |
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
+| `module/oracle-rules.mjs` | Works out the Oracle's answers |
+| `module/oracle.mjs` | Runs the Oracle's switch, window and card |
 | `module/tracker.mjs` | Runs the Weal and Woe tracker |
 | `module/session-rules.mjs` | Works out XP at the end of a session and Tychē Points at the start |
 | `module/session.mjs` | Runs New session and End session |
@@ -262,7 +264,7 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with the rolls, spending, Effects, Resist, rests, treatment, healing, clocks, sessions, Advances, scenes, tracks, compendium entries, adversaries, conflicts and rules data extractor, without running Foundry.
+These check the system's files against each other, along with its rules, windows, compendium entries and rules data extractor, without running Foundry.
 
 These compare the system with the latest book. Run `node tools/get-book.mjs` first:
 
