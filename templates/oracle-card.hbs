@@ -1,0 +1,17 @@
+<div class="syntyche-card">
+  <h3>{{localize "SYNTYCHE.Oracle.Title"}}</h3>
+  <p><strong>{{question}}</strong></p>
+  <p>{{needs}}</p>
+  <div class="dice">
+    <span class="complication"><strong>{{dice.complication}}</strong><small>{{localize "SYNTYCHE.Card.ComplicationDie"}}</small></span>
+    <span><strong>{{dice.other}}</strong><small>{{localize "SYNTYCHE.Card.OtherDie"}}</small></span>
+    <span class="total"><strong>{{total}}</strong><small>{{localize "SYNTYCHE.Card.Total"}}</small></span>
+  </div>
+  {{#if bonus}}<p class="modifiers"><span>{{bonus}}</span></p>{{/if}}
+  <p class="outcome {{#if success}}success{{else}}failure{{/if}}">{{answer}}</p>
+  <p>{{meaning}}</p>
+  {{#if clause}}<p class="clause"><strong>{{clause}}</strong></p>{{/if}}
+  {{#if waiting}}<p>{{waiting}}</p>{{/if}}
+  {{#if invoke}}<p>{{invoke}}</p>{{/if}}
+  {{#if truth}}<p>{{localize "SYNTYCHE.Oracle.Saved"}}</p>{{/if}}
+</div>
