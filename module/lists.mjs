@@ -62,17 +62,17 @@ export function listContext(kind, entries, editable, placeNote = () => "") {
 
 /**
  * Do what a list's button asks, then save the list.
- * @param {object} clicked   The button's data: its change, kind and row id, and for a box its number.
+ * @param {object} clicked   The button's data: its change, kind and row id, and for a box its number. "filled" starts a new entry with words in it.
  * @param {Function} read    Returns the list as it is now.
  * @param {Function} save    Saves a new list.
  * @param {object} [where]   For Conditions and Truths: every scene there is, and the id of the open one.
  */
-export async function changeList({ change, kind, id, box }, read, save, where) {
+export async function changeList({ change, kind, id, box, filled }, read, save, where) {
   const find = () => read().find(entry => entry.id === id);
   const replace = entry => save(read().map(old => (old.id === id ? entry : old)));
   const remove = () => save(read().filter(entry => entry.id !== id));
   if (change === "add") {
-    const entry = await askEntry(kind, null, where);
+    const entry = await askEntry(kind, null, where, filled);
     return entry && save([...read(), entry]);
   }
   const entry = find();
@@ -97,13 +97,13 @@ export async function changeList({ change, kind, id, box }, read, save, where) {
   }
 }
 
-/** Ask for a new entry, or for changes to an old one. Returns null if the window is closed. */
-async function askEntry(kind, entry, where) {
+/** Ask for a new entry, which can start with words filled in, or for changes to an old one. Returns null if the window is closed. */
+async function askEntry(kind, entry, where, filled) {
   const tracked = kind !== "truth";
   const choices = (ids, words, chosen) => ids.map(id => ({ id, label: say(`${words}.${id}`), selected: id === chosen }));
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate("systems/syntyche-2d12/templates/entry-window.hbs", {
-    ...entry,
+    ...(entry ?? filled),
     hint: say(`List.hint.${kind}`),
     effects: kind === "status" && choices(["harmful", "helpful"], "Effect", entry?.helpful ? "helpful" : "harmful"),
     pools: kind === "status" && choices(POOLS, "Pool", entry?.pool),
