@@ -1,0 +1,13 @@
+<div class="syntyche-roll">
+  <p class="hint">{{hint}}</p>
+  <label class="row"><span>{{label}}</span><input type="text" name="name" value="{{entry.name}}" autofocus></label>
+  {{#if load}}<label class="row"><span>{{localize "SYNTYCHE.Gear.Load"}} <small>0–{{maxLoad}}</small></span><input type="number" name="load" value="{{entry.load}}" min="0" max="{{maxLoad}}" step="1"></label>{{/if}}
+  {{#if tags}}<label class="row"><span>{{localize "SYNTYCHE.Gear.Tags"}}</span><input type="text" name="tags" value="{{entry.tags}}"></label>{{/if}}
+  {{#if signature}}<label class="row"><span>{{localize "SYNTYCHE.Gear.Signature"}}</span><input type="checkbox" name="signature" {{#if entry.signature}}checked{{/if}}></label>{{/if}}
+  {{#if note}}<label class="row"><span>{{localize "SYNTYCHE.Notes.ContactNote"}}</span><input type="text" name="note" value="{{entry.note}}"></label>{{/if}}
+  {{#if owing}}
+  <label class="row"><span>{{localize "SYNTYCHE.Notes.Direction"}}</span>
+    <select name="owing"><option value="">{{localize "SYNTYCHE.Notes.Owed"}}</option><option value="yes" {{#if entry.owing}}selected{{/if}}>{{localize "SYNTYCHE.Notes.Owing"}}</option></select>
+  </label>
+  {{/if}}
+</div>
