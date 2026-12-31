@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { LIKELIHOODS, RIDERS } from "../module/oracle-rules.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -205,7 +206,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Oracle|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -219,6 +220,10 @@ test("every phrase in the templates and code has English text", () => {
     "Advance.Words": ["specialisation", "tag"],
     "Advance.Reminder": ["pool", "scar", "refresh"],
     "Advance.Reason": ["xp", "option", "choice", "words", "sameTag", "opens", "skillsFull", "pyramid", "noSkill", "edgeFull", "noScar", "quickTaken", "refreshFull", "effortHeld", "effortFirst", "capstoneHeld", "capstoneNeeds", "noFocus", "noPlaybook", "noOthers", "noneLeft", "refreshLow"],
+    "Oracle.Likelihoods": Object.keys(LIKELIHOODS),
+    "Oracle.Answer": Object.keys(RIDERS),
+    "Oracle.Meaning": Object.keys(RIDERS),
+    ...Object.fromEntries(["Waiting", "Write", "Edit", "Clause"].map(id => [`Oracle.${id}`, ["and", "but"]])),
     Belief: BELIEFS,
     Tab: [...CHARACTER_TABS, ...ADVERSARY_TABS],
     "Session.Question": Object.keys(QUESTIONS),
