@@ -1,17 +1,18 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. It is in early development: version 0.22.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session. The book's optional modules are switches in the game settings, all off at first. The Oracle is the first: see [Optional modules](docs/optional-modules.md).
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. In early development: version 0.23.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session. The book's optional modules are switches in the game settings, all off at first. The Oracle is the first: see [Optional modules](docs/optional-modules.md).
 
-The **character sheet** has four tabs, below the name and the character sentence:
+The **character sheet** has six tabs, below the name and the character sentence:
 
 - **Play:** pools, Edge, Effort Level, Tychē Points, Refresh, armour, Resist, Treat, Rest and skills
 - **Harm:** statuses, the Dying clock and Scars. The tab shows how many statuses there are, or **Harm: Dying** while the clock runs.
-- **Character:** tags, Specialisations, Beliefs, Goal, Instinct, XP and Advances
+- **Character:** player, setting, anchor skill, tags, Specialisations, Beliefs, Goal, Instinct, XP and Advances
 - **Abilities:** the character's abilities, and the button that adds more
+- **Gear** and **Notes:** load, items, Knowledge Skills, contacts and favours. See [Load, gear and notes](docs/gear-and-notes.md).
 
 The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
-Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Dropping another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. You still set skills, the four extra pool points and Refresh yourself, and abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
+Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. Set skills, the four extra pool points and Refresh yourself. Abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
 
 The **Adversary** sheet follows the book's card. On its **Setup** tab, choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. The **Play** tab has the rest of the card. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. A player who can read Foundry's data can still find the rest.
 
@@ -47,7 +48,7 @@ Ordinary treatment lowers an injury by 1 tier, once. The injury is then marked *
 
 New day reads Foundry's world clock, so it works with calendar modules that use that clock, such as [Simple Timekeeping](https://foundryvtt.com/packages/simple-timekeeping). It fills in the time since the last New day, or can move the calendar for you. Moving the calendar never heals anyone by itself, and you don't need a calendar module.
 
-**Tier 6.** When a character's harmful status reaches tier 6, the GM gets a private chat card. **Settle** asks what the status does, whether the character gains a Scar, and whether they're Dying. Nothing changes until the GM confirms. Taken Out ticks **Out** in the conflict window for a character who is in the conflict. A GM must be logged in when the status changes, or no card is posted. Characters who were already at tier 6 before version 0.18.0 get no card.
+**Tier 6.** When a character's harmful status reaches tier 6, the GM gets a private chat card. **Settle** asks what the status does, whether the character gains a Scar, and whether they're Dying. Nothing changes until the GM confirms. Taken Out ticks **Out** in the conflict window for a character who is in the conflict. A GM must be logged in when the status changes, or no card is posted.
 
 **Scars** have their own list on the character sheet, each with a pool and wording. A Scar without wording shows **Scar to be named** until someone fills it in. Tier 6 gives one Scar in each scene, and **End scene** resets that limit. A fourth Scar posts a notice that the character retires, and locks nothing. An Advance can remove a Scar. If an ability does so, remove it by hand. You still handle other permanent harm yourself.
 
@@ -69,7 +70,7 @@ If a status at tier 6 isn't life-threatening, lower it on the sheet by hand. Low
 - **Rolls** offer only the Conditions that apply in the active scene, whichever scene each person is viewing. An open roll window follows when the GM activates another scene.
 - **Buy an Effect** links a new Condition or Truth to the scene that is active when the GM clicks **Apply**. Stacking and Weaken use only the Conditions that apply there.
 
-With no active scene, only the everywhere entries apply, so you can play without maps. Deleting a scene keeps its entries. Any left without a scene are marked **No scene** under All entries. Entries from before version 0.17.0 apply everywhere. **End scene** doesn't change the list.
+With no active scene, only the everywhere entries apply, so you can play without maps. Deleting a scene keeps its entries. Any left without a scene are marked **No scene** under All entries. **End scene** doesn't change the list.
 
 **Clocks** on the Weal and Woe tracker opens the progress clocks. Everyone can see the clocks the GM shows, and only the GM can change them:
 
@@ -149,7 +150,7 @@ Install it from inside Foundry:
 
 3. Create a world and choose **Syntyche** as its game system.
 
-If you installed it by hand before, back up your worlds first, then install it the same way. The system id hasn't changed, so your worlds keep working.
+If you installed it by hand before, back up your worlds, then install it the same way. Your worlds keep working.
 
 To install a zip by hand, close Foundry and unzip it into `Data/systems` in your Foundry user data folder, so that `Data/systems/syntyche-2d12/system.json` exists. The folder name must stay `syntyche-2d12`.
 
@@ -186,6 +187,8 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/item-models.mjs` | Lists what is saved for a Descriptor, Playbook or Focus |
 | `module/character-sheet.mjs` | Runs the character sheet window |
 | `module/tabs.mjs` | Prepares the tabs on both sheets |
+| `module/gear-rules.mjs` | Works out load, what it costs and which gear a roll uses |
+| `module/sheet-lists.mjs` | Runs the lists on the Gear and Notes tabs |
 | `module/entry-sheet.mjs` | Runs the reading window for an entry |
 | `module/drop-rules.mjs` | Works out what an entry changes on the sheet |
 | `module/drop.mjs` | Asks for the player's choices, then adds the entry |
