@@ -4,7 +4,7 @@ import { SEVERITIES, openSteps, planPurchase, resolveCard, severitiesFor, severi
 import { EFFECT_STEPS, askEffect, changeEffects, confirmSkip, effectButtons, effectLines, watchSceneHints } from "./effects.mjs";
 import { inLine } from "./line.mjs";
 import { addRunningDry, findRunningDry, recoveryChoices, statusName } from "./lists.mjs";
-import { edgeOf } from "./resist-rules.mjs";
+import { effortEdgeOf } from "./gear-rules.mjs";
 import { openResist } from "./resist.mjs";
 import { effortCost } from "./roll-rules.mjs";
 import { applyChange, askGM, getTotals, warn } from "./shared-totals.mjs";
@@ -202,7 +202,7 @@ function addButtons(message, html) {
     }
     if (steps.power) {
       if (card.bonus.effort + card.power.effort < effortLevel) {
-        button(say("Action.powerEffort", { cost: effortCost(edgeOf(actor.system, card.pool)), pool: say(`Pool.${card.pool}`) }), () => ({ step: "powerEffort" }));
+        button(say("Action.powerEffort", { cost: effortCost(effortEdgeOf(actor.system, card.pool)), pool: say(`Pool.${card.pool}`) }), () => ({ step: "powerEffort" }));
       }
       button(say("Action.powerWeal"), () => ({ step: "powerWeal" }));
       if (burnable(card, actor).length) button(say("Action.burn"), () => askBurn(card, actor));
@@ -359,7 +359,7 @@ async function spend(request, user) {
 
   const { effortLevel, pools, tags, tyche } = payer.system;
   const { value: points } = pools[pool];
-  const edge = edgeOf(payer.system, pool);
+  const edge = effortEdgeOf(payer.system, pool);
   const { problem, ...plan } = planPurchase(card, request, { effortLevel, edge, points, tyche: tyche.value, tags, ...getTotals() });
   const poolName = say(`Pool.${pool}`);
   if (problem) return say(`Stop.${problem}`, { ...plan, pool: poolName });
