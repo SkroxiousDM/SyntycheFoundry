@@ -6,6 +6,14 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — The Oracle, an optional module (2026-12-30)
+
+- Version 0.22.0. The book's optional modules are now switches in the game settings, all off at first. The Oracle (Module I) is the first one. [Optional modules](docs/optional-modules.md) explains it.
+- While it is on, **Oracle** on the Weal and Woe tracker lets anyone ask a yes/no question. Choose how likely a yes is, and 2d12 gives the answer to everyone in chat.
+- On a player's question, **Invoke** costs their character 1 Tychē Point to reroll both dice or add +2, once, with a reason. The window shows what +2 would do first.
+- The asking player writes the "and" or "but" on the card, and the GM can edit it. None of this needs a GM logged in.
+- **Save as a Truth** opens the window for a new Truth with the answer filled in, for the GM to finish.
+
 ### Added — Advances (2026-12-30)
 
 - Version 0.21.0. **Take an Advance** on the Character tab spends 6 XP on any of the book's 15 options, including removing a Scar. The player and the GM can use it once there are 6 XP.
