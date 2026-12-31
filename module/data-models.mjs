@@ -1,5 +1,6 @@
 // What Foundry saves for a character. Adversaries use some of the same fields; see adversary-model.mjs.
 import { DYING_SIZE } from "./dying-rules.mjs";
+import { MAX_ITEM_LOAD } from "./gear-rules.mjs";
 import { MAX_ARMOUR } from "./resist-rules.mjs";
 import { RESTS } from "./rest-rules.mjs";
 import { BELIEFS } from "./session-rules.mjs";
@@ -83,6 +84,12 @@ const advance = () => new SchemaField({ id: words(), number: wholeNumber({ min: 
 
 const specialisation = () => new SchemaField({ id: words(), skill: words(), name: words() });
 
+/** The lists on the Gear and Notes tabs. An item's tags are the player's own words. "owing" is a favour the character owes. */
+const item = () => new SchemaField({ id: words(), name: words(), load: wholeNumber({ min: 0, max: MAX_ITEM_LOAD, initial: 0 }), tags: words(), signature: new BooleanField() });
+const knowledge = () => new SchemaField({ id: words(), name: words() });
+const contact = () => new SchemaField({ id: words(), name: words(), note: words() });
+const favour = () => new SchemaField({ id: words(), name: words(), owing: new BooleanField() });
+
 /** A copy of an ability from another Playbook. "from" is that Playbook's name. The other fields match the abilities in item-models.mjs. */
 function veteran() {
   const html = () => new HTMLField({ initial: "" });
@@ -111,6 +118,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       descriptor: new StringField(),
       playbook: new StringField(),
       focus: new StringField(),
+      player: words(),
+      setting: words(),
+      anchor: words(), // The id of the playbook's anchor skill (Core Rules §3.3).
       effortLevel: wholeNumber({ min: 1, max: MAX_EFFORT_LEVEL, initial: 1 }),
       tyche: new SchemaField({
         value: wholeNumber({ min: 0, initial: MAX_REFRESH }),
@@ -135,7 +145,17 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       scars: new ArrayField(scar()),
       scarred: new BooleanField(), // Whether tier 6 has already given a Scar in this scene.
       dying: dying(),
-      armour: new SchemaField({ value: wholeNumber({ min: 0, max: MAX_ARMOUR, initial: 0 }), note: new StringField(), damaged: new BooleanField() }),
+      armour: new SchemaField({ value: wholeNumber({ min: 0, max: MAX_ARMOUR, initial: 0 }), note: new StringField(), damaged: new BooleanField(), shield: new BooleanField() }),
+      load: new StringField({ initial: "normal" }), // One of LOADS in gear-rules.mjs.
+      gear: new ArrayField(item()), // Only what the character has now.
+      carried: words(), // Items that are always carried and have no load.
+      // Characters start with two Knowledge Skills and one contact to name (Core Rules §3.3, §3.6). Fixed ids keep the empty lines the same each time.
+      knowledge: new ArrayField(knowledge(), { initial: () => ["knowledge1", "knowledge2"].map(id => ({ id, name: "" })) }),
+      circle: words(),
+      contacts: new ArrayField(contact(), { initial: () => [{ id: "contact1", name: "", note: "" }] }),
+      favours: new ArrayField(favour()),
+      focusLink: words(),
+      notes: words(),
       // How many rests the character has had in this cycle, and a recovery roll whose points haven't been split yet.
       rest: new SchemaField({ taken: wholeNumber({ min: 0, max: RESTS.length - 1, initial: 0 }), points: wholeNumber({ min: 0, initial: 0 }), message: new StringField() })
     };
