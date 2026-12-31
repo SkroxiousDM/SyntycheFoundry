@@ -81,6 +81,7 @@
 
 .syntyche-sheet .skill {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 4px;
 }
@@ -592,7 +593,7 @@
 }
 
 .syntyche-sheet .tabs button {
-  flex: 1 1 100px;
+  flex: 1 1 80px;
   width: auto;
   margin: 0;
   border-bottom: 0;
@@ -1222,4 +1223,38 @@
 .syntyche-sheet .abilities details > button {
   flex: 0 0 auto;
   width: auto;
+}
+
+/* The anchor skill, and the Gear and Notes tabs on the character sheet */
+.syntyche-sheet .skill small {
+  flex: 1 0 100%;
+  padding-left: 6px;
+  font-weight: bold;
+}
+
+.syntyche-sheet .warning {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #7a1f1f;
+  color: #fff;
+}
+
+.syntyche-sheet > .tab > textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.syntyche-list .entry strong,
+.syntyche-list .entry small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.syntyche-roll .heavy-load {
+  font-weight: bold;
+}
+
+.syntyche-roll .heavy-load[hidden] {
+  display: none;
 }

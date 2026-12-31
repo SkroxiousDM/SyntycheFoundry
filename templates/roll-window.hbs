@@ -13,6 +13,7 @@
       {{#each difficulties}}<option value="{{target}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
     </select>
   </label>
+  <p class="hint heavy-load" role="status" hidden>{{localize "SYNTYCHE.Gear.Stealth"}}</p>
   {{/if}}
 
   {{#if turn.carried}}<p class="hint"><strong>{{turn.carried}}</strong></p>{{/if}}
@@ -65,6 +66,9 @@
     <legend>{{localize "SYNTYCHE.Roll.Tags"}}</legend>
     {{#each tags}}
     <label class="row"><span>{{name}}{{#if burned}} <small>{{localize "SYNTYCHE.Roll.Burned"}}</small>{{/if}}{{#if suppressed}} <small>{{localize "SYNTYCHE.Adversary.TagSuppressed"}}</small>{{/if}}</span><input type="checkbox" name="{{id}}" {{#if burned}}disabled{{else if suppressed}}disabled{{/if}}></label>
+    {{/each}}
+    {{#each gear}}
+    <label class="row"><span>{{name}} <small>{{localize "SYNTYCHE.Tab.gear"}}{{#if tags}}: {{tags}}{{/if}}</small></span><input type="checkbox" name="gear-{{id}}"></label>
     {{/each}}
     <label class="row"><span>{{localize "SYNTYCHE.Roll.OtherTags"}} <small>0–2</small></span><input type="number" name="otherTags" value="0" min="0" max="2" step="1"></label>
     {{#if turn}}<label class="row"><span>{{localize "SYNTYCHE.Roll.Weaknesses"}} <small>{{localize "SYNTYCHE.Roll.OutsideCap"}}</small></span><input type="number" name="weaknesses" value="0" min="0" step="1"></label>{{/if}}

@@ -1,0 +1,89 @@
+{
+  "SYNTYCHE": {
+    "Identity": {
+      "Heading": "Player and setting",
+      "Player": "Player",
+      "Setting": "Setting",
+      "Anchor": "Anchor skill",
+      "AnchorNone": "Not chosen",
+      "AnchorMark": "Anchor",
+      "AnchorLow": "An anchor skill starts at +3 or +4. This one is lower.",
+      "AnchorHint": "Your playbook's defining skill. The menu lists the skills you have a rating in."
+    },
+    "Armour": {
+      "Shield": "Shield",
+      "ShieldHint": "A shield gives +1 Defend in Fight conflicts, and counts as cover outside them. Add these yourself."
+    },
+    "Gear": {
+      "Heading": "Load",
+      "Load": "Load",
+      "Size": {
+        "light": "Light: 3",
+        "normal": "Normal: 5",
+        "heavy": "Heavy: 7"
+      },
+      "Effect": {
+        "light": "You blend in. Nothing obvious marks you as armed or burdened.",
+        "normal": "You look ready for trouble.",
+        "heavy": "You're encumbered. Mētis Effort costs 1 more, and Stealth is one Difficulty step harder."
+      },
+      "Total": "Carrying {total} of {limit}",
+      "Sum": "Items {items}, armour {armour}, shield {shield}",
+      "Over": "This is {over} over your load. Put something down, or agree a heavier load with the GM.",
+      "Items": "Items you have now",
+      "ItemsHint": "Tick an item in the roll window when it helps. Each one counts as a tag. Armour and shields are on the Play tab.",
+      "ItemLoad": "Load {load}",
+      "Signature": "Signature item",
+      "Tags": "Tags",
+      "Carried": "Always carried (no load)",
+      "CarriedHint": "To tick one of these in a roll, add it to the list above with load 0.",
+      "Stealth": "Heavy load: Stealth is one Difficulty step harder. Check the Difficulty with the GM."
+    },
+    "Notes": {
+      "Knowledge": "Knowledge Skills",
+      "KnowledgeHint": "These have no rating. They let you know or try something, and never add a bonus.",
+      "People": "Circle and contacts",
+      "Circle": "Social circle",
+      "FocusLink": "Focus link to another character",
+      "Favours": "Favours",
+      "Notes": "Notes",
+      "SaveTruth": "Add as a Truth",
+      "CircleTruth": "Circle of {actor}: {name}",
+      "ContactTruth": "Contact of {actor}: {name}",
+      "ContactNote": "How they can help",
+      "Direction": "Who owes it",
+      "Owed": "Owed to you",
+      "Owing": "You owe this",
+      "Add": {
+        "gear": "Add an item",
+        "knowledge": "Add a Knowledge Skill",
+        "contact": "Add a contact",
+        "favour": "Add a favour"
+      },
+      "None": {
+        "gear": "No items yet.",
+        "knowledge": "No Knowledge Skills yet.",
+        "contact": "No contacts yet.",
+        "favour": "No favours yet."
+      },
+      "Unnamed": {
+        "gear": "Item to be named",
+        "knowledge": "Knowledge Skill to be named",
+        "contact": "Contact to be named",
+        "favour": "Favour to be described"
+      },
+      "Label": {
+        "gear": "Item",
+        "knowledge": "Subject",
+        "contact": "Name",
+        "favour": "Favour"
+      },
+      "Hint": {
+        "gear": "Write its tags as your playbook does, such as heavy tool or +1 Attack. They're a reminder. Ticking the item in a roll counts as one tag.",
+        "knowledge": "Name a subject your background and skills don't already cover, such as River Ecology.",
+        "contact": "Name one person, and say what the relationship makes possible.",
+        "favour": "Say who it's with, what was agreed and any limits."
+      }
+    }
+  }
+}

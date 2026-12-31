@@ -35,10 +35,12 @@ test("each tab holds what was agreed", () => {
   const { tabs } = split("character");
   const { tabs: card } = split("adversary");
   const holds = [
-    [tabs.play, ["system.pools", "system.effortLevel", "system.tyche.value", "system.armour.value", "system.skills", 'data-action="resist"', 'data-action="treat"', 'data-action="rest"']],
+    [tabs.play, ["system.pools", "system.effortLevel", "system.tyche.value", "system.armour.value", "system.armour.shield", "system.skills", 'data-action="resist"', 'data-action="treat"', 'data-action="rest"']],
     [tabs.harm, ["list.hbs\" statuses", "list.hbs\" scars", "dying.hbs", "startDying"]],
-    [tabs.character, ["system.tags", "system.beliefs", "system.goal", "system.instinct", "system.xp", "list.hbs\" specialisations", "system.advances.taken", "system.quickRecovery", "takeAdvance"]],
+    [tabs.character, ["system.tags", "system.beliefs", "system.goal", "system.instinct", "system.xp", "list.hbs\" specialisations", "system.advances.taken", "system.quickRecovery", "takeAdvance", "system.player", "system.setting", "system.anchor"]],
     [tabs.abilities, ["chooseAbilities"]],
+    [tabs.gear, ["system.load", "list.hbs\" gear", "system.carried"]],
+    [tabs.notes, ["list.hbs\" knowledge", "system.circle", "list.hbs\" contacts", "system.focusLink", "list.hbs\" favours", "system.notes"]],
     [card.play, ["system.threat", "system.shrugs", "system.bodies", "system.ratings", "system.harm", "system.powerTags", "system.weaknessTags", "useSpecial", "system.tell", "list.hbs\" statuses"]],
     [card.setup, ["system.kind\"", "system.rank", "system.role\"", "system.boss", "system.desperate", "system.strong\"", "system.poor", "fillCard"]]
   ];
@@ -47,7 +49,7 @@ test("each tab holds what was agreed", () => {
 
 test("one tab is open, and it can have its own label", () => {
   const { list, open } = tabContext(CHARACTER_TABS, "harm", { harm: "Harm (2)" });
-  assert.deepEqual(list.map(({ label }) => label), ["Play", "Harm (2)", "Character", "Abilities"]);
+  assert.deepEqual(list.map(({ label }) => label), ["Play", "Harm (2)", "Character", "Abilities", "Gear", "Notes"]);
   assert.deepEqual(list.filter(({ active }) => active).map(({ id }) => id), ["harm"]);
   assert.deepEqual(open, { harm: true });
   assert.deepEqual(scrollAreas(["play"]), ["", '.tab[data-tab="play"]']);

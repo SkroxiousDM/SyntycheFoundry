@@ -3,7 +3,7 @@ import { isDying } from "./dying-rules.mjs";
 import { say } from "./words.mjs";
 
 export const TABS_TEMPLATE = "systems/syntyche-2d12/templates/tabs.hbs";
-export const CHARACTER_TABS = ["play", "harm", "character", "abilities"];
+export const CHARACTER_TABS = ["play", "harm", "character", "abilities", "gear", "notes"];
 export const ADVERSARY_TABS = ["play", "setup"];
 
 /** Each tab scrolls on its own. In a very short window, the whole sheet scrolls too. */

@@ -17,6 +17,7 @@
       {{#if boxes}}<button type="button" data-action="changeList" data-change="reduce" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Reduce"}}</button>{{/if}}
       <button type="button" data-action="changeList" data-change="edit" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Edit"}}</button>
       <button type="button" data-action="changeList" data-change="remove" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Remove"}}</button>
+      {{#if truth}}<button type="button" data-action="contactTruth" data-id="{{id}}">{{localize "SYNTYCHE.Notes.SaveTruth"}}</button>{{/if}}
     </div>
     {{/if}}
   </div>

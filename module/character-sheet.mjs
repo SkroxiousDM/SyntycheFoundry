@@ -5,6 +5,7 @@ import { changeRecords, historyRows, specialisationContext } from "./advance-lis
 import { MAX_EDGE, MAX_EFFORT_LEVEL, MAX_REFRESH, MAX_SKILL, POOLS, SKILLS, TAGS } from "./data-models.mjs";
 import { addEntry } from "./drop.mjs";
 import { DYING_TEMPLATE, mortalInjuries, showDying, startDying } from "./dying.mjs";
+import { LOADS, anchorChoices, isAnchorLow, loadOf } from "./gear-rules.mjs";
 import { ITEM_MODELS } from "./item-models.mjs";
 import { LIST_TEMPLATE, changeList, listContext } from "./lists.mjs";
 import { openResist } from "./resist.mjs";
@@ -14,10 +15,11 @@ import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
 import { changeScars, scarContext } from "./scars.mjs";
 import { ADVANCE_COST, BELIEFS } from "./session-rules.mjs";
+import { changeSheetList, isSheetList, saveContactTruth, sheetListContext } from "./sheet-lists.mjs";
 import { CHARACTER_TABS, TABS_TEMPLATE, harmLabel, pressTabs, scrollAreas, tabContext } from "./tabs.mjs";
 import { openTreat } from "./treat.mjs";
 import { openTracker } from "./tracker.mjs";
-import { say } from "./words.mjs";
+import { say, signed } from "./words.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -37,6 +39,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rest: CharacterSheet.#onRest,
       treat: CharacterSheet.#onTreat,
       takeAdvance: CharacterSheet.#onTakeAdvance,
+      contactTruth: CharacterSheet.#onContactTruth,
       startDying: CharacterSheet.#onStartDying,
       openTracker: () => openTracker()
     }
@@ -77,6 +80,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       history: historyRows(system.advances?.history),
       specialisations: specialisationContext(system.specialisations, this.isEditable),
       canEdit: this.isEditable,
+      ...this.#gearAndNotes(system),
       sentence: Object.fromEntries(Object.entries(held).map(([type, entry]) => [type, Boolean(entry)])),
       abilities: chosenAbilities(this.document),
       statuses,
@@ -88,9 +92,27 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         label: `SYNTYCHE.Pool.${pool}`,
         ...system.pools[pool],
         skills: Object.keys(SKILLS).filter(id => SKILLS[id] === pool)
-          .map(id => ({ id, label: `SYNTYCHE.Skill.${id}`, rating: system.skills[id] }))
+          .map(id => ({ id, label: `SYNTYCHE.Skill.${id}`, rating: system.skills[id], anchor: id === system.anchor }))
       }))
     });
+  }
+
+  /** The anchor skill menu, and what the Gear and Notes tabs show. */
+  #gearAndNotes(system) {
+    const load = loadOf(system);
+    const size = system.load in LOADS ? system.load : "normal";
+    const list = (kind, entries) => sheetListContext(kind, entries, this.isEditable, game.user.isGM);
+    return {
+      anchors: ["", ...anchorChoices(system)].map(id => ({ id, label: id ? `${say(`Skill.${id}`)} ${signed(system.skills[id])}` : say("Identity.AnchorNone"), selected: id === (system.anchor ?? "") })),
+      anchorLow: isAnchorLow(system),
+      loads: Object.keys(LOADS).map(id => ({ id, label: say(`Gear.Size.${id}`), selected: id === size })),
+      load: { total: say("Gear.Total", load), sum: say("Gear.Sum", load), over: load.over ? say("Gear.Over", load) : "", effect: say(`Gear.Effect.${size}`) },
+      gear: list("gear", system.gear),
+      knowledge: list("knowledge", system.knowledge),
+      contacts: list("contact", system.contacts),
+      favours: list("favour", system.favours),
+      circleTruth: game.user.isGM && Boolean(system.circle)
+    };
   }
 
   async _onRender(context, options) {
@@ -148,6 +170,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.isEditable && takeAdvance(this.document);
   }
 
+  /** Offer a contact, or the circle, as a new Truth. Only the GM has this button. */
+  static #onContactTruth(event, target) {
+    return game.user.isGM && saveContactTruth(this.document, target.dataset.id);
+  }
+
   static #onStartDying() {
     return startDying(this.document);
   }
@@ -161,11 +188,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return heldEntries(this.document)[target.dataset.type]?.sheet.render(true);
   }
 
-  /** Add, change or remove a status, a Scar, a Specialisation, a line of the history or a Veteran ability. */
+  /** Add, change or remove an entry in one of the sheet's lists. */
   static #onChangeList(event, target) {
     if (!this.isEditable) return;
     const actor = this.document;
     if (target.dataset.kind === "scar") return changeScars(actor, target.dataset);
+    if (isSheetList(target.dataset.kind)) return changeSheetList(actor, target.dataset);
     if (target.dataset.kind !== "status") return changeRecords(actor, target.dataset);
     return changeList(target.dataset, () => actor._source.system.statuses, statuses => actor.update({ "system.statuses": statuses }));
   }

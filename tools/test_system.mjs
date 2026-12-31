@@ -65,6 +65,7 @@ const { EFFECTS, MARKERS } = await import("../module/effect-rules.mjs");
 const { SCALES } = await import("../module/lists.mjs");
 const { BELIEFS, QUESTIONS } = await import("../module/session-rules.mjs");
 const { OPTIONS } = await import("../module/advance-rules.mjs");
+const { LOADS } = await import("../module/gear-rules.mjs");
 const { RESTS } = await import("../module/rest-rules.mjs");
 const { RECOVERIES } = await import("../module/track-rules.mjs");
 const { ADVERSARY_TABS, CHARACTER_TABS } = await import("../module/tabs.mjs");
@@ -186,7 +187,7 @@ test("the formatted text in a character's Veteran abilities is listed in the man
 
 test("every form field on the sheets is saved", () => {
   assert.equal(TAGS.length, 12);
-  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS, beliefs: BELIEFS }), 85);
+  assert.equal(checkForm("character", template, { skills: Object.keys(SKILLS), tags: TAGS, pools: POOLS, beliefs: BELIEFS }), 94);
   const groups = { ratings: RATINGS, powerTags: POWER_TAGS, weaknessTags: WEAKNESS_TAGS };
   assert.equal(checkForm("adversary", read("templates/adversary-sheet.hbs"), groups), 50);
 });
@@ -206,7 +207,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Heal|Kind|List|Marker|NewDay|Oracle|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Gear|Heal|Identity|Kind|List|Marker|NewDay|Notes|Oracle|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -224,6 +225,9 @@ test("every phrase in the templates and code has English text", () => {
     "Oracle.Answer": Object.keys(RIDERS),
     "Oracle.Meaning": Object.keys(RIDERS),
     ...Object.fromEntries(["Waiting", "Write", "Edit", "Clause"].map(id => [`Oracle.${id}`, ["and", "but"]])),
+    "Gear.Size": Object.keys(LOADS),
+    "Gear.Effect": Object.keys(LOADS),
+    ...Object.fromEntries(["Add", "None", "Unnamed", "Label", "Hint"].map(id => [`Notes.${id}`, ["gear", "knowledge", "contact", "favour"]])),
     Belief: BELIEFS,
     Tab: [...CHARACTER_TABS, ...ADVERSARY_TABS],
     "Session.Question": Object.keys(QUESTIONS),

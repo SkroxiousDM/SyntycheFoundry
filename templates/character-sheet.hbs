@@ -42,8 +42,10 @@
       <label><span>{{localize "SYNTYCHE.Armour.Label"}}</span><select name="system.armour.value" data-dtype="Number">{{#each armour}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
       <label class="wide"><span>{{localize "SYNTYCHE.Armour.Note"}}</span><input type="text" name="system.armour.note" value="{{system.armour.note}}"></label>
       <label><input type="checkbox" name="system.armour.damaged" {{#if system.armour.damaged}}checked{{/if}}> {{localize "SYNTYCHE.Armour.Damaged"}}</label>
+      <label><input type="checkbox" name="system.armour.shield" {{#if system.armour.shield}}checked{{/if}}> {{localize "SYNTYCHE.Armour.Shield"}}</label>
     </div>
     <small>{{localize "SYNTYCHE.Armour.Hint"}}</small>
+    {{#if system.armour.shield}}<small>{{localize "SYNTYCHE.Armour.ShieldHint"}}</small>{{/if}}
     <div class="points rest">
       <button type="button" data-action="resist">{{localize "SYNTYCHE.Resist.SheetButton"}}</button>
       <button type="button" data-action="treat">{{localize "SYNTYCHE.Treat.Button"}}</button>
@@ -60,6 +62,7 @@
         <div class="skill">
           <button type="button" data-action="rollSkill" data-skill="{{id}}">{{localize label}}</button>
           <input type="number" name="system.skills.{{id}}" value="{{rating}}" min="0" max="{{@root.maxSkill}}" step="1" aria-label="{{localize label}}">
+          {{#if anchor}}<small>{{localize "SYNTYCHE.Identity.AnchorMark"}}</small>{{/if}}
         </div>
         {{/each}}
       </fieldset>
@@ -80,6 +83,15 @@
   </section>
 
   <section class="tab {{#if tabs.open.character}}active{{/if}}" data-group="main" data-tab="character">
+    <h2>{{localize "SYNTYCHE.Identity.Heading"}}</h2>
+    <div class="points">
+      <label class="wide"><span>{{localize "SYNTYCHE.Identity.Player"}}</span><input type="text" name="system.player" value="{{system.player}}"></label>
+      <label class="wide"><span>{{localize "SYNTYCHE.Identity.Setting"}}</span><input type="text" name="system.setting" value="{{system.setting}}"></label>
+      <label><span>{{localize "SYNTYCHE.Identity.Anchor"}}</span><select name="system.anchor">{{#each anchors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    </div>
+    {{#if anchorLow}}<p class="warning">{{localize "SYNTYCHE.Identity.AnchorLow"}}</p>{{/if}}
+    <small>{{localize "SYNTYCHE.Identity.AnchorHint"}}</small>
+
     <h2>{{localize "SYNTYCHE.Sheet.Tags"}}</h2>
     <div class="tags">
       {{#each tags}}
@@ -138,5 +150,46 @@
       {{/each}}
       <button type="button" data-action="chooseAbilities">{{localize "SYNTYCHE.Ability.Add"}}</button>
     </div>
+  </section>
+
+  <section class="tab {{#if tabs.open.gear}}active{{/if}}" data-group="main" data-tab="gear">
+    <h2>{{localize "SYNTYCHE.Gear.Heading"}}</h2>
+    <div class="points">
+      <label><span>{{localize "SYNTYCHE.Gear.Load"}}</span><select name="system.load">{{#each loads}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <strong>{{load.total}}</strong>
+      <span>{{load.sum}}</span>
+    </div>
+    {{#if load.over}}<p class="warning">{{load.over}}</p>{{/if}}
+    <small>{{load.effect}}</small>
+
+    <h2>{{localize "SYNTYCHE.Gear.Items"}}</h2>
+    <small>{{localize "SYNTYCHE.Gear.ItemsHint"}}</small>
+    {{> "systems/syntyche-2d12/templates/list.hbs" gear}}
+
+    <h2>{{localize "SYNTYCHE.Gear.Carried"}}</h2>
+    <textarea name="system.carried" rows="2" aria-label="{{localize "SYNTYCHE.Gear.Carried"}}">{{system.carried}}</textarea>
+    <small>{{localize "SYNTYCHE.Gear.CarriedHint"}}</small>
+  </section>
+
+  <section class="tab {{#if tabs.open.notes}}active{{/if}}" data-group="main" data-tab="notes">
+    <h2>{{localize "SYNTYCHE.Notes.Knowledge"}}</h2>
+    <small>{{localize "SYNTYCHE.Notes.KnowledgeHint"}}</small>
+    {{> "systems/syntyche-2d12/templates/list.hbs" knowledge}}
+
+    <h2>{{localize "SYNTYCHE.Notes.People"}}</h2>
+    <div class="points">
+      <label class="wide"><span>{{localize "SYNTYCHE.Notes.Circle"}}</span><input type="text" name="system.circle" value="{{system.circle}}"></label>
+      {{#if circleTruth}}<button type="button" data-action="contactTruth">{{localize "SYNTYCHE.Notes.SaveTruth"}}</button>{{/if}}
+    </div>
+    {{> "systems/syntyche-2d12/templates/list.hbs" contacts}}
+    <div class="points">
+      <label class="wide"><span>{{localize "SYNTYCHE.Notes.FocusLink"}}</span><input type="text" name="system.focusLink" value="{{system.focusLink}}"></label>
+    </div>
+
+    <h2>{{localize "SYNTYCHE.Notes.Favours"}}</h2>
+    {{> "systems/syntyche-2d12/templates/list.hbs" favours}}
+
+    <h2>{{localize "SYNTYCHE.Notes.Notes"}}</h2>
+    <textarea name="system.notes" rows="8" aria-label="{{localize "SYNTYCHE.Notes.Notes"}}">{{system.notes}}</textarea>
   </section>
 </div>
