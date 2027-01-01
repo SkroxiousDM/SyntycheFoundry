@@ -90,6 +90,14 @@ const knowledge = () => new SchemaField({ id: words(), name: words() });
 const contact = () => new SchemaField({ id: words(), name: words(), note: words() });
 const favour = () => new SchemaField({ id: words(), name: words(), owing: new BooleanField() });
 
+/** The Spellbook (Optional Module G). See spell-rules.mjs for the ids. A Prepared line keeps the id of its rote, or the parts already chosen. */
+const rote = () => new SchemaField({ id: words(), name: words(), element: words(), art: words(), conduit: words(), target: words(), effect: words(), scope: words(), duration: words(), danger: words() });
+const prepared = () => new SchemaField({ id: words(), name: words(), conduit: words(), form: words(), target: words(), rote: words(), element: words(), art: words() });
+const spellbook = () => new SchemaField({
+  elements: new ArrayField(words()), arts: new ArrayField(words()), conduits: new ArrayField(words()),
+  rotes: new ArrayField(rote()), prepared: new ArrayField(prepared()), witch: new BooleanField()
+});
+
 /** A copy of an ability from another Playbook. "from" is that Playbook's name. The other fields match the abilities in item-models.mjs. */
 function veteran() {
   const html = () => new HTMLField({ initial: "" });
@@ -156,6 +164,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       favours: new ArrayField(favour()),
       focusLink: words(),
       notes: words(),
+      spells: spellbook(),
       // How many rests the character has had in this cycle, and a recovery roll whose points haven't been split yet.
       rest: new SchemaField({ taken: wholeNumber({ min: 0, max: RESTS.length - 1, initial: 0 }), points: wholeNumber({ min: 0, initial: 0 }), message: new StringField() })
     };
