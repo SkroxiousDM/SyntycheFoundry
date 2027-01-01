@@ -42,6 +42,7 @@ export class ConflictWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       reveal: ConflictWindow.#onReveal,
       nextExchange: ConflictWindow.#onNextExchange,
       rollStep: ConflictWindow.#onRollStep,
+      castStep: (event, target) => rollStep(target.dataset.side, true),
       clearRoll: ConflictWindow.#onClearRoll,
       applyVolley: ConflictWindow.#onApplyVolley,
       revealPhase: ConflictWindow.#onRevealPhase,
