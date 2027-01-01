@@ -37,7 +37,7 @@ test("each Conduit has the book's requirement, reach and usual dangers", () => {
     assert.deepEqual([name, CONDUITS[id].dangers.map(danger => words.danger[danger]).join(", ")], dangers[row]);
   });
   assert.equal(theirs.length, Object.keys(CONDUITS).length);
-  assert.match(section(2), /Tool and Word are the only Conduits that work without preparation/);
+  assert.match(section(2), /only Tool and Word work without preparation[\s\S]*an action gains you a Keepsake, you can use it from your next action/);
 });
 
 test("each danger has the book's three examples", () => {
