@@ -6,6 +6,17 @@ Entries for versions 0.1.0 to 0.9.0 are in the [SyntycheSRD changelog](https://g
 
 ## [Unreleased]
 
+### Added — Spellcraft, an optional module (2026-12-31)
+
+- Version 0.24.0. Spellcraft (Module G) is the second optional module, off at first. Its **Magic Truth** setting says how risky magic is. [Optional modules](docs/optional-modules.md) explains it.
+- While it is on, **Spellbook** on the Play tab opens a window for the character's Elements, Arts, Conduits, rotes and prepared spells. **Witch Talent** is a tick there.
+- **Cast a spell** asks for the spell, its scope and its dangers, then opens the usual roll with Arcana. It takes 1 Pneuma at the roll, counts the Element as a tag and adds a rote's free die.
+- The chat card shows the spell. **Buy an Effect** offers only what its Art allows, and the GM sees the book's examples when stating a backlash.
+- In a scripted conflict, **Cast a spell** is beside **Roll**. It warns about a Conduit that isn't ready, and blocks nothing.
+- **Take an Advance** offers **Learn a component**, which adds one component and one rote.
+- When Pneuma pays for both the spell and its Effort, the roll checks that there is enough for both.
+- Corruption, Vow, Debt, Blood Price and Patron Favour aren't included yet. Existing characters keep everything they had.
+
 ### Added — Load, gear and notes (2026-12-31)
 
 - Version 0.23.0. The character sheet has two new tabs, Gear and Notes, and its last missing fields. [Load, gear and notes](docs/gear-and-notes.md) explains them.
