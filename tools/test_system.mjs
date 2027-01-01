@@ -69,6 +69,8 @@ const { LOADS } = await import("../module/gear-rules.mjs");
 const { RESTS } = await import("../module/rest-rules.mjs");
 const { RECOVERIES } = await import("../module/track-rules.mjs");
 const { ADVERSARY_TABS, CHARACTER_TABS } = await import("../module/tabs.mjs");
+const { Spellbook } = await import("../module/spellbook.mjs");
+const { DANGERS: SPELL_DANGERS, FORMS, MAGIC_TRUTHS, PARTS: SPELL_PARTS, SCOPES, idsFor } = await import("../module/spell-rules.mjs");
 const { Tracker } = await import("../module/tracker.mjs");
 const ASKED = ["against", "commit", "changeDie", "help", "invoke", "state", "add", "bank", "burn", "dry"];
 const KINDS = ["status", "condition", "truth"];
@@ -82,7 +84,7 @@ test("the id is unchanged and every listed file exists", () => {
   for (const path of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map(l => l.path)]) {
     assert.ok(existsSync(join(root, path)), path);
   }
-  for (const { template, templates = [] } of [Sheet, AdversarySheet, EntrySheet, Tracker, SceneList, ConflictWindow, ClocksWindow].flatMap(({ PARTS }) => Object.values(PARTS))) {
+  for (const { template, templates = [] } of [Sheet, AdversarySheet, EntrySheet, Tracker, SceneList, ConflictWindow, ClocksWindow, Spellbook].flatMap(({ PARTS }) => Object.values(PARTS))) {
     for (const path of [template, ...templates]) assert.ok(existsSync(join(root, path.replace(`systems/${manifest.id}/`, ""))), path);
     // Foundry can only use a shared template if the window lists it.
     for (const [, path] of read(template.replace(`systems/${manifest.id}/`, "")).matchAll(/{{> "([^"]+)"/g)) assert.ok(templates.includes(path), path);
@@ -207,7 +209,7 @@ test("every phrase in the templates and code has English text", () => {
   const keys = [
     options.label,
     ...[...templates.matchAll(/localize "([^"]+)"/g)].map(match => match[1]),
-    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Gear|Heal|Identity|Kind|List|Marker|NewDay|Notes|Oracle|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
+    ...[...code.matchAll(/"((?:Ability|Action|Advance|Adversary|Ask|Belief|Buy|Card|Clock|Conflict|Drop|Dying|Fill|Gear|Heal|Identity|Kind|List|Marker|NewDay|Notes|Oracle|Paid|Phase|Reserve|Resist|Rest|Roll|Scar|Scene|Session|Settle|Setup|Six|Special|Specialisation|Spell|Stop|Tab|Totals|Tracker|Treat|Volley)\.\w+)"/g)].map(match => `SYNTYCHE.${match[1]}`),
     ...[...`${code}${read("syntyche.mjs")}`.matchAll(/"(SYNTYCHE\.[\w.]+)"/g)].map(match => match[1])
   ];
   for (const key of keys) assert.equal(typeof lookUp(words, key), "string", key);
@@ -215,16 +217,22 @@ test("every phrase in the templates and code has English text", () => {
   // Phrases whose last word is filled in while the system runs.
   const groups = {
     Pool: POOLS,
-    "Advance.Option": Object.keys(OPTIONS),
-    "Advance.Gain": Object.keys(OPTIONS),
-    "Advance.Pick": ["skill", "specialisation", "pool", "edge", "tag", "scar", "playbook", "focus2", "focus3", "veteran", "capstone"],
-    "Advance.Words": ["specialisation", "tag"],
-    "Advance.Reminder": ["pool", "scar", "refresh"],
-    "Advance.Reason": ["xp", "option", "choice", "words", "sameTag", "opens", "skillsFull", "pyramid", "noSkill", "edgeFull", "noScar", "quickTaken", "refreshFull", "effortHeld", "effortFirst", "capstoneHeld", "capstoneNeeds", "noFocus", "noPlaybook", "noOthers", "noneLeft", "refreshLow"],
+    "Advance.Option": [...Object.keys(OPTIONS), "component"],
+    "Advance.Gain": [...Object.keys(OPTIONS), "component"],
+    "Advance.Pick": ["skill", "specialisation", "pool", "edge", "tag", "scar", "playbook", "focus2", "focus3", "veteran", "capstone", "component"],
+    "Advance.Words": ["specialisation", "tag", "component"],
+    "Advance.Reminder": ["pool", "scar", "refresh", "component"],
+    "Advance.Rest": Object.keys(SPELL_PARTS),
+    "Advance.Reason": ["xp", "option", "choice", "words", "sameTag", "opens", "skillsFull", "pyramid", "noSkill", "edgeFull", "noScar", "quickTaken", "refreshFull", "effortHeld", "effortFirst", "capstoneHeld", "capstoneNeeds", "noFocus", "noPlaybook", "noOthers", "noneLeft", "refreshLow", "spellsFull"],
     "Oracle.Likelihoods": Object.keys(LIKELIHOODS),
     "Oracle.Answer": Object.keys(RIDERS),
     "Oracle.Meaning": Object.keys(RIDERS),
     ...Object.fromEntries(["Waiting", "Write", "Edit", "Clause"].map(id => [`Oracle.${id}`, ["and", "but"]])),
+    ...Object.fromEntries([...Object.keys(SPELL_PARTS).map(part => [part, idsFor(part)]), ["Touches", idsFor("element")], ["Does", idsFor("art")], ["Requires", idsFor("conduit")], ["Reaches", idsFor("conduit")],
+      ["form", FORMS], ["danger", SPELL_DANGERS], ["Truth", Object.keys(MAGIC_TRUTHS)], ["Scope", Object.keys(SCOPES)], ["Part", Object.keys(SPELL_PARTS)], ["Parts", Object.keys(SPELL_PARTS)],
+      ...["Add", "None", "Unnamed", "Hint"].map(id => [id, ["rote", "prepared"]]), ...SPELL_DANGERS.map(id => [`Example.${id}`, ["minor", "moderate", "major"]]),
+      ["Problem", ["unfinished", "unknown"]], ["Warn", ["unprepared", "tooSlow"]], ["Stop", ["gone", "parts", "unknown", "danger"]]].map(([id, ids]) => [`Spell.${id}`, ids])),
+    Spell: ["TargetNote", "TriggerNote", "GoalNote", "DurationNote"],
     "Gear.Size": Object.keys(LOADS),
     "Gear.Effect": Object.keys(LOADS),
     ...Object.fromEntries(["Add", "None", "Unnamed", "Label", "Hint"].map(id => [`Notes.${id}`, ["gear", "knowledge", "contact", "favour"]])),
