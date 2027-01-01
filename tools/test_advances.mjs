@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
+import { PARTS, idsFor } from "../module/spell-rules.mjs";
 import { OPTIONS, keepsPyramid, listOptions, planAdvance } from "../module/advance-rules.mjs";
 import { makeItems } from "./build-packs.js";
 
@@ -144,7 +145,7 @@ test("a capstone needs 4 abilities from the character's own Playbook, and costs 
 });
 
 // The windows. The dialog's own drawing needs a browser, so these answer it without one.
-let packs, warnings, messages, answer;
+let packs, warnings, messages, answer, spellcraft = false;
 globalThis.foundry = {
   abstract: { TypeDataModel: class {} },
   data: { fields: {} },
@@ -156,7 +157,7 @@ globalThis.Hooks = { on: () => 1, off: () => {} };
 globalThis.CONFIG = { queries: {} };
 globalThis.document = { createElement: () => ({ append() {}, set innerHTML(html) { this.html = html; } }) };
 globalThis.getDocumentClass = () => ({ getSpeaker: data => data, create: async (data, options) => messages.push({ ...data, options }) });
-globalThis.game = { i18n: { format, localize: format }, user: { isGM: false }, get packs() { return packs; } };
+globalThis.game = { i18n: { format, localize: format }, user: { isGM: false }, get packs() { return packs; }, settings: { get: (system, name) => name === "spellcraft" && spellcraft } };
 const { describeAdvance, readPlaybooks, takeAdvance } = await import("../module/advance.mjs");
 const { changeRecords, historyRows, specialisationContext } = await import("../module/advance-lists.mjs");
 const { chosenAbilities } = await import("../module/abilities.mjs");
@@ -286,4 +287,29 @@ test("the Abilities tab shows Veteran abilities with their Playbook's name", () 
   actor.system.veterans = update["system.veterans"];
   const [shown] = chosenAbilities(actor);
   assert.ok(shown.veteran && shown.from.startsWith("Veteran ability from "));
+});
+
+test("Learn a component is offered only while Spellcraft is on, and saves the component with its rote", async () => {
+  assert.equal(listOptions(at(3), entries).length, 15);
+  assert.equal(planAdvance(at(3), entries, { option: "component", choice: "element.fire", words: "Ember Ring" }).problem, "option");
+  spellcraft = true;
+  try {
+    const actor = makeActor(at(3, { xp: 6, spells: { elements: ["air"], arts: ["warding"], conduits: ["circle"], rotes: [], prepared: [], witch: false } }));
+    answer = fillIn({ option: "component", choice: "element.fire", "rest-art": "warding", "rest-conduit": "brew", words: "Ember Ring" });
+    await takeAdvance(actor);
+    const { spells, xp } = actor.system;
+    assert.equal(xp, 0);
+    assert.deepEqual(spells.elements, ["air", "fire"]);
+    // A part the character doesn't know is left to choose later.
+    assert.deepEqual(spells.rotes.map(({ name, element, art, conduit }) => [name, element, art, conduit]), [["Ember Ring", "fire", "warding", ""]]);
+  } finally { spellcraft = false; }
+});
+
+test("an older character with no Spellbook can learn a first component, and one who knows them all can't", () => {
+  const on = { ...entries, spellcraft: true };
+  const { update } = planAdvance(at(3), on, { option: "component", choice: "conduit.word", words: "Hush", newId: "r" });
+  assert.deepEqual(update["system.spells.conduits"], ["word"]);
+  assert.equal(planAdvance(at(3), on, { option: "component", choice: "conduit.word" }).problem, "words");
+  const all = Object.fromEntries(Object.entries(PARTS).map(([part, field]) => [field, [...idsFor(part)]]));
+  assert.equal(listOptions(at(3, { spells: all }), on).at(-1).reason, "spellsFull");
 });
