@@ -1,5 +1,6 @@
 <div class="syntyche-roll">
   <p class="hint">{{hint}}</p>
+  {{#each examples}}<p class="hint">{{this}}</p>{{/each}}
   {{#each rows}}
   <label class="row"><span>{{label}}</span>
     {{#if options}}<select name="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
