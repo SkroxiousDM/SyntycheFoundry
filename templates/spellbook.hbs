@@ -1,0 +1,20 @@
+<div class="syntyche-spellbook">
+  <p class="hint"><strong>{{truth}}</strong> {{localize "SYNTYCHE.Spell.RiskyNote"}}</p>
+  {{#if canCast}}<button type="button" class="cast" data-action="castSpell" data-source="">{{localize "SYNTYCHE.Spell.Cast"}}</button>{{/if}}
+  {{#each parts}}
+  <fieldset>
+    <legend>{{label}}</legend>
+    <div class="components">
+      {{#each choices}}<label title="{{about}}"><input type="checkbox" id="{{../../id}}-{{../part}}-{{id}}" data-part="{{../part}}" value="{{id}}" {{#if known}}checked{{/if}} {{#unless ../../editable}}disabled{{/unless}}> {{label}}</label>{{/each}}
+    </div>
+  </fieldset>
+  {{/each}}
+  <p class="hint">{{localize "SYNTYCHE.Spell.StartHint"}}</p>
+  <h2>{{localize "SYNTYCHE.Spell.Rotes"}}</h2>
+  <p class="hint">{{localize "SYNTYCHE.Spell.RotesHint"}}</p>
+  {{> "systems/syntyche-2d12/templates/list.hbs" rotes}}
+  <label class="witch"><input type="checkbox" id="{{id}}-witch" name="witch" {{#if witch}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> <span><strong>{{localize "SYNTYCHE.Spell.Witch"}}</strong> {{localize "SYNTYCHE.Spell.WitchHint"}}</span></label>
+  <h2>{{localize "SYNTYCHE.Spell.Prepared"}}</h2>
+  <p class="hint">{{localize "SYNTYCHE.Spell.PreparedHint"}}</p>
+  {{> "systems/syntyche-2d12/templates/list.hbs" prepared}}
+</div>
