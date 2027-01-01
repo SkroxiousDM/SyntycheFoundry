@@ -50,7 +50,8 @@
         "effort2": "Effort Level 2",
         "effort3": "Effort Level 3",
         "veteran": "Veteran ability",
-        "capstone": "Capstone"
+        "capstone": "Capstone",
+        "component": "Learn a component"
       },
       "Gain": {
         "skill": "Raise a skill by 1, to at most +4, or gain a new one at +1.",
@@ -67,7 +68,8 @@
         "effort2": "Raise Effort Level from 1 to 2.",
         "effort3": "Raise Effort Level from 2 to 3.",
         "veteran": "Gain an ability from another Playbook. It costs 1 Refresh, or 2 for a ★ ability.",
-        "capstone": "Gain your Playbook's ◆ ability. You need 4 of its other abilities."
+        "capstone": "Gain your Playbook's ◆ ability. You need 4 of its other abilities.",
+        "component": "Learn an Element, an Art or a Conduit, and gain 1 rote that uses it."
       },
       "Pick": {
         "skill": "Skill",
@@ -80,17 +82,26 @@
         "focus2": "Ability",
         "focus3": "Ability",
         "veteran": "Ability",
-        "capstone": "Ability"
+        "capstone": "Ability",
+        "component": "Component"
       },
       "Words": {
         "specialisation": "What it covers",
-        "tag": "New tag"
+        "tag": "New tag",
+        "component": "Name of the new rote"
       },
       "Reminder": {
         "pool": "Your current points stay the same.",
         "scar": "Permanent harm that came with the Scar stays.",
-        "refresh": "This can't buy back Refresh that an attuned artifact holds."
+        "refresh": "This can't buy back Refresh that an attuned artifact holds.",
+        "component": "You can finish the rote in the Spellbook."
       },
+      "Rest": {
+        "element": "The rote's Element",
+        "art": "The rote's Art",
+        "conduit": "The rote's Conduit"
+      },
+      "Later": "Choose later",
       "Reason": {
         "xp": "You need 6 XP to take an Advance.",
         "option": "Choose an Advance.",
@@ -113,7 +124,8 @@
         "noPlaybook": "Drag your Playbook onto the sheet to choose its abilities.",
         "noOthers": "There are no other Playbooks you can open.",
         "noneLeft": "Your character already has every ability here.",
-        "refreshLow": "Refresh is too low. It can't go below 1."
+        "refreshLow": "Refresh is too low. It can't go below 1.",
+        "spellsFull": "Your character already knows every component."
       },
       "Change": {
         "specialisation": "New Specialisation: {name}",
@@ -125,6 +137,9 @@
         "quick": "Ticks Quick Recovery on the sheet",
         "ability": "New ability: {name}",
         "veteran": "New ability from {playbook}: {name}",
+        "component": "New {part}: {name}",
+        "rote": "New rote: {name} ({spell})",
+        "roteLater": "New rote: {name}, to be finished in the Spellbook",
         "tyche": "Tychē Points: {from} becomes {to}, the most this Refresh allows"
       }
     }
