@@ -6,6 +6,8 @@ import { IMPEDE, POSITION_DICE } from "./effect-rules.mjs";
 import { BONUS_SOURCES, DIFFICULTIES, MAX_BONUS_DICE, effortCost, findShortage, sharedCost } from "./roll-rules.mjs";
 import { effortEdgeOf, isStealthHarder, usedGear } from "./gear-rules.mjs";
 import { skillsFor } from "./conflict-rules.mjs";
+import { ROTE_DICE, SCOPES, SPELL_POOL, SPELL_PRICE, pointsForEffort } from "./spell-rules.mjs";
+import { magicRisk, spellName } from "./spell-settings.mjs";
 import { SCENE_CHANGED, activeConditions } from "./scene-list.mjs";
 import { changeTotals, getTotals, TOTALS_CHANGED } from "./shared-totals.mjs";
 import { levelOf, pickModifiers } from "./track-rules.mjs";
@@ -23,10 +25,11 @@ export const whole = (value, min, max) => Math.min(max, Math.max(min, Math.trunc
  * Ask for the roll's details, pay for its bonus dice, then roll. Nothing happens if the player closes the window.
  * For a roll in the conflict window, "turn" says which action it is for, and the player picks the skill in the roll window.
  * For a roll that treats someone, "treat" is what its card saves about the patient. See treat.mjs.
+ * For a roll that casts a spell, "spell" is what planSpell in spell-rules.mjs returns.
  * @returns {Promise<object|undefined>} The chat message, if there was a roll.
  */
-export async function rollSkill(actor, fixedSkill, turn = null, treat = null) {
-  const answers = await askForRoll(actor, fixedSkill, turn, treat?.difficulty);
+export async function rollSkill(actor, fixedSkill, turn = null, treat = null, spell = null) {
+  const answers = await askForRoll(actor, fixedSkill, turn, spell ? SCOPES[spell.scope] : treat?.difficulty, spell);
   if (!answers) return;
   const skill = turn ? answers.skill : fixedSkill;
   if (turn && !(skill in SKILLS)) return;
@@ -34,36 +37,45 @@ export async function rollSkill(actor, fixedSkill, turn = null, treat = null) {
   answers.pool ??= SKILLS[skill];
   // The conflict can move on while the window is open. Check before anything is paid.
   if (turn && !turn.isOpen()) return void ui.notifications.warn(say("Conflict.TooLate"));
-  const bonus = countBonusDice(answers, dicePlaces(turn));
-  const problem = findProblem(actor, bonus, answers);
+  const bonus = countBonusDice(answers, dicePlaces(turn, spell));
+  const problem = findProblem(actor, bonus, answers, spell);
   if (problem) return void ui.notifications.warn(problem);
-  if (await payForBonusDice(actor, bonus, answers)) return makeRoll(actor, skill, answers, bonus, turn, treat);
+  if (await payForRoll(actor, bonus, answers, spell)) return makeRoll(actor, skill, answers, bonus, turn, treat, spell);
 }
 
 /** Say why the roll can't go ahead, or return null. */
-function findProblem(actor, bonus, { pool, secondDie }) {
+function findProblem(actor, bonus, { pool, secondDie }, spell) {
   const { effortLevel, pools } = actor.system;
+  if (spell && pools[SPELL_POOL].value < SPELL_PRICE) return say("Spell.NoPneuma");
   const shortage = findShortage({
-    bonus, effortLevel, secondDie, edge: effortEdgeOf(actor.system, pool), points: pools[pool].value, weal: getTotals().weal
+    bonus, effortLevel, secondDie, edge: effortEdgeOf(actor.system, pool), points: pointsForEffort(pools[pool].value, pool, spell), weal: getTotals().weal
   });
+  if (shortage?.reason === "pool" && spell && pool === SPELL_POOL) return say("Spell.EffortShort");
   if (shortage) return say(`Shortage.${shortage.reason}`, { ...shortage, pool: say(`Pool.${pool}`) });
   if ((bonus.weal || bonus.woe) && !game.users.activeGM) return say("Totals.NoGM");
   return null;
 }
 
-/** Take the points for Effort, Weal and Woe dice. Returns false if they couldn't be paid. */
-async function payForBonusDice(actor, bonus, { pool, secondDie }) {
+/** What the roll takes from each pool: Effort, and the price of a spell. */
+function poolCosts(actor, bonus, pool, spell) {
+  const costs = { [pool]: effortCost(effortEdgeOf(actor.system, pool)) * bonus.effort };
+  if (spell) costs[SPELL_POOL] = (costs[SPELL_POOL] ?? 0) + SPELL_PRICE;
+  return Object.entries(costs).filter(([, points]) => points > 0);
+}
+
+/** Take the points for Effort, a spell, and Weal and Woe dice. Returns false if they couldn't be paid. */
+async function payForRoll(actor, bonus, { pool, secondDie }, spell) {
   const { weal, woe } = sharedCost(bonus, secondDie);
   if ((bonus.weal || bonus.woe) && !await changeTotals({ add: { weal: -weal, woe } })) return false;
-  const { value } = actor.system.pools[pool];
-  const effort = effortCost(effortEdgeOf(actor.system, pool)) * bonus.effort;
-  if (effort) await actor.update({ [`system.pools.${pool}.value`]: value - effort });
+  const costs = poolCosts(actor, bonus, pool, spell).map(([id, points]) => [`system.pools.${id}.value`, actor.system.pools[id].value - points]);
+  if (costs.length) await actor.update(Object.fromEntries(costs));
   return true;
 }
 
-/** The skills for an action in a conflict. The book's come first, and the highest of them starts selected. */
-function skillChoices(actor, { type, place }) {
+/** The skills for an action in a conflict. The book's come first, and the highest of them starts selected. A spell always uses Arcana. */
+function skillChoices(actor, { type, place }, spell) {
   const { skills } = actor.system;
+  if (spell) return { first: "arcana", groups: [{ label: say("Setup.BookSkills"), choices: [{ id: "arcana", label: `${say("Skill.arcana")} ${signed(skills.arcana)}`, selected: true }] }] };
   const book = skillsFor(type, place.action, skills);
   const others = Object.keys(SKILLS).filter(id => !book.includes(id)).sort((one, other) => skills[other] - skills[one]);
   const first = book[0] ?? others[0];
@@ -82,7 +94,10 @@ export function carriedLabels(carried) {
 
 /** The die from Gain Position counts towards the most a roll can have. */
 export const freeDice = turn => (turn?.carried?.position ? POSITION_DICE : 0);
-const dicePlaces = turn => MAX_BONUS_DICE - freeDice(turn);
+const roteDice = spell => (spell?.rote ? ROTE_DICE : 0);
+const dicePlaces = (turn, spell) => MAX_BONUS_DICE - freeDice(turn) - roteDice(spell);
+/** A spell's Element is always one of the tags (Module G.4). */
+const tagPlaces = spell => MAX_TAGS - (spell ? 1 : 0);
 
 /** Impede changes the total along with any status or Condition. */
 export const impedeModifier = turn => (turn?.carried?.impede ? [[say("Marker.impede"), IMPEDE]] : []);
@@ -110,16 +125,38 @@ export function watchAuto(element) {
 
 const turnTitle = (actor, { place }) => `${actor.name}: ${say(`Rating.${place.action}`)}`;
 
-async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
-  const choices = turn && skillChoices(actor, turn);
+/** What the roll window says about a spell. */
+function spellContext(actor, spell) {
+  return spell && {
+    name: spellName(spell), risky: magicRisk(),
+    dangers: say(spell.dangers.length > 1 ? "Spell.DangersNote" : "Spell.DangerNote", { text: spell.dangers.map(id => say(`Spell.danger.${id}`)).join(", ") }),
+    hints: [
+      say("Spell.Price", { points: actor.system.pools[SPELL_POOL].value }),
+      say("Spell.TagHint", { element: say(`Spell.element.${spell.element}`) }),
+      spell.rote && say("Spell.RoteHint")
+    ].filter(Boolean)
+  };
+}
+
+/** A spell's Difficulties are named by scope, except in a conflict, where scope doesn't change them (Module G.4). */
+function difficultyLabel(id, spell) {
+  const label = `${say(`Difficulty.${id}`)} ${DIFFICULTIES[id]}`;
+  const scope = spell && Object.keys(SCOPES).find(key => SCOPES[key] === id);
+  return scope ? say("Spell.ScopeDifficulty", { scope: say(`Spell.Scope.${scope}`), difficulty: label }) : label;
+}
+
+async function askForRoll(actor, fixedSkill, turn, difficulty = "standard", spell = null) {
+  const choices = turn && skillChoices(actor, turn, spell);
   const skill = choices?.first ?? fixedSkill;
   const content = document.createElement("div");
   content.innerHTML = await renderTemplate(`${TEMPLATES}/roll-window.hbs`, {
     turn: turnContext(turn),
     skills: choices?.groups,
     difficulties: Object.entries(DIFFICULTIES).map(([id, target]) => ({
-      target, label: `${say(`Difficulty.${id}`)} ${target}`, selected: id === difficulty
+      target, label: difficultyLabel(id, turn ? null : spell), selected: id === (turn ? "standard" : difficulty)
     })),
+    spell: spellContext(actor, spell),
+    otherTags: tagPlaces(spell),
     pools: POOLS.map(id => ({
       id,
       label: say("Roll.PoolChoice", { pool: say(`Pool.${id}`), cost: effortCost(effortEdgeOf(actor.system, id)), points: actor.system.pools[id].value }),
@@ -138,7 +175,7 @@ async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
   const watching = [TOTALS_CHANGED, SCENE_CHANGED, "updateActor"].map(name => [name, Hooks.on(name, () => refresh())]);
   const answers = await foundry.applications.api.DialogV2.input({
     classes: ["syntyche"],
-    window: { title: turn ? turnTitle(actor, turn) : say("Roll.Title", { skill: say(`Skill.${skill}`), rating: signed(actor.system.skills[skill]) }) },
+    window: { title: turn ? turnTitle(actor, turn) : spell ? say("Spell.RollTitle", { name: spellName(spell), rating: signed(actor.system.skills.arcana) }) : say("Roll.Title", { skill: say(`Skill.${skill}`), rating: signed(actor.system.skills[skill]) }) },
     position: { width: 460 },
     content,
     ok: { action: "ok", label: say("Roll.Button"), icon: "fa-solid fa-dice" },
@@ -150,7 +187,7 @@ async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
         pool.value = SKILLS[picker.value];
         pool.dispatchEvent(new Event("change"));
       });
-      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor, dicePlaces(turn)), watchModifiers(dialog.element, actor), watchTags(dialog.element), watchSpecialisations(dialog.element, actor, skill), watchLoad(dialog.element, actor, skill)];
+      const checks = [watchAuto(dialog.element), watchBonusDice(dialog.element, actor, dicePlaces(turn, spell), spell), watchModifiers(dialog.element, actor), watchTags(dialog.element, tagPlaces(spell)), watchSpecialisations(dialog.element, actor, skill), watchLoad(dialog.element, actor, skill)];
       refresh = () => checks.forEach(check => check());
       refresh();
     }
@@ -159,11 +196,13 @@ async function askForRoll(actor, fixedSkill, turn, difficulty = "standard") {
   return answers;
 }
 
+const NO_DICE = Object.fromEntries(Object.keys(BONUS_SOURCES).map(id => [id, 0]));
+
 /**
  * Once every bonus die the roll has room for is ticked, lock the boxes that are left. For one Weal die and one Woe die, ask which pays 2. If
  * the ticked dice can't be paid for, say why and lock the Roll button. Returns the function that checks again.
  */
-function watchBonusDice(element, actor, most) {
+function watchBonusDice(element, actor, most, spell) {
   const boxes = [...element.querySelectorAll(".bonus-dice input")];
   const pool = element.querySelector("[name=pool]");
   const secondDie = element.querySelector("[name=secondDie]");
@@ -175,7 +214,8 @@ function watchBonusDice(element, actor, most) {
     for (const box of boxes) box.disabled = full && !box.checked;
     const bonus = countBonusDice(Object.fromEntries(boxes.map(box => [box.name, box.checked])), most);
     secondDie.closest(".row").hidden = !(bonus.weal && bonus.woe);
-    const problem = auto?.checked ? null : findProblem(actor, bonus, { pool: pool.value, secondDie: secondDie.value });
+    // An automatic success has no dice to pay for, but a spell still has its price.
+    const problem = findProblem(actor, auto?.checked ? NO_DICE : bonus, { pool: pool.value, secondDie: secondDie.value }, spell);
     message.textContent = problem ?? "";
     message.hidden = !problem;
     if (button) button.disabled = !!problem;
@@ -254,12 +294,12 @@ function conditionRow(id, onChange) {
   return row;
 }
 
-/** Once two tags count, lock the boxes that are left. Burned tags are always locked. An adversary has no box for other tags. */
-export function watchTags(element) {
+/** Once two tags count, or as many as there is room for, lock the boxes that are left. Burned tags are always locked. An adversary has no box for other tags. */
+export function watchTags(element, most = MAX_TAGS) {
   const boxes = [...element.querySelectorAll(".tag-choices [type=checkbox]:not([disabled])")];
   const other = element.querySelector("[name=otherTags]");
   const update = () => {
-    const full = boxes.filter(box => box.checked).length + whole(other?.value, 0, MAX_TAGS) >= MAX_TAGS;
+    const full = boxes.filter(box => box.checked).length + whole(other?.value, 0, most) >= most;
     for (const box of boxes) box.disabled = full && !box.checked;
   };
   for (const input of [...boxes, other].filter(Boolean)) input.addEventListener("change", update);
@@ -288,7 +328,7 @@ export async function postCard(actor, data) {
   return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), ...data }, { messageMode: mode === "ic" ? "public" : mode });
 }
 
-async function makeRoll(actor, skill, answers, bonus, turn, treat) {
+async function makeRoll(actor, skill, answers, bonus, turn, treat, spell) {
   const extra = turn && readTurn(answers);
   const auto = (extra?.auto ?? null) !== null;
   const modifiers = [
@@ -299,27 +339,28 @@ async function makeRoll(actor, skill, answers, bonus, turn, treat) {
   ];
   const modifier = modifiers.reduce((total, [, value]) => total + value, 0);
   const position = auto ? 0 : freeDice(turn);
-  const bonusDice = Object.values(bonus).reduce((total, dice) => total + dice, position);
+  const rote = auto ? 0 : roteDice(spell);
+  const bonusDice = Object.values(bonus).reduce((total, dice) => total + dice, position + rote);
   const risky = whole(answers.risky, 0, 3);
   const { rolls, dice } = await rollDice({ bonusDice, modifier, risky, auto });
 
   // A versus has no Difficulty. If the other side's action is lost, the roll is against this one.
   const difficulty = Number(answers.difficulty) || DIFFICULTIES.standard;
-  const tagsUsed = TAGS.filter(id => answers[id] && actor.system.tags[id].name && !actor.system.tags[id].burned && !actor.system.tags[id].suppressed).slice(0, MAX_TAGS);
-  const gearUsed = usedGear(actor.system.gear, answers, MAX_TAGS - tagsUsed.length);
-  const dry = runsDry(bonus, actor, answers.pool);
+  const tagsUsed = TAGS.filter(id => answers[id] && actor.system.tags[id].name && !actor.system.tags[id].burned && !actor.system.tags[id].suppressed).slice(0, tagPlaces(spell));
+  const gearUsed = usedGear(actor.system.gear, answers, tagPlaces(spell) - tagsUsed.length);
+  const dry = runDry(actor, poolCosts(actor, bonus, answers.pool, spell));
   const card = {
     actor: actor.uuid,
-    heading: turn ? `${turnTitle(actor, turn)}${auto ? "" : ` (${say(`Skill.${skill}`)})`}` : say("Card.Heading", { skill: say(`Skill.${skill}`), difficulty }),
+    heading: headingFor({ actor, skill, turn, auto, spell, difficulty }),
     difficulty, risky, modifier, bonus, dice,
-    tags: Math.min(MAX_TAGS, tagsUsed.length + gearUsed.length + whole(answers.otherTags, 0, MAX_TAGS)),
+    tags: Math.min(MAX_TAGS, tagsUsed.length + gearUsed.length + whole(answers.otherTags, 0, tagPlaces(spell)) + (spell ? 1 : 0)),
     tagsUsed, // These can't also be burned on this roll.
-    tagNames: [...tagsUsed.map(id => actor.system.tags[id].name), ...gearUsed.map(({ name }) => name)].join(", "),
+    tagNames: [...(spell ? [say("Spell.ElementTag", { element: say(`Spell.element.${spell.element}`) })] : []), ...tagsUsed.map(id => actor.system.tags[id].name), ...gearUsed.map(({ name }) => name)].join(", "),
     modifiers: modifiers.filter(([, value], index) => index === 0 || value).map(([label, value]) => `${label} ${signed(value)}`),
     pool: answers.pool,
-    costs: [...(position ? [say("Marker.UsedPosition")] : []), ...bonusDiceCosts(bonus, actor, answers)],
-    dry: dry ? [dryNote(actor.name, answers.pool)] : [],
-    dryOwed: dry ? [{ actor: actor.uuid, pool: answers.pool }] : [], // Running-dry statuses still to record.
+    costs: [...(spell ? [say("Spell.Paid")] : []), ...(rote ? [say("Spell.RoteDie")] : []), ...(position ? [say("Marker.UsedPosition")] : []), ...bonusDiceCosts(bonus, actor, answers)],
+    dry: dry.map(pool => dryNote(actor.name, pool)),
+    dryOwed: dry.map(pool => ({ actor: actor.uuid, pool })), // Running-dry statuses still to record.
     helpers: 0, // Bonus dice from Help that allies have paid for.
     invokes: 0, // Times an Invoke has added +2.
     complications: [],
@@ -327,10 +368,19 @@ async function makeRoll(actor, skill, answers, bonus, turn, treat) {
     power: { effort: 0, weal: 0, burned: 0 }, // Power bought after the roll, or gained by burning tags.
     banked: null, // Power turned into Weal. Any number here means the card is finished.
     ...(treat && { treat }),
+    ...(spell && { spell }),
     ...(turn && { ...extra, conflict: turn.place, against: null, committed: null, over: false })
   };
 
   return postCard(actor, { ...await cardData(card), rolls, sound: CONFIG.sounds.dice });
+}
+
+function headingFor({ actor, skill, turn, auto, spell, difficulty }) {
+  if (turn) {
+    const title = `${turnTitle(actor, turn)}${auto ? "" : ` (${say(`Skill.${skill}`)})`}`;
+    return spell ? say("Spell.TurnHeading", { title, name: spellName(spell) }) : title;
+  }
+  return spell ? say("Spell.Heading", { name: spellName(spell), difficulty }) : say("Card.Heading", { skill: say(`Skill.${skill}`), difficulty });
 }
 
 /** Count the ticked boxes for each source, never going past the dice there is room for. An automatic success has none. */
@@ -359,8 +409,5 @@ function bonusDiceCosts(bonus, actor, { pool, secondDie }) {
   return Object.keys(bonus).filter(id => bonus[id] && costs[id]).map(id => say(`Cost.${id}`, { dice: bonus[id], ...costs[id] }));
 }
 
-/** Spending a pool's last points on Effort makes the character run dry (Core Rules §6.1). */
-function runsDry(bonus, actor, pool) {
-  const spent = effortCost(effortEdgeOf(actor.system, pool)) * bonus.effort;
-  return spent > 0 && actor.system.pools[pool].value === 0;
-}
+/** Spending a pool's last points on Effort or a spell makes the character run dry (Core Rules §6.1). Lists the pools that did. */
+const runDry = (actor, costs) => costs.map(([pool]) => pool).filter(pool => actor.system.pools[pool].value === 0);
