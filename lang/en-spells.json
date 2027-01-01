@@ -1,0 +1,273 @@
+{
+  "SYNTYCHE": {
+    "Spell": {
+      "Setting": "Spellcraft (Module G)",
+      "SettingHint": "Adds a Spellbook button to the Play tab of every character. Spells are built from an Element, an Art and a Conduit, and cast with Arcana. Turning this off hides each Spellbook but keeps what is in it. The book marks this module as a playtest, so its numbers may change.",
+      "TruthSetting": "Magic Truth (Module G)",
+      "TruthHint": "How risky magic is in this campaign. It fills in the Risky rating for each spell, and you can change it before each roll. It does nothing while Spellcraft is off.",
+      "Truth": {
+        "quiet": "Magic Is Quiet: not Risky",
+        "wary": "Magic Is Wary: Risky 1",
+        "hungry": "Magic Is Hungry: Risky 2",
+        "wild": "Magic Is Wild: Risky 3"
+      },
+      "element": {
+        "air": "Air",
+        "beast": "Beast",
+        "blood": "Blood",
+        "dream": "Dream",
+        "earth": "Earth",
+        "fire": "Fire",
+        "hearth": "Hearth",
+        "name": "Name",
+        "plant": "Plant",
+        "shade": "Shade",
+        "water": "Water",
+        "wyrd": "Wyrd"
+      },
+      "Touches": {
+        "air": "Wind, breath, weather, sound and scent carried on the air",
+        "beast": "Animals and the animal in people: instinct, hunger, the hunt",
+        "blood": "Bodies, kinship, illness, wounds and lineage",
+        "dream": "Sleep, visions, illusions and the unseen folk of those places",
+        "earth": "Stone, soil, metal, caves and the fixed shape of land",
+        "fire": "Flame, heat, light and burning",
+        "hearth": "Homes, thresholds, guests and household goods",
+        "name": "Names, words, oaths, records and reputations",
+        "plant": "Growing things, wood, herbs, harvest and rot",
+        "shade": "Darkness, shadow, concealment, the dead and their memory",
+        "water": "Rivers, rain, tides, ice and drowning",
+        "wyrd": "Luck, fate, omens, curses and the threads between events"
+      },
+      "art": {
+        "conjuring": "Conjuring",
+        "banishing": "Banishing",
+        "divining": "Divining",
+        "dominating": "Dominating",
+        "infusing": "Infusing",
+        "warding": "Warding"
+      },
+      "Does": {
+        "conjuring": "Call the Element into being; hurl what you called. Buys: Create, Attack, and Extra Feat.",
+        "banishing": "Drive it out, dispel it, break its hold. Buys: Weaken, Restore, Disrupt, and Extra Feat.",
+        "divining": "Read, find, foresee, question. Buys: Discover, and Extra Feat.",
+        "dominating": "Command, move, shape or silence what's there. Buys: Create, Weaken, Tick, and Extra Feat.",
+        "infusing": "Pour its qualities into someone: strength or curse. Buys: Enhance, Attack, and Extra Feat.",
+        "warding": "Shield against it, bar it, hold it back. Buys: Enhance, Create, Weaken, and Extra Feat."
+      },
+      "conduit": {
+        "binding": "Binding",
+        "brew": "Brew",
+        "circle": "Circle",
+        "link": "Link",
+        "offering": "Offering",
+        "rite": "Rite",
+        "tool": "Tool",
+        "word": "Word"
+      },
+      "Requires": {
+        "binding": "A rune, written charm or knotted cord, made over an evening. Name its trigger when you make it.",
+        "brew": "Fire, a vessel and an hour, during a rest or downtime. One dose.",
+        "circle": "A few minutes to draw or lay it. It can't be drawn during a scripted conflict.",
+        "link": "An Effigy or a Keepsake of one target.",
+        "offering": "Something given up in the spirit's name: a libation, blood or a cherished object. It takes an hour, during a rest or downtime.",
+        "rite": "10 minutes per participant: words, song or movement.",
+        "tool": "A marked object you made: a knife, wand, charm or bell.",
+        "word": "Your voice: a spoken charm, command or song. You must be able to speak."
+      },
+      "Reaches": {
+        "binding": "The place or object it is set on, when the trigger happens",
+        "brew": "Whoever drinks, eats or is splashed with it",
+        "circle": "Everyone and everything inside the circle",
+        "link": "That target. An Effigy reaches it only where the GM agrees the link holds. A Keepsake reaches it at any distance",
+        "offering": "Whatever the spirit can reach, as the GM agrees",
+        "rite": "The participants and those who witness it",
+        "tool": "What the tool touches or points at",
+        "word": "Whoever can hear you"
+      },
+      "form": {
+        "effigy": "Effigy",
+        "keepsake": "Keepsake"
+      },
+      "danger": {
+        "affliction": "Affliction",
+        "delay": "Delay",
+        "displacement": "Displacement",
+        "expense": "Expense",
+        "helplessness": "Helplessness",
+        "injury": "Injury",
+        "peril": "Peril",
+        "strangeness": "Strangeness",
+        "weariness": "Weariness"
+      },
+      "Example": {
+        "affliction": {
+          "minor": "A rash, a sour taste",
+          "moderate": "cursed −2",
+          "major": "transformed −3"
+        },
+        "delay": {
+          "minor": "It takes hold a moment late",
+          "moderate": "It waits for a trigger",
+          "major": "It hangs until undone"
+        },
+        "displacement": {
+          "minor": "Slightly off target",
+          "moderate": "Hits a nearby ally or object",
+          "major": "Lands somewhere it shouldn't"
+        },
+        "expense": {
+          "minor": "Extra reagents used up",
+          "moderate": "The Conduit is spent or broken",
+          "major": "A cherished tool is ruined"
+        },
+        "helplessness": {
+          "minor": "Entranced for a moment",
+          "moderate": "entangled −2",
+          "major": "Senseless until woken"
+        },
+        "injury": {
+          "minor": "Singed, cut, bruised",
+          "moderate": "burned −2",
+          "major": "wounded −3"
+        },
+        "peril": {
+          "minor": "Something notices",
+          "moderate": "A new hazard starts",
+          "major": "A new threat arrives"
+        },
+        "strangeness": {
+          "minor": "Candles gutter, milk sours",
+          "moderate": "Onlookers are frightened",
+          "major": "It's seen and remembered"
+        },
+        "weariness": {
+          "minor": "winded −1",
+          "moderate": "drained −2",
+          "major": "spent −3"
+        }
+      },
+      "Part": {
+        "element": "Element",
+        "art": "Art",
+        "conduit": "Conduit"
+      },
+      "Parts": {
+        "element": "Elements",
+        "art": "Arts",
+        "conduit": "Conduits"
+      },
+      "Scope": {
+        "minor": "Minor or personal",
+        "significant": "Significant",
+        "dramatic": "Dramatic",
+        "spectacular": "Spectacular",
+        "world": "World-shaking, usually a ritual"
+      },
+      "Button": "Spellbook",
+      "Title": "Spellbook: {name}",
+      "Cast": "Cast a spell",
+      "CastThis": "Cast",
+      "Line": "{element}-{art} {conduit}",
+      "WithForm": "{line} ({form})",
+      "NotChosen": "Not chosen",
+      "StartHint": "An Arcana Adept starts with 1 Element, 1 Art, 1 Conduit and 1 more of any kind, and 2 rotes built from them. Spellcraft replaces their Domain. Nothing here is blocked, so agree changes with the GM.",
+      "TruthNow": "{truth}.",
+      "RiskyNote": "The GM can raise or lower it for a place, or before a roll.",
+      "Rotes": "Rotes",
+      "RotesHint": "A rote is a written spell. Casting it as written adds one free bonus die.",
+      "Prepared": "Prepared",
+      "PreparedHint": "A Brew, Binding, Circle or Link that is ready to use. In a scripted conflict, these need to be ready first, except a Keepsake, which works as soon as your character holds it.",
+      "Witch": "Witch Talent",
+      "WitchHint": "Casts one rote without knowing its components. It's the first rote in the list with a component your character doesn't know.",
+      "WitchNow": "Cast with Witch Talent",
+      "Add": {
+        "rote": "Add a rote",
+        "prepared": "Add something prepared"
+      },
+      "None": {
+        "rote": "No rotes.",
+        "prepared": "Nothing prepared."
+      },
+      "Unnamed": {
+        "rote": "A rote to name",
+        "prepared": "Not named"
+      },
+      "Hint": {
+        "rote": "Write the spell as your character practised it. Agree it with the GM.",
+        "prepared": "Add this once it has been made. Choose the spell now, or when you cast it."
+      },
+      "Problem": {
+        "unfinished": "Choose its three components before casting it.",
+        "unknown": "Your character doesn't know all of its components."
+      },
+      "ChooseConduit": "Choose a Conduit.",
+      "Name": "Name",
+      "Form": "Form",
+      "Target": "Target",
+      "TargetOrTrigger": "Target or trigger",
+      "Effect": "Effect",
+      "ScopeLabel": "Scope",
+      "Duration": "Duration",
+      "UsualDanger": "Usual danger",
+      "Goal": "Goal",
+      "RoteChoice": "Rote",
+      "NoRote": "Not a rote",
+      "Known": "Known",
+      "NotKnown": "Not known yet",
+      "TargetNote": "Target: {text}",
+      "TriggerNote": "Trigger: {text}",
+      "DurationNote": "Duration: {text}",
+      "GoalNote": "Goal: {text}",
+      "DangerNote": "Danger: {text}",
+      "DangersNote": "Dangers: {text}",
+      "CastTitle": "Cast a spell: {name}",
+      "Next": "Go to the roll",
+      "What": "What are you casting?",
+      "New": "A new spell",
+      "NewGroup": "Put together now",
+      "AsWritten": "Cast as written (one free bonus die)",
+      "AsWrittenHint": "Untick this if the target type, Effect, scope or Conduit is different.",
+      "Through": "Using",
+      "NothingReady": "Nothing prepared",
+      "RequiresNote": "Needs: {text}",
+      "ReachesNote": "Reaches: {text}.",
+      "Danger1": "Danger",
+      "Danger2": "Second danger",
+      "NoDanger": "None",
+      "Usual": "Usual for this Conduit",
+      "Others": "Others",
+      "UsedUp": "Used up by this casting",
+      "UsedUpHint": "This takes it off the Prepared list after the roll.",
+      "Agree": "Agree the spell, its scope and its dangers with the GM first.",
+      "InConflict": "In a scripted conflict, use Cast a spell in the Conflict window instead.",
+      "Warn": {
+        "link": "An Effigy needs to be ready before the conflict begins. A Keepsake can be used as soon as your character holds it, so one gained during the conflict can be used from their next action. Check with the GM, then add it to the Prepared list.",
+        "unprepared": "This needs to be ready before the conflict begins, and nothing prepared is chosen. Check with the GM.",
+        "tooSlow": "This takes too long for a scripted conflict. Check with the GM."
+      },
+      "Stop": {
+        "gone": "That spell is no longer in the Spellbook.",
+        "parts": "Choose an Element, an Art and a Conduit.",
+        "unknown": "Your character doesn't know all of its components.",
+        "danger": "Choose at least one danger."
+      },
+      "NoneKnown": "Your character has no spell ready to cast. Add an Element, an Art and a Conduit in the Spellbook, or finish a rote.",
+      "Off": "Spellcraft is switched off.",
+      "RollTitle": "Cast {name}: Arcana {rating}",
+      "Price": "This costs 1 Pneuma, paid at the roll, plus any Effort. You have {points}.",
+      "TagHint": "{element} counts as one of your two tags.",
+      "RoteHint": "This rote adds one free bonus die, which counts towards the limit of two.",
+      "ScopeDifficulty": "{scope}: {difficulty}",
+      "NoPneuma": "A spell costs 1 Pneuma, and your character has none.",
+      "EffortShort": "The spell takes 1 Pneuma first, so there isn't enough left for this Effort.",
+      "Heading": "{name}: Arcana against {difficulty}",
+      "TurnHeading": "{title}: {name}",
+      "Paid": "Spell: 1 Pneuma",
+      "RoteDie": "Rote: 1 free bonus die",
+      "ElementTag": "{element} (Element)",
+      "UsedUpNote": "Used up: {name}",
+      "Backlash": "Backlash from {danger}. Minor: {minor}. Moderate: {moderate}. Major: {major}."
+    }
+  }
+}

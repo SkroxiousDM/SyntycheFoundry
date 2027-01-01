@@ -1,6 +1,6 @@
 # Syntyche for Foundry VTT
 
-The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. In early development: version 0.23.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session. The book's optional modules are switches in the game settings, all off at first. The Oracle is the first: see [Optional modules](docs/optional-modules.md).
+The core rules of Syntyche as a game system for Foundry Virtual Tabletop v14. In early development: version 0.24.0 has character and adversary sheets, rolls, Effects, Resist, rests, healing, Scars, the Dying clock, Conditions and Truths, progress clocks, a conflict tracker, Advances, and XP with a log of each session. The book's optional modules are switches in the game settings, all off at first. The Oracle and Spellcraft are ready: see [Optional modules](docs/optional-modules.md).
 
 The **character sheet** has six tabs, below the name and the character sentence:
 
@@ -12,7 +12,7 @@ The **character sheet** has six tabs, below the name and the character sentence:
 
 The Weal and Woe tracker opens the clocks and the list of Conditions and Truths. Click a skill's name to roll it, then tick the tags, statuses and Conditions that apply. Effort, Weal and Woe dice are paid for you. Buttons on the chat card pay for Help, Invoke, extra Power and complication buyoffs, burn a tag, record a running-dry status, buy Effects with Power, spend Power to reduce a complication, and bank unspent Power as Weal. A GM must be logged in to use those buttons or to change Weal or Woe.
 
-Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. Set skills, the four extra pool points and Refresh yourself. Abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, but a player who knows how to read Foundry's data can still find them.
+Three of the four compendiums hold the generic Descriptors, Playbooks and core Focuses. Click an entry to read it, or drag it onto a character sheet. A window lists what will change, and asks for a Playbook's two tags and free Edge point. Another entry of the same kind replaces the first. **Add ability** on the sheet lists the character's Playbook and Focus abilities. Set skills, the four extra pool points and Refresh yourself. Abilities don't change rolls. Entries are read-only. PLAYTEST notes are hidden from players, though not from one who can read Foundry's data.
 
 The **Adversary** sheet follows the book's card. On its **Setup** tab, choose a Rank and Role, then press **Fill in from Rank and Role** to set Threat, Shrugs or Bodies, the action ratings and the Role trait. A window lists the changes first, and every number stays editable. The **Play** tab has the rest of the card. Click an action to roll it against a Difficulty or the other side's roll. The GM's Woe pays for bonus dice and Specials. You still count Shrugs and Bodies, and apply traits yourself. Players can't open an adversary until you share it through Foundry's ownership settings. After that they see its name, its Tell and the weaknesses you tick **Known**. The fourth compendium holds the book's eight ready-made adversaries, for the GM only. A player who can read Foundry's data can still find the rest.
 
@@ -202,7 +202,7 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/adversary-fill.mjs` | Runs the Fill in window |
 | `module/adversary-roll.mjs` | Rolls an adversary's action, pays its Woe and posts the card |
 | `module/specials.mjs` | Adds, edits, removes and uses Specials |
-| `module/conflict-rules.mjs` | Works out starting Disposition, shares, interactions, rotation and each change to a conflict |
+| `module/conflict-rules.mjs` | Works out each change to a conflict |
 | `module/volley-rules.mjs` | Works out what a volley's rolls do to Disposition |
 | `module/conflict-store.mjs` | Saves the conflict |
 | `module/line.mjs` | Makes changes to cards and the conflict wait their turn |
@@ -213,21 +213,21 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/settle.mjs` | Runs Settle, and makes the journal page and chat card |
 | `module/phase-rules.mjs` | Works out when a boss's phases start and what they change |
 | `module/phases.mjs` | Shows boss phases and posts the card that reveals one |
-| `module/reserve-rules.mjs` | Works out when a reserve can be called and what its arrival adds |
+| `module/reserve-rules.mjs` | Works out when a reserve can be called |
 | `module/reserves.mjs` | Shows the reserves, and runs the windows for calls and arrivals |
 | `module/conflict.mjs` | Runs the conflict window |
 | `module/roll-rules.mjs` | Works out outcomes, Power, costs and limits |
-| `module/roll.mjs` | Opens the roll window, pays for bonus dice and posts the roll to chat |
-| `module/card-rules.mjs` | Works out which purchases are open after a roll, and what they cost |
+| `module/roll.mjs` | Runs the roll window, pays its costs and posts the roll |
+| `module/card-rules.mjs` | Works out what a roll's card can buy, and its cost |
 | `module/effect-rules.mjs` | Holds the Effects, their prices, and which actions can buy them |
 | `module/effects.mjs` | Runs the window for buying an Effect, and applies it |
 | `module/card.mjs` | Draws the chat card and runs its buttons |
 | `module/resist-rules.mjs` | Works out the cost of a Resist, armour and running dry |
 | `module/resist.mjs` | Runs the Resist window and the buttons that pay for it |
-| `module/resist-pay.mjs` | Rolls a Resist, takes the payment and records the harm that's left |
+| `module/resist-pay.mjs` | Rolls and pays for a Resist, and records the harm left |
 | `module/rest-rules.mjs` | Works out what each rest recovers |
 | `module/rest.mjs` | Runs the rest windows |
-| `module/treatment-rules.mjs` | Works out what treatment and time do to an injury, and reads the time since the last New day |
+| `module/treatment-rules.mjs` | Works out what treatment and time do to an injury |
 | `module/dying-rules.mjs` | Has the rules for tier 6, Scars and the Dying clock |
 | `module/dying.mjs` | Saves and runs the Dying clock |
 | `module/scars.mjs` | Runs the list of Scars |
@@ -237,22 +237,28 @@ The first line downloads the book into the `book` folder. The second writes `src
 | `module/shared-totals.mjs` | Saves the party's Weal and the GM's Woe |
 | `module/oracle-rules.mjs` | Works out the Oracle's answers |
 | `module/oracle.mjs` | Runs the Oracle's switch, window and card |
+| `module/spell-rules.mjs` | Holds the parts of a spell, and works out what can be cast |
+| `module/spell-settings.mjs` | Adds Spellcraft's switch and describes spells |
+| `module/spellbook.mjs` | Runs the Spellbook window |
+| `module/spell-lists.mjs` | Runs its Rotes and Prepared lists |
+| `module/spell-window.mjs` | Runs the window for a spell's choices |
+| `module/spell-cast.mjs` | Casts a spell |
 | `module/tracker.mjs` | Runs the Weal and Woe tracker |
-| `module/session-rules.mjs` | Works out XP at the end of a session and Tychē Points at the start |
+| `module/session-rules.mjs` | Works out a session's XP and Tychē Points |
 | `module/session.mjs` | Runs New session and End session |
 | `module/journal.mjs` | Adds pages to the Conflict Results and Session log journals |
-| `module/track-rules.mjs` | Marks and reduces six-box tracks, and picks which statuses and Conditions count on a roll |
+| `module/track-rules.mjs` | Runs six-box tracks, and picks which statuses and Conditions count |
 | `module/lists.mjs` | Adds, edits and removes statuses, Conditions and Truths |
 | `module/scene-rules.mjs` | Works out which scenes a Condition or Truth applies in |
 | `module/scene-list.mjs` | Runs the Conditions and Truths window and saves its entries |
 | `module/clock-rules.mjs` | Works out each change to the progress clocks |
 | `module/clock-face.mjs` | Draws a round clock |
-| `module/clock-store.mjs` | Saves the clocks, posts their chat cards and fills them when someone buys Tick |
+| `module/clock-store.mjs` | Saves the clocks and posts their chat cards |
 | `module/clocks.mjs` | Runs the Clocks window |
 | `module/words.mjs` | Looks up on-screen words and writes signed numbers |
 | `templates/` | Lays out the sheets, windows and chat cards |
 | `styles/syntyche.css` | Styles all of them |
-| `lang/` | Holds the words shown on screen, one file for each group of features |
+| `lang/` | Holds the words shown on screen |
 | `packs/` | Holds the built compendiums. It isn't on GitHub |
 | `src/packs/`, `tools/` | Generated rules data, scripts and tests. Foundry doesn't load these |
 
@@ -267,9 +273,9 @@ node --test tools/*.mjs
 python3 -m unittest discover -s tools
 ```
 
-These check the system's files against each other, along with its rules, windows, compendium entries and rules data extractor, without running Foundry.
+These check the system without running Foundry.
 
-These compare the system with the latest book. Run `node tools/get-book.mjs` first:
+To compare it with the latest book, run `node tools/get-book.mjs` first:
 
 ```sh
 node --test tools/book-tests/*.mjs

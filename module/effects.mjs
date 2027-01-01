@@ -273,7 +273,7 @@ function watchEffect(element, { card, choices, clocks, targeted, plan, oldTarget
     const { discount } = values();
     const shown = {
       ...Object.fromEntries(fields.map(field => [field, true])),
-      ability: (ability && Boolean(card.conflict)) || (fields.includes("discount") && Number(discount) > 0),
+      ability: (ability && Boolean(card.conflict) && !card.spell) || (fields.includes("discount") && Number(discount) > 0),
       otherTarget: fields.includes("target") && target.value === ""
     };
     // A clock from the list already has a name.

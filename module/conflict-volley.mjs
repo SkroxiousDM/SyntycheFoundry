@@ -52,6 +52,7 @@ function stepContext(conflict, id, sheets, isGM) {
   const stuck = Boolean(person) && !canAct(side, person);
   const replacements = isGM && !volley.applied ? replacementsFor(side, step) : [];
   const canType = isGM && waiting && !roll && !canUseSheet;
+  const canRoll = waiting && canUseSheet && !rollProblem(conflict, id) && typedTotal === null && (isGM || (id === "party" && Boolean(sheet?.mine)));
   return {
     id,
     status: rollStatus(volley, id),
@@ -59,7 +60,8 @@ function stepContext(conflict, id, sheets, isGM) {
     carried: waiting && !roll ? carriedLabels(carried) : [],
     byHand: canType && Boolean(carried?.impede || carried?.position),
     markers: isGM && waiting && !roll ? markerBoxes(carried) : null,
-    canRoll: waiting && canUseSheet && !rollProblem(conflict, id) && typedTotal === null && (isGM || (id === "party" && Boolean(sheet?.mine))),
+    canRoll,
+    canCast: canRoll && Boolean(sheet?.caster),
     canClear: isGM && !volley.applied && Boolean(roll),
     canType,
     typedTotal,

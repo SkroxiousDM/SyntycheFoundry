@@ -23,6 +23,11 @@
       </label>
       {{/if}}
       {{#if wordsLabel}}<label class="row"><span>{{wordsLabel}}</span><input type="text" name="words" value="{{words}}" autocomplete="off"></label>{{/if}}
+      {{#each rest}}
+      <label class="row"><span>{{label}}</span>
+        <select name="{{name}}"><option value="">{{localize "SYNTYCHE.Advance.Later"}}</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      {{/each}}
       {{#if reminder}}<p class="hint">{{reminder}}</p>{{/if}}
       {{{ability}}}
     </div>

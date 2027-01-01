@@ -7,6 +7,7 @@ import { addRunningDry, findRunningDry, recoveryChoices, statusName } from "./li
 import { effortEdgeOf } from "./gear-rules.mjs";
 import { openResist } from "./resist.mjs";
 import { effortCost } from "./roll-rules.mjs";
+import { backlashExamples, spellLines } from "./spell-settings.mjs";
 import { applyChange, askGM, getTotals, warn } from "./shared-totals.mjs";
 import { say, signed } from "./words.mjs";
 
@@ -70,6 +71,7 @@ export async function cardData(card) {
     compare: card.versus && !card.against ? card.compare : null,
     effects: effectLines(card),
     treat: card.treat?.note,
+    spell: card.spell ? spellLines(card.spell) : null,
     commit: conflict ? commitNote(card, result) : null,
     heading: card.heading,
     tagNames: card.tagNames,
@@ -228,9 +230,9 @@ function addButtons(message, html) {
 
 /* ---- Questions asked before a purchase. Each returns the request, or null if the window is closed. ---- */
 
-async function ask(step, rows) {
+async function ask(step, rows, examples = []) {
   const content = document.createElement("div");
-  content.innerHTML = await renderTemplate(`${TEMPLATES}/card-window.hbs`, { hint: say(`AskHint.${step}`), rows });
+  content.innerHTML = await renderTemplate(`${TEMPLATES}/card-window.hbs`, { hint: say(`AskHint.${step}`), rows, examples });
   return foundry.applications.api.DialogV2.input({
     classes: ["syntyche"],
     window: { title: say(`Action.${step}`) },
@@ -265,7 +267,7 @@ async function askState(card) {
   const answers = await ask("state", sources.flatMap(source => [
     { name: `severity-${source}`, label: say(`Source.${source}`), options: severitiesFor(card, source).map(id => ({ value: id, label: say(`Severity.${id}`) })) },
     { name: `text-${source}`, label: say("Ask.What"), text: true }
-  ]));
+  ]), card.spell ? backlashExamples(card.spell) : []);
   return answers && {
     step: "state",
     complications: Object.fromEntries(sources.map(source => [source, { severity: answers[`severity-${source}`], text: answers[`text-${source}`] }]))

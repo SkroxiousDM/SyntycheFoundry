@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 
 const merge = (first, second) => Object.entries(second).reduce((all, [key, value]) => ({ ...all, [key]: typeof value === "object" ? merge(all[key] ?? {}, value) : value }), first);
-const words = ["en", "en-conflict", "en-effects", "en-recovery"].map(name => JSON.parse(readFileSync(new URL(`../lang/${name}.json`, import.meta.url), "utf8")).SYNTYCHE).reduce(merge);
+const words = ["en", "en-conflict", "en-effects", "en-recovery", "en-spells"].map(name => JSON.parse(readFileSync(new URL(`../lang/${name}.json`, import.meta.url), "utf8")).SYNTYCHE).reduce(merge);
 const format = (key, data = {}) => key.replace("SYNTYCHE.", "").split(".").reduce((at, part) => at[part], words).replace(/{(\w+)}/g, (token, name) => data[name]);
 
 const GM = { id: "gm", isGM: true };
@@ -513,4 +513,40 @@ test("a volley revealed by version 0.9.0 still shows", async () => {
   const { volleys } = await view(GM);
   assert.equal(volleys[0].changes, null);
   assert.equal(await reveal(), true);
+});
+
+test("a player casts a spell as an action: it uses Arcana, takes 1 Pneuma, uses up its Brew and joins the conflict", async () => {
+  await begin(["maneuver"], ["attack"]);
+  const kade = actors.Kade;
+  kade.system.spells = {
+    elements: ["fire"], arts: ["warding"], conduits: ["brew"], witch: false,
+    rotes: [{ id: "r1", name: "Ember Draught", element: "fire", art: "warding", conduit: "brew", danger: "injury" }], prepared: [{ id: "p1", conduit: "brew", rote: "r1" }]
+  };
+  kade._source = { system: kade.system };
+  const canCast = async who => (await view(who)).volleys[0].actions[0].canCast;
+  assert.equal(await canCast(PLAYER), false);
+  await as(PLAYER, () => rollStep("party", true)); // The switch is off, so nothing happens.
+  assert.equal(step("party").roll, null);
+  saved.spellcraft = true;
+  assert.equal(await canCast(PLAYER), true);
+  dice = [6, 9, 3];
+  answers = { skill: "arcana", difficulty: "15", pool: "pneuma", risky: 1, effort1: true };
+  await as(PLAYER, () => rollStep("party", true));
+  const card = cardFor("party");
+  assert.deepEqual([card.spell.name, card.spell.art, card.tags], ["Ember Draught", "warding", 1]);
+  assert.equal(kade.system.pools.pneuma.value, 5); // 1 for the spell and 3 for Effort.
+  assert.deepEqual(kade.system.spells.prepared, []);
+  assert.notEqual(step("party").roll, null);
+});
+
+test("a spell that Pneuma can't pay for never rolls", async () => {
+  await begin(["maneuver"], ["attack"]);
+  const kade = actors.Kade;
+  saved.spellcraft = true;
+  kade.system.spells = { elements: ["fire"], arts: ["warding"], conduits: ["word"], rotes: [{ id: "r1", name: "Hush", element: "fire", art: "warding", conduit: "word", danger: "injury" }], prepared: [], witch: false };
+  kade.system.pools.pneuma.value = 3;
+  answers = { skill: "arcana", difficulty: "15", pool: "pneuma", risky: 0, effort1: true };
+  await as(PLAYER, () => rollStep("party", true));
+  assert.deepEqual([kade.system.pools.pneuma.value, step("party").roll], [3, null]);
+  assert.match(warnings.at(-1), /there isn't enough left for this Effort/);
 });

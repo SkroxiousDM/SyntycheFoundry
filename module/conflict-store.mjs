@@ -2,6 +2,8 @@
 import { SIDES, changeConflict } from "./conflict-rules.mjs";
 import { SKILLS } from "./data-models.mjs";
 import { inLine } from "./line.mjs";
+import { canCast } from "./spell-rules.mjs";
+import { spellcraftOn } from "./spell-settings.mjs";
 import { applyChange, askGM, warn } from "./shared-totals.mjs";
 
 const SYSTEM = "syntyche-2d12";
@@ -61,6 +63,7 @@ export async function readSheets(conflict, sides, user) {
       sheets[id] = {
         uuid,
         isCharacter: true,
+        caster: spellcraftOn() && canCast(system),
         mine: Boolean(user && actor.testUserPermission(user, "OWNER")),
         skills: Object.fromEntries(Object.entries(SKILLS).map(([skill, pool]) => [skill, { rating: system.skills[skill], edge: system.pools[pool].edge, pool }]))
       };

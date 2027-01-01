@@ -5,6 +5,7 @@ import { SIDES, rollProblem } from "./conflict-rules.mjs";
 import { connectCards, getConflict, readSheets, requestChange, saveConflict } from "./conflict-store.mjs";
 import { DESPERATE_BONUS, desperateRating } from "./phase-rules.mjs";
 import { rollSkill } from "./roll.mjs";
+import { castSpell } from "./spell-cast.mjs";
 import { linkCards, resultsOf } from "./volley-rules.mjs";
 import { say, signed } from "./words.mjs";
 
@@ -17,8 +18,8 @@ export function connectRolls() {
   onConflictCard(linkVolley);
 }
 
-/** Open the roll window for one side's action, then save the roll to the conflict. */
-export async function rollStep(side) {
+/** Open the roll window for one side's action, then save the roll to the conflict. With "cast", the action is a spell. */
+export async function rollStep(side, cast = false) {
   const conflict = getConflict();
   const problem = conflict ? rollProblem(conflict, side) : "TooLate";
   if (problem) return void ui.notifications.warn(say(`Conflict.${problem}`));
@@ -38,7 +39,7 @@ export async function rollStep(side) {
   // Only the GM's roll window explains the number, because the players may not know about the phase yet.
   const note = rating === null ? "" : say(action === "defend" ? "Phase.WeakNote" : "Phase.BonusNote", { rating: signed(rating), bonus: signed(DESPERATE_BONUS) });
   const turn = { type: conflict.type, place, isOpen, rating, note, carried };
-  const message = await (actor.type === "character" ? rollSkill(actor, null, turn) : rollRating(actor, action, turn));
+  const message = await (actor.type === "character" ? (cast ? castSpell(actor, "", turn) : rollSkill(actor, null, turn)) : rollRating(actor, action, turn));
   if (message) await requestChange({ type: "saveRoll", side, message: message.id });
 }
 

@@ -14,6 +14,7 @@
     {{#if dying}}{{> "systems/syntyche-2d12/templates/dying.hbs" dying}}{{/if}}
     {{#if ../editable}}
     <div class="entry-buttons">
+      {{#if cast}}<button type="button" data-action="castSpell" data-source="{{cast}}">{{localize "SYNTYCHE.Spell.CastThis"}}</button>{{/if}}
       {{#if boxes}}<button type="button" data-action="changeList" data-change="reduce" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Reduce"}}</button>{{/if}}
       <button type="button" data-action="changeList" data-change="edit" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Edit"}}</button>
       <button type="button" data-action="changeList" data-change="remove" data-kind="{{../kind}}" data-id="{{id}}">{{localize "SYNTYCHE.List.Remove"}}</button>

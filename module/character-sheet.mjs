@@ -15,6 +15,8 @@ import { rollSkill } from "./roll.mjs";
 import { tycheCap } from "./roll-rules.mjs";
 import { changeScars, scarContext } from "./scars.mjs";
 import { ADVANCE_COST, BELIEFS } from "./session-rules.mjs";
+import { spellcraftOn } from "./spell-settings.mjs";
+import { openSpellbook } from "./spellbook.mjs";
 import { changeSheetList, isSheetList, saveContactTruth, sheetListContext } from "./sheet-lists.mjs";
 import { CHARACTER_TABS, TABS_TEMPLATE, harmLabel, pressTabs, scrollAreas, tabContext } from "./tabs.mjs";
 import { openTreat } from "./treat.mjs";
@@ -41,7 +43,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       takeAdvance: CharacterSheet.#onTakeAdvance,
       contactTruth: CharacterSheet.#onContactTruth,
       startDying: CharacterSheet.#onStartDying,
-      openTracker: () => openTracker()
+      openTracker: () => openTracker(),
+      openSpellbook: CharacterSheet.#onOpenSpellbook
     }
   };
 
@@ -80,6 +83,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       history: historyRows(system.advances?.history),
       specialisations: specialisationContext(system.specialisations, this.isEditable),
       canEdit: this.isEditable,
+      spellcraft: spellcraftOn(),
       ...this.#gearAndNotes(system),
       sentence: Object.fromEntries(Object.entries(held).map(([type, entry]) => [type, Boolean(entry)])),
       abilities: chosenAbilities(this.document),
@@ -173,6 +177,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Offer a contact, or the circle, as a new Truth. Only the GM has this button. */
   static #onContactTruth(event, target) {
     return game.user.isGM && saveContactTruth(this.document, target.dataset.id);
+  }
+
+  static #onOpenSpellbook() {
+    return openSpellbook(this.document);
   }
 
   static #onStartDying() {

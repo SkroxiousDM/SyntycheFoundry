@@ -1258,3 +1258,43 @@
 .syntyche-roll .heavy-load[hidden] {
   display: none;
 }
+
+/* The Spellbook */
+.syntyche-spellbook {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.syntyche-spellbook > * {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.syntyche-spellbook .components {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 4px 8px;
+}
+
+.syntyche-spellbook label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.syntyche-spellbook .witch {
+  align-items: flex-start;
+}
+
+.syntyche-spellbook .cast,
+.syntyche-spellbook .entry-buttons button {
+  width: auto;
+}
+
+.syntyche-spell .row > span {
+  min-width: 0;
+}

@@ -10,6 +10,7 @@
     {{#if byHand}}<small>{{localize "SYNTYCHE.Marker.ByHand"}}</small>{{/if}}
     {{#each markers}}<label class="tick"><input type="checkbox" name="{{../id}}-on-{{id}}" {{#if ticked}}checked{{/if}} data-set="setStep" data-side="{{../id}}" data-field="{{id}}"> {{label}}</label>{{/each}}
     {{#if canRoll}}<button type="button" data-action="rollStep" data-side="{{id}}">{{localize "SYNTYCHE.Volley.Roll"}}</button>{{/if}}
+    {{#if canCast}}<button type="button" data-action="castStep" data-side="{{id}}">{{localize "SYNTYCHE.Spell.Cast"}}</button>{{/if}}
     {{#if canType}}<label class="tick">{{localize "SYNTYCHE.Volley.TypeTotal"}} <input type="number" name="{{id}}-typed" value="{{typedTotal}}" step="1" data-set="setStep" data-side="{{id}}" data-field="typedTotal"></label>{{/if}}
     {{#if canClear}}<button type="button" data-action="clearRoll" data-side="{{id}}">{{localize "SYNTYCHE.Volley.Clear"}}</button>{{/if}}
     {{#if replacements}}

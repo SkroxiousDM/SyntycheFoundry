@@ -1,6 +1,7 @@
 // The rules for buying Effects with Power (Core Rules §5, §10.7). This file doesn't use Foundry, so the tests can check it on its own.
 // A card keeps its Effects in a list. Each one is "waiting" for the GM, "offered" to the player it would harm, "resisting", "applied", "declined" or "cancelled".
 import { LARGEST } from "./clock-rules.mjs";
+import { artAllows } from "./spell-rules.mjs";
 import { addMark, levelOf, markEntry, readRecovery, shiftMarks } from "./track-rules.mjs";
 
 /**
@@ -9,7 +10,7 @@ import { addMark, levelOf, markEntry, readRecovery, shiftMarks } from "./track-r
  * fields:  What the buyer fills in.
  * actions: The conflict actions that can buy it. An Effect with "conflictOnly" can't be bought anywhere else.
  * once:    Effects that share this word can be bought once between them on each conflict action.
- * ability: In a conflict, an ability has to allow it.
+ * ability: In a conflict, an ability has to allow it. For a spell, its Art does.
  */
 export const EFFECTS = {
   attack: { price: 1, fields: ["target", "name", "level", "recovery", "scope", "ending"], actions: [] },
@@ -46,12 +47,12 @@ export const heldPower = card => kept(card).reduce((sum, { cost }) => sum + cost
 export const hasEffects = card => kept(card).length > 0;
 export const hasWaiting = card => kept(card).some(({ status }) => status === "waiting");
 
-/** The Effects this card can buy, whether or not it has the Power. */
+/** The Effects this card can buy, whether or not it has the Power. A spell buys only what both its Art and any conflict action allow. */
 export function effectsFor(card) {
-  const { conflict, adversary } = card;
+  const { conflict, adversary, spell } = card;
   return Object.keys(EFFECTS).filter(id => {
     const { actions, conflictOnly, partyOnly } = EFFECTS[id];
-    if (partyOnly && adversary) return false;
+    if ((partyOnly && adversary) || (spell && !artAllows(spell.art, id))) return false;
     return conflict ? actions.includes(conflict.action) : !conflictOnly;
   });
 }
@@ -96,7 +97,7 @@ export function checkEffect(card, details, powerLeft, ownId) {
   if (fields.includes("target") && !details.target.name) return { problem: "target" };
   if (fields.includes("name") && !details.name) return { problem: "name" };
   if (fields.includes("level") && (details.level < 1 || details.level > mostLevels(details.effect))) return { problem: "level", most: mostLevels(details.effect) };
-  if (((ability && card.conflict) || details.discount) && !details.ability) return { problem: "ability" };
+  if (((ability && card.conflict && !card.spell) || details.discount) && !details.ability) return { problem: "ability" };
   const cost = effectCost(details);
   return cost > powerLeft ? { problem: "power", cost, left: powerLeft } : { cost };
 }

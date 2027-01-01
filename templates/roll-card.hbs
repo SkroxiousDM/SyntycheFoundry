@@ -1,5 +1,6 @@
 <div class="syntyche-card">
   <h3>{{heading}}</h3>
+  {{#each spell}}<p>{{this}}</p>{{/each}}
   {{#if against}}<p>{{against}}</p>{{/if}}
   {{#unless auto}}
   <div class="dice">

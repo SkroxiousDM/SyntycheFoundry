@@ -1,0 +1,21 @@
+{{#each hints}}<p class="hint">{{this}}</p>{{/each}}
+{{#each fields}}
+{{#if check}}
+<label class="row"><span>{{label}}{{#if hint}} <small>{{hint}}</small>{{/if}}</span><input type="checkbox" name="{{name}}" {{#if value}}checked{{/if}}></label>
+{{else if text}}
+<label class="row"><span>{{label}}</span><input type="text" name="{{name}}" value="{{value}}" autocomplete="off"></label>
+{{else}}
+<label class="row"><span>{{label}}</span>
+  <select name="{{name}}">
+    {{#each groups}}
+    {{#if label}}<optgroup label="{{label}}">{{/if}}
+    {{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    {{#if label}}</optgroup>{{/if}}
+    {{/each}}
+  </select>
+</label>
+{{/if}}
+{{/each}}
+{{#each notes}}<p class="hint">{{this}}</p>{{/each}}
+{{#if warning}}<p class="problem">{{warning}}</p>{{/if}}
+<p class="cost" aria-live="polite">{{problem}}</p>

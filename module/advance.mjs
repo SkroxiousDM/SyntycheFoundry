@@ -4,6 +4,8 @@ import { specialisationName } from "./advance-lists.mjs";
 import { OPTIONS, listOptions, planAdvance } from "./advance-rules.mjs";
 import { scarName } from "./scars.mjs";
 import { ADVANCE_COST } from "./session-rules.mjs";
+import { PARTS, readSpells } from "./spell-rules.mjs";
+import { spellName, spellcraftOn } from "./spell-settings.mjs";
 import { say, signed } from "./words.mjs";
 
 const TEMPLATES = "systems/syntyche-2d12/templates";
@@ -14,6 +16,9 @@ const busy = new Set();
 
 const skillName = id => say(`Skill.${id}`);
 const poolName = id => say(`Pool.${id}`);
+const partName = (part, id) => say(`Spell.${part}.${id}`);
+/** What advance-rules.mjs needs besides the character's saved data. */
+const entriesFor = (actor, playbooks) => ({ ...heldEntries(actor), playbooks, spellcraft: spellcraftOn() });
 
 /** Every Playbook in the system's own compendiums and those of the modules that are turned on. World compendiums are left out. */
 export async function readPlaybooks() {
@@ -41,17 +46,18 @@ const CHOICE = {
     const scar = scars.find(entry => entry.id === id);
     return `${scarName(scar)} (${poolName(scar.pool)})`;
   },
+  component: ({ part, component }) => partName(part, component),
   ability({ ability, cost, open }) {
     const { title } = abilityView(ability, "playbook");
     return !open ? say("Advance.TooDear", { name: title, cost }) : cost ? say("Advance.WithCost", { name: title, cost }) : title;
   }
 };
 
-/** The menu's choices, in groups. Only Veteran abilities have group names, one for each Playbook. */
+/** The menu's choices, in groups. Veteran abilities have a group for each Playbook, and components one for each kind. */
 function choiceGroups({ id, choices }, system, picked) {
   const groups = new Map();
   for (const choice of choices) {
-    const label = choice.ability?.from ?? "";
+    const label = choice.part ? say(`Spell.Parts.${choice.part}`) : choice.ability?.from ?? "";
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push({ id: choice.id, open: choice.open, chosen: choice.id === picked, label: CHOICE[choice.ability ? "ability" : id](choice, system) });
   }
@@ -71,6 +77,8 @@ const CHANGE = {
   refresh: ({ from, to }) => say("Advance.Becomes", { name: say("Sheet.Refresh"), from, to }),
   effort: ({ from, to }) => say("Advance.Becomes", { name: say("Sheet.EffortLevel"), from, to }),
   ability: ({ name }) => say("Advance.Change.ability", { name }),
+  component: ({ part, id }) => say("Advance.Change.component", { part: say(`Spell.Part.${part}`), name: partName(part, id) }),
+  rote: ({ name, ...spell }) => say(spell.element && spell.art && spell.conduit ? "Advance.Change.rote" : "Advance.Change.roteLater", { name, spell: spellName(spell) }),
   veteran: ({ name, from }) => say("Advance.Change.veteran", { name, playbook: from }),
   tyche: ({ from, to }) => say("Advance.Change.tyche", { from, to })
 };
@@ -85,6 +93,7 @@ const DETAIL = {
   tagAdded: ({ name }) => name,
   scar: ({ name }) => scarName({ name }),
   refresh: ({ to }) => String(to),
+  component: ({ part, id }) => partName(part, id),
   ability: ({ name }) => name,
   veteran: ({ name, from }) => `${name} (${from})`
 };
@@ -102,8 +111,8 @@ const describeChanges = ({ number, changes }, { xp }) => [
   say("Advance.Becomes", { name: say("Advance.Taken"), from: number - 1, to: number })
 ];
 
-const NEEDS_WORDS = ["specialisation", "tag"];
-const REMINDERS = ["pool", "scar", "refresh"];
+const NEEDS_WORDS = ["specialisation", "tag", "component"];
+const REMINDERS = ["pool", "scar", "refresh", "component"];
 
 /** Ask for the Advance, then save it and tell everyone. */
 export async function takeAdvance(actor) {
@@ -112,7 +121,7 @@ export async function takeAdvance(actor) {
   busy.add(actor.uuid);
   try {
     const playbooks = await readPlaybooks();
-    const work = answers => planAdvance(actor._source.system, { ...heldEntries(actor), playbooks }, answers);
+    const work = answers => planAdvance(actor._source.system, entriesFor(actor, playbooks), answers);
     const chosen = await askAdvance(actor, playbooks, work);
     if (!chosen) return;
     // The sheet can change on another computer just before the player confirms. Save only what the window showed.
@@ -136,13 +145,23 @@ async function save(actor, plan, id) {
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content }, { messageMode: "public" });
 }
 
+/** Menus for the other two parts of a new rote, from what the character knows. */
+function restMenus(system, { choice, rest }) {
+  const [part] = choice.split(".");
+  if (!(part in PARTS)) return [];
+  const spells = readSpells(system);
+  return Object.keys(PARTS).filter(id => id !== part).map(id => ({
+    name: `rest-${id}`, label: say(`Advance.Rest.${id}`), options: spells[PARTS[id]].map(value => ({ value, label: partName(id, value), selected: value === rest[id] }))
+  }));
+}
+
 /** Everything templates/advance-window.hbs shows. */
 async function windowContext(actor, playbooks, answers) {
   const { system } = actor._source;
   const taken = system.advances?.taken ?? 0;
   return {
     status: say("Advance.Status", { xp: system.xp, number: taken + 1 }),
-    options: await Promise.all(listOptions(system, { ...heldEntries(actor), playbooks }).map(async option => {
+    options: await Promise.all(listOptions(system, entriesFor(actor, playbooks)).map(async option => {
       const { id, reason, data, choices } = option;
       const chosen = !reason && id === answers.option;
       const ability = chosen && choices.find(choice => choice.id === answers.choice)?.ability;
@@ -156,6 +175,7 @@ async function windowContext(actor, playbooks, answers) {
         choiceLabel: chosen && choices.length ? say(`Advance.Pick.${id}`) : "",
         wordsLabel: chosen && NEEDS_WORDS.includes(id) ? say(`Advance.Words.${id}`) : "",
         words: answers.words,
+        rest: chosen && id === "component" ? restMenus(system, answers) : [],
         reminder: chosen && REMINDERS.includes(id) ? say(`Advance.Reminder.${id}`) : "",
         ability: ability ? await renderTemplate(ABILITY_TEMPLATE, abilityView(ability, id.startsWith("focus") ? "focus" : "playbook")) : ""
       };
@@ -165,7 +185,7 @@ async function windowContext(actor, playbooks, answers) {
 
 /** Run the window. Returns the answers and the plan it showed, or undefined if it was closed. */
 async function askAdvance(actor, playbooks, work) {
-  const answers = { option: "", choice: "", words: "", newId: foundry.utils.randomID() };
+  const answers = { option: "", choice: "", words: "", rest: {}, newId: foundry.utils.randomID() };
   const content = document.createElement("div");
   content.innerHTML = '<div class="syntyche-advance"><div class="syntyche-roll"></div><div class="outcome" aria-live="polite"></div></div>';
   let plan, element, drawn = 0;
@@ -200,8 +220,9 @@ async function askAdvance(actor, playbooks, work) {
   };
 
   const onChange = ({ target: { name, value } }) => {
-    if (name === "option") Object.assign(answers, { option: value, choice: "", words: "" });
+    if (name === "option") Object.assign(answers, { option: value, choice: "", words: "", rest: {} });
     else if (name === "choice") answers.choice = value;
+    else if (name.startsWith("rest-")) answers.rest = { ...answers.rest, [name.slice(5)]: value };
     else return;
     return draw();
   };
